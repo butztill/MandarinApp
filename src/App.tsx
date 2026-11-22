@@ -7,6 +7,8 @@ import { PracticeScreen, FlashcardsScreen } from './screens/Practice';
 import { DictionaryScreen, WordScreen } from './screens/Dictionary';
 import { ReadHub, ReaderScreen, GrammarScreen } from './screens/Reading';
 import { PinyinScreen } from './screens/PinyinCourse';
+import { StoryScreen } from './screens/Stories';
+import { CharScreen } from './screens/Characters';
 import { ProfileScreen, SettingsScreen } from './screens/Profile';
 import { Session } from './screens/Session';
 import {
@@ -17,18 +19,22 @@ import {
   reviewSession,
   practiceSession,
   placementSession,
+  storySession,
+  examSession,
+  mistakesSession,
   shuffle,
   type SessionSpec,
   type PracticeMode,
 } from './lib/exercises';
 import { dueWords, learnedWords, weakWords } from './lib/srs';
-import { UNITS, WORD_LIST, getLessonInfo } from './data';
+import { UNITS, WORD_LIST, WORDS, getLessonInfo } from './data';
+import { getState } from './lib/store';
 
 const TABS = [
   { path: '/', match: ['', 'unit'], icon: 'home', label: 'Lernen' },
   { path: '/practice', match: ['practice', 'flashcards'], icon: 'dumbbell', label: 'Üben' },
-  { path: '/read', match: ['read', 'grammar'], icon: 'book', label: 'Lesen' },
-  { path: '/dict', match: ['dict', 'word'], icon: 'search', label: 'Wörter' },
+  { path: '/read', match: ['read', 'grammar', 'story'], icon: 'book', label: 'Lesen' },
+  { path: '/dict', match: ['dict', 'word', 'char'], icon: 'search', label: 'Wörter' },
   { path: '/profile', match: ['profile', 'settings'], icon: 'user', label: 'Profil' },
 ];
 
@@ -51,6 +57,18 @@ function buildSession(parts: string[]): { spec: SessionSpec | null; exit: string
       const due = dueWords().slice(0, 15);
       const words = due.length ? due : shuffle(learnedWords()).slice(0, 12);
       return { spec: words.length ? reviewSession(words) : null, exit: '/practice' };
+    }
+    case 'story':
+      return { spec: storySession(a), exit: `/story/${a}` };
+    case 'exam':
+      return { spec: examSession(Number(a) || 1), exit: '/practice' };
+    case 'mistakes': {
+      const entries = Object.values(getState().mistakes).sort((x, y) => y.n - x.n || y.last - x.last);
+      return { spec: entries.length ? mistakesSession(entries) : null, exit: '/practice' };
+    }
+    case 'favorites': {
+      const favs = shuffle(Object.keys(getState().favorites).filter((w) => WORDS[w])).slice(0, 15);
+      return { spec: favs.length ? reviewSession(favs, 'Merkliste') : null, exit: '/practice' };
     }
     case 'weak':
       return { spec: reviewSession(weakWords(12), 'Schwache Wörter'), exit: '/practice' };
@@ -150,6 +168,12 @@ export default function App() {
       break;
     case 'pinyin':
       screen = <PinyinScreen />;
+      break;
+    case 'story':
+      screen = <StoryScreen id={p1} />;
+      break;
+    case 'char':
+      screen = <CharScreen c={p1} />;
       break;
     case 'profile':
       screen = <ProfileScreen />;

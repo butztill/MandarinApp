@@ -3,7 +3,7 @@ import { speak, onSpeaking, ttsSupported } from '../lib/tts';
 import { lookup, isPunct, WORDS } from '../data';
 import { splitSyllables, toneOf } from '../lib/pinyin';
 import { navigate } from '../lib/router';
-import { useSettings } from '../lib/store';
+import { useSettings, useAppState, toggleFavorite } from '../lib/store';
 
 // ---------- Icons (inline SVG) ----------
 export function Icon({ name, size = 22 }: { name: string; size?: number }) {
@@ -135,6 +135,7 @@ export function hideWordPopover() {
 
 export function WordPopover() {
   const [, force] = useState(0);
+  const favorites = useAppState((s) => s.favorites);
   useEffect(() => {
     const l = () => force((n) => n + 1);
     popListeners.add(l);
@@ -162,7 +163,14 @@ export function WordPopover() {
       <div className="popover card" style={style} role="dialog">
         <div className="popover-head">
           <span className="hz popover-hz">{info.h}</span>
-          <AudioButton text={info.h} size="sm" autoplay />
+          <span className="row">
+            {info.word && (
+              <button className={`icon-btn fav-btn ${favorites[info.word.id] ? 'on' : ''}`} onClick={() => toggleFavorite(info.word!.id)} aria-label="Merkliste">
+                <Icon name="star" size={20} />
+              </button>
+            )}
+            <AudioButton text={info.h} size="sm" autoplay />
+          </span>
         </div>
         <Pinyin p={info.p} />
         <div className="popover-gloss">{info.g}</div>
@@ -204,9 +212,19 @@ export function ChineseText({
 }) {
   const settings = useSettings();
   const sp = showPinyin ?? settings.showPinyin;
+  // Satzzeichen an das vorherige Wort binden, damit sie nicht allein umbrechen
+  const groups: number[][] = [];
+  tokens.forEach((t, i) => {
+    if (isPunct(t) && groups.length && !/^[“‘（《]$/.test(t)) groups[groups.length - 1].push(i);
+    else if (groups.length && /^[“‘（《]$/.test(tokens[i - 1] || '')) groups[groups.length - 1].push(i);
+    else groups.push([i]);
+  });
   return (
     <span className={`zh-text zh-${size} ${className}`} lang="zh-CN">
-      {tokens.map((t, i) => {
+      {groups.map((g, gi) => (
+        <span key={gi} className="tok-group">
+        {g.map((i) => {
+        const t = tokens[i];
         const punct = isPunct(t);
         if (i === hideIndex) {
           return (
@@ -235,6 +253,8 @@ export function ChineseText({
           </span>
         );
       })}
+        </span>
+      ))}
     </span>
   );
 }

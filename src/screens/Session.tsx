@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { WORDS, EXAMPLES, lookup, sentenceText, shortGloss, type Sentence } from '../data';
-import { type Exercise, type SessionSpec, exerciseWords, shuffle } from '../lib/exercises';
+import { WORDS, EXAMPLES, lookup, sentenceText, shortGloss, getStory, type Sentence } from '../data';
+import { type Exercise, type SectionedExercise, type SessionSpec, exerciseWords, shuffle } from '../lib/exercises';
 import { AudioButton, ChineseText, Icon, Pinyin, ProgressBar, Modal } from '../components/common';
 import { StrokeWriter, type StrokeWriterHandle } from '../components/StrokeWriter';
 import { speak, stopSpeaking, getRecognition, recognizeOnce, ttsSupported } from '../lib/tts';
 import { playSound, vibrate } from '../lib/sound';
 import { recordAnswer, introduceWords } from '../lib/srs';
-import { addXp, markLesson, setState, useSettings, getState } from '../lib/store';
+import { addXp, markLesson, setState, useSettings, getState, markToday, addMistake, resolveMistake } from '../lib/store';
 import { applyPlacement } from '../lib/progress';
 import { evaluateAchievements, type Achievement } from '../lib/achievements';
 import { checkPinyin, stripTones, toneOf, applyTone, TONE_COLORS } from '../lib/pinyin';
@@ -28,8 +28,19 @@ interface ExProps<E extends Exercise = Exercise> {
   finish: (r: Result) => void;
 }
 
+interface DoneInfo {
+  xp: number;
+  acc: number;
+  seconds: number;
+  stars: number;
+  passed: boolean;
+  achievements: Achievement[];
+  sections?: Record<string, { total: number; correct: number }>;
+  wrong?: ReactNode[];
+}
+
 interface QueueItem {
-  ex: Exercise;
+  ex: SectionedExercise;
   retry: boolean;
   key: number;
 }
@@ -41,7 +52,10 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
   const [ready, setReady] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [confirmExit, setConfirmExit] = useState(false);
-  const [done, setDone] = useState<null | { xp: number; acc: number; seconds: number; stars: number; passed: boolean; achievements: Achievement[] }>(null);
+  const [done, setDone] = useState<null | DoneInfo>(null);
+  const sections = useRef<Record<string, { total: number; correct: number }>>({});
+  const wrongList = useRef<ReactNode[]>([]);
+  const [elapsed, setElapsed] = useState(0);
   const checkFn = useRef<(() => Result) | null>(null);
   const stats = useRef({ graded: 0, firstCorrect: 0, answers: 0, correct: 0, combo: 0, maxCombo: 0 });
   const start = useRef(Date.now());
@@ -78,11 +92,22 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
         setState((s) => ({ ...s, readDialogues: { ...s.readDialogues, [spec.id!]: Date.now() } }));
       }
       if (spec.kind === 'placement') applyPlacement(spec.id);
+      if (spec.kind === 'story') setState((s) => ({ ...s, readStories: { ...s.readStories, [spec.id!]: Date.now() } }));
     }
+    if (spec.kind === 'exam' && spec.id) {
+      const id = spec.id;
+      setState((s) => {
+        const prev = s.exams[id];
+        return { ...s, exams: { ...s.exams, [id]: { best: Math.max(prev?.best || 0, acc), last: acc, date: Date.now(), passed: (prev?.passed || false) || passed } } };
+      });
+    }
+    if (['lesson', 'test', 'grammar', 'dialogue', 'placement'].includes(spec.kind)) markToday('lesson');
+    else if (spec.kind === 'story') markToday('story');
+    else markToday('review');
     addXp(xp, seconds, st.answers, st.correct);
     const ach = evaluateAchievements();
     playSound('complete');
-    setDone({ xp, acc, seconds, stars, passed, achievements: ach });
+    setDone({ xp, acc, seconds, stars, passed, achievements: ach, sections: spec.kind === 'exam' ? sections.current : undefined, wrong: spec.kind === 'exam' ? wrongList.current : undefined });
   }, [spec]);
 
   const next = useCallback(() => {
@@ -115,13 +140,25 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
           recorded.current.add(key);
           recordAnswer(w, r.correct, item.ex.kind === 'mc' && item.ex.mode === 'meaning' ? 'weak' : 'normal');
         }
-        if (!r.correct && !item.retry) {
+        const exam = spec.kind === 'exam';
+        if (exam) {
+          const sec = item.ex.section || 'Aufgaben';
+          const cur = sections.current[sec] || { total: 0, correct: 0 };
+          sections.current[sec] = { total: cur.total + 1, correct: cur.correct + (r.correct ? 1 : 0) };
+          if (!r.correct && r.solution) wrongList.current.push(r.solution);
+        }
+        const exk = item.ex;
+        if (exk.kind === 'build' || exk.kind === 'fill' || exk.kind === 'translate') {
+          if (!r.correct) addMistake(exk.sentence);
+          else if (spec.kind === 'mistakes') resolveMistake(exk.sentence.tokens);
+        }
+        if (!r.correct && !item.retry && !exam) {
           setQueue((q) => [...q, { ex: item.ex, retry: true, key: q.length + 1000 }]);
         }
         playSound(r.correct ? 'correct' : 'wrong');
         if (!r.correct) vibrate(80);
       }
-      if (r.skipFeedback) {
+      if (r.skipFeedback || spec.kind === 'exam') {
         next();
         return;
       }
@@ -151,6 +188,11 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
   });
 
   useEffect(() => () => stopSpeaking(), []);
+  useEffect(() => {
+    if (!spec.timed) return;
+    const t = setInterval(() => setElapsed(Math.round((Date.now() - start.current) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, [spec.timed]);
 
   if (done) return <SessionDone spec={spec} done={done} onExit={onExit} onRestart={onRestart} />;
   if (!item) return null;
@@ -166,8 +208,17 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
           <Icon name="close" />
         </button>
         <ProgressBar value={progress} />
-        {stats.current.combo >= 3 && <span className="combo">🔥 {stats.current.combo}</span>}
+        {spec.timed ? (
+          <span className="timer">⏱ {fmtTime(elapsed)}</span>
+        ) : (
+          stats.current.combo >= 3 && <span className="combo">🔥 {stats.current.combo}</span>
+        )}
       </div>
+      {spec.kind === 'exam' && item.ex.section && (
+        <div className="section-tag">
+          Teil: {item.ex.section} · Aufgabe {pos + 1}/{total}
+        </div>
+      )}
       {item.retry && <div className="retry-tag">Noch einmal</div>}
       <div className="session-body" key={item.key}>
         <ExerciseView ex={ex} locked={!!result} setReady={setReady} registerCheck={registerCheck} finish={handleResult} />
@@ -215,15 +266,15 @@ function fmtTime(s: number) {
   return `${m}:${String(s % 60).padStart(2, '0')}`;
 }
 
-function SessionDone({ spec, done, onExit, onRestart }: { spec: SessionSpec; done: { xp: number; acc: number; seconds: number; stars: number; passed: boolean; achievements: Achievement[] }; onExit: () => void; onRestart?: () => void }) {
+function SessionDone({ spec, done, onExit, onRestart }: { spec: SessionSpec; done: DoneInfo; onExit: () => void; onRestart?: () => void }) {
   const failed = !done.passed;
   return (
     <div className="session-done">
       <div className="done-emoji">{failed ? '💪' : done.stars === 3 ? '🏆' : done.stars === 2 ? '🎉' : '👍'}</div>
-      <h1>{failed ? 'Fast geschafft!' : spec.kind === 'placement' ? 'Test bestanden!' : 'Geschafft!'}</h1>
+      <h1>{failed ? (spec.kind === 'exam' ? 'Noch nicht bestanden' : 'Fast geschafft!') : spec.kind === 'placement' || spec.kind === 'exam' ? 'Bestanden!' : 'Geschafft!'}</h1>
       <p className="muted">
         {failed
-          ? `Du brauchst mindestens ${Math.round((spec.passMark || 0.8) * 100)} % richtige Antworten. Versuch es gleich noch einmal!`
+          ? `Du brauchst mindestens ${Math.round((spec.passMark || 0.8) * 100)} % richtige Antworten (du hattest ${Math.round(done.acc * 100)} %). Versuch es gleich noch einmal!`
           : spec.title}
       </p>
       {!failed && (spec.kind === 'lesson' || spec.kind === 'test') && (
@@ -249,6 +300,31 @@ function SessionDone({ spec, done, onExit, onRestart }: { spec: SessionSpec; don
           <div className="stat-value">{fmtTime(done.seconds)}</div>
         </div>
       </div>
+      {done.sections && (
+        <div className="card exam-result">
+          <h3>Ergebnis nach Prüfungsteil</h3>
+          {Object.entries(done.sections).map(([sec, v]) => (
+            <div key={sec} className="exam-row">
+              <span>{sec}</span>
+              <ProgressBar value={v.correct / v.total} />
+              <strong>
+                {v.correct}/{v.total}
+              </strong>
+            </div>
+          ))}
+          <p className="small muted">Bestanden ab 60 %. Die echte HSK-Prüfung ist länger, prüft aber die gleichen Fähigkeiten.</p>
+        </div>
+      )}
+      {done.wrong && done.wrong.length > 0 && (
+        <details className="card wrong-list">
+          <summary>Falsche Antworten ansehen ({done.wrong.length})</summary>
+          {done.wrong.map((w, i) => (
+            <div key={i} className="wrong-item">
+              {w}
+            </div>
+          ))}
+        </details>
+      )}
       {spec.introduce && !failed && (
         <div className="done-words card">
           <div className="small muted">Neue Wörter</div>
@@ -312,7 +388,121 @@ function ExerciseView(props: ExProps) {
       return <WriteEx {...(props as ExProps<typeof ex>)} />;
     case 'speak':
       return <SpeakEx {...(props as ExProps<typeof ex>)} />;
+    case 'question':
+      return <QuestionEx {...(props as ExProps<typeof ex>)} />;
+    case 'measure':
+      return <MeasureEx {...(props as ExProps<typeof ex>)} />;
   }
+}
+
+// ---------- Leseverständnis ----------
+function QuestionEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'question' }>>) {
+  const story = getStory(ex.story);
+  const [sel, setSel] = useState<string | null>(null);
+  const [open, setOpen] = useState(!!ex.expanded);
+  useEffect(() => {
+    setReady(sel !== null);
+    registerCheck(sel === null ? null : () => ({ correct: sel === ex.answer, solution: <span>Richtig ist: {ex.answer}</span> }));
+  }, [sel, ex, setReady, registerCheck]);
+  return (
+    <div className="ex">
+      <h2 className="ex-title">Leseverständnis</h2>
+      {story && (
+        <div className="card story-box">
+          <button className="row between story-toggle" onClick={() => setOpen(!open)}>
+            <strong>
+              {story.icon} {story.title}
+            </strong>
+            <span className="small muted">{open ? 'Text ausblenden' : 'Text anzeigen'}</span>
+          </button>
+          {open && (
+            <div className="story-text">
+              {story.sentences.map((s, i) => (
+                <ChineseText key={i} tokens={s.tokens} pinyin={s.pinyin} size="sm" />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      <div className="prompt-de">{ex.q}</div>
+      <div className="options options-text">
+        {ex.options.map((o, i) => (
+          <button
+            key={o}
+            className={`option ${locked ? (o === ex.answer ? 'correct' : o === sel ? 'wrong' : 'dim') : o === sel ? 'selected' : ''}`}
+            disabled={locked}
+            onClick={() => {
+              setSel(o);
+              playSound('tap');
+            }}
+          >
+            <span className="opt-num">{i + 1}</span>
+            <span className="opt-label">{o}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ---------- Zählwörter ----------
+function MeasureEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'measure' }>>) {
+  const settings = useSettings();
+  const w = WORDS[ex.word];
+  const accepted = w.cl || [];
+  const [sel, setSel] = useState<string | null>(null);
+  useEffect(() => {
+    setReady(sel !== null);
+    registerCheck(
+      sel === null
+        ? null
+        : () => {
+            const shown = accepted.find((c) => c !== '个') || accepted[0];
+            const phrase = `一${sel && accepted.includes(sel) ? sel : shown}${w.h}`;
+            return {
+              correct: accepted.includes(sel),
+              solution: (
+                <span>
+                  <span className="hz">{phrase}</span> – Zählwort{accepted.length > 1 ? 'e' : ''}: <span className="hz">{accepted.join('、')}</span>
+                </span>
+              ),
+              speakText: phrase,
+            };
+          },
+    );
+  }, [sel, accepted, w, setReady, registerCheck]);
+  return (
+    <div className="ex">
+      <h2 className="ex-title">Welches Zählwort passt?</h2>
+      <div className="prompt-word">
+        <span className="hz prompt-hz measure-phrase" lang="zh-CN">
+          一<span className="measure-gap">{locked ? accepted.find((c) => c !== '个') || accepted[0] : sel || '＿'}</span>
+          {w.h}
+        </span>
+        {settings.showPinyin && <Pinyin p={w.p} />}
+        <div className="muted">„ein(e) {shortGloss(w.g)}“</div>
+      </div>
+      <div className="options options-grid">
+        {ex.options.map((o, i) => (
+          <button
+            key={o}
+            className={`option ${locked ? (accepted.includes(o) ? 'correct' : o === sel ? 'wrong' : 'dim') : o === sel ? 'selected' : ''}`}
+            disabled={locked}
+            onClick={() => {
+              setSel(o);
+              playSound('tap');
+            }}
+          >
+            <span className="opt-num">{i + 1}</span>
+            <span className="opt-label">
+              <span className="hz opt-hz" lang="zh-CN">{o}</span>
+              {settings.showPinyin && <span className="opt-py">{lookup(o)?.p}</span>}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function WordSolution({ id }: { id: string }) {
@@ -701,11 +891,18 @@ function TranslateEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Ex
   }, [sel, ex, s, setReady, registerCheck]);
   return (
     <div className="ex">
-      <h2 className="ex-title">Was bedeutet der Satz?</h2>
-      <div className="prompt-sentence">
-        <AudioButton text={sentenceText(s)} autoplay={settings.autoplay} />
-        <ChineseText tokens={s.tokens} pinyin={s.pinyin} size="lg" />
-      </div>
+      <h2 className="ex-title">{ex.hideText ? 'Was hörst du?' : 'Was bedeutet der Satz?'}</h2>
+      {ex.hideText && !locked ? (
+        <div className="prompt-listen">
+          <AudioButton text={sentenceText(s)} size="xl" autoplay />
+          <AudioButton text={sentenceText(s)} size="md" slow />
+        </div>
+      ) : (
+        <div className="prompt-sentence">
+          <AudioButton text={sentenceText(s)} autoplay={settings.autoplay && !ex.hideText} />
+          <ChineseText tokens={s.tokens} pinyin={s.pinyin} size="lg" />
+        </div>
+      )}
       <div className="options options-text">
         {ex.options.map((o, i) => (
           <button

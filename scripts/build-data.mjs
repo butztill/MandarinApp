@@ -216,6 +216,38 @@ function parseSentence(text, where) {
   return { tokens, de, where, over };
 }
 
+// ---------- Geschichten ----------
+const stories = [];
+{
+  const file = path.join(ROOT, 'content', 'stories.txt');
+  const lines = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n') : [];
+  let st = null;
+  lines.forEach((raw, ln) => {
+    const line = raw.trim();
+    const where = `stories.txt:${ln + 1}`;
+    if (!line || line.startsWith('//')) return;
+    if (line.startsWith('@story ')) {
+      const [id, level, title, icon, after] = line.slice(7).split('|').map((x) => x.trim());
+      st = { id, level: Number(level), title, icon, after, sentences: [], questions: [] };
+      stories.push(st);
+      return;
+    }
+    if (!st) { errors.push(`${where}: außerhalb einer Geschichte`); return; }
+    const tag = line.slice(0, 2);
+    const rest = line.slice(2).trim();
+    if (tag === 'S ') { const x = parseSentence(rest, where); if (x) st.sentences.push(x); }
+    else if (tag === 'Q ') {
+      const [q, ...opts] = rest.split('|').map((x) => x.trim());
+      if (opts.length < 3) errors.push(`${where}: Frage braucht 3 Antworten`);
+      st.questions.push({ q, answer: opts[0], options: opts });
+    } else if (tag === 'X ') {
+      const m = rest.match(/^(\S+)\s*(?:\[([^\]]+)\])?\s*\|\s*(.+)$/);
+      if (!m) { errors.push(`${where}: Glossar-Syntax`); return; }
+      if (!glossary.has(m[1]) && !words.has(m[1])) glossary.set(m[1], { h: m[1], p: m[2] || pinyin(m[1], { type: 'array', toneSandhi: false }).join(' '), g: m[3], unit: st.after });
+    } else errors.push(`${where}: unbekannte Zeile`);
+  });
+}
+
 // ---------- Sätze anreichern (Pinyin, Vokabelprüfung) ----------
 const allWordIds = new Set(words.keys());
 const unitIndex = new Map(units.map((u, i) => [u.id, i]));
@@ -280,6 +312,18 @@ for (const u of units) {
   u.sentences.forEach((s) => enrich(s, u.id));
   u.grammar.forEach((g) => g.blocks.forEach((b) => b.ex && enrich(b.ex, u.id)));
   u.dialogues.forEach((d) => d.lines.forEach((l) => enrich(l, u.id)));
+}
+for (const st of stories) {
+  if (!unitIndex.has(st.after)) errors.push(`Geschichte ${st.id}: unbekannte Einheit ${st.after}`);
+  // empfohlene Einheit = späteste Einheit eines verwendeten Wortes
+  let maxI = unitIndex.get(st.after) ?? 0;
+  for (const x of st.sentences) for (const t of x.tokens) if (words.has(t)) {
+    const g = glossary.get(t);
+    const wi = Math.min(unitIndex.get(words.get(t).unit), g && unitIndex.has(g.unit) ? unitIndex.get(g.unit) : 999);
+    maxI = Math.max(maxI, wi);
+  }
+  st.after = units[maxI].id;
+  st.sentences.forEach((x) => enrich(x, st.after));
 }
 
 // Abdeckung prüfen
@@ -366,9 +410,17 @@ if (strict && warnings.length) process.exit(1);
 fs.mkdirSync(OUT, { recursive: true });
 const levels = [1, 2, 3, 4].map((l) => ({ level: l, ...LEVEL_TITLES[l], units: units.filter((u) => u.level === l).map((u) => u.id) }));
 const wordsOut = {};
-for (const w of words.values()) { const { s, ...rest } = w; wordsOut[w.id] = { ...rest, s }; }
+const extra = JSON.parse(fs.readFileSync(path.join(ROOT, 'vendor/extra.json'), 'utf8'));
+const MEASURES = new Set(['个','位','只','条','次','张','场','种','份','家','本','把','门','块','台','座','件','套','双','杯','段','篇','辆','棵','朵','层','口','页','遍','趟','顿','群','封','支','瓶','碗','节','首','名','间','头']);
+let clCount = 0;
+for (const w of words.values()) {
+  const { s, ...rest } = w;
+  const cl = (extra.classifiers[w.id] || []).filter((c) => MEASURES.has(c) && (words.has(c) || glossary.has(c)));
+  wordsOut[w.id] = { ...rest, s, ...(cl.length ? { cl } : {}) };
+  if (cl.length) clCount++;
+}
 const glossOut = Object.fromEntries([...glossary.values()].map((g) => [g.h, { h: g.h, p: g.p, g: g.g }]));
-fs.writeFileSync(path.join(OUT, 'course.json'), JSON.stringify({ levels, units }));
+fs.writeFileSync(path.join(OUT, 'course.json'), JSON.stringify({ levels, units, stories }));
 fs.writeFileSync(path.join(OUT, 'words.json'), JSON.stringify({ words: wordsOut, glossary: glossOut, examples }));
 fs.writeFileSync(path.join(ROOT, 'scripts/.pinyin-review.txt'), [...words.values()].map((w) => `${w.lvl}\t${w.h}\t${w.p}\t${pinyin(w.h, { toneSandhi: false })}\t${w.g}`).join('\n'));
 fs.writeFileSync(path.join(OUT, 'syllables.json'), JSON.stringify(sylOut));
@@ -395,7 +447,13 @@ for (const [c, lvl] of charLevel) {
 }
 for (const [lvl, b] of Object.entries(bundles)) fs.writeFileSync(path.join(STROKES_OUT, `strokes-${lvl}.json`), JSON.stringify(b));
 fs.writeFileSync(path.join(OUT, 'strokemap.json'), JSON.stringify(strokeMap));
+const charInfo = {};
+for (const [c, lvl] of Object.entries(strokeMap)) {
+  const b = bundles[lvl][c];
+  charInfo[c] = { l: lvl, n: b.strokes.length, ...(extra.chars[c]?.r && extra.chars[c].r !== c ? { r: extra.chars[c].r } : {}), ...(extra.chars[c]?.f ? { f: extra.chars[c].f } : {}) };
+}
+fs.writeFileSync(path.join(OUT, 'chars.json'), JSON.stringify(charInfo));
 fs.copyFileSync(path.join(srcDir, 'ARPHICPL.TXT'), path.join(STROKES_OUT, 'LICENSE-ARPHICPL.txt'));
 
 const sentCount = units.reduce((a, u) => a + u.sentences.length + u.dialogues.reduce((b, d) => b + d.lines.length, 0), 0);
-console.log(`\n✔ ${units.length} Einheiten, ${words.size} Wörter, ${sentCount} Sätze, ${units.reduce((a, u) => a + u.lessons.length, 0)} Lektionen, ${copied} Strichfolgen${missingStroke.length ? ` (fehlend: ${missingStroke.join('')})` : ''}`);
+console.log(`\n✔ ${stories.length} Geschichten, ${clCount} Wörter mit Zählwort, ${units.length} Einheiten, ${words.size} Wörter, ${sentCount} Sätze, ${units.reduce((a, u) => a + u.lessons.length, 0)} Lektionen, ${copied} Strichfolgen${missingStroke.length ? ` (fehlend: ${missingStroke.join('')})` : ''}`);

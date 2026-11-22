@@ -2015,3 +2015,226 @@ ul.plain li {
     font-size: 2.6rem;
   }
 }
+
+/* ---------- Erweiterungen: Prüfung, Geschichten, Zeichen, Tagesplan ---------- */
+.timer {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.section-tag {
+  align-self: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--tone4);
+  background: color-mix(in srgb, var(--tone4) 12%, var(--surface));
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+.exam-result {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.exam-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 48px;
+  align-items: center;
+  gap: 10px;
+}
+.wrong-list {
+  width: 100%;
+  text-align: left;
+}
+.wrong-list summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.wrong-item {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.exam-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.exam-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  border-left: 6px solid var(--lc);
+}
+.exam-level {
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--lc);
+}
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.mini-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 12px;
+}
+.mini-card:disabled {
+  opacity: 0.55;
+}
+.mini-icon {
+  font-size: 1.5rem;
+  color: var(--gold);
+}
+.fav-btn {
+  color: var(--line-strong);
+}
+.fav-btn.on {
+  color: var(--gold);
+}
+.story-box {
+  padding: 10px 14px;
+}
+.story-toggle {
+  width: 100%;
+  text-align: left;
+}
+.story-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  max-height: 38dvh;
+  overflow: auto;
+}
+.story-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.story-hero h1 {
+  margin: 0;
+}
+.story-icon {
+  font-size: 2.6rem;
+}
+.story-read {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.story-line {
+  padding: 6px 4px;
+  border-radius: 10px;
+}
+.story-line.active {
+  background: var(--accent-soft);
+}
+.measure-phrase {
+  letter-spacing: 0.05em;
+}
+.measure-gap {
+  color: var(--accent);
+  border-bottom: 3px solid var(--accent);
+  padding: 0 4px;
+  margin: 0 2px;
+}
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 6px;
+}
+.char-cell {
+  aspect-ratio: 1;
+  font-size: 1.6rem;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  position: relative;
+}
+.char-cell.known::after,
+.char-known-dot {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.char-cell.known::after {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+.char-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.char-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 10px;
+  border-top: 1px dashed var(--line-strong);
+  padding-top: 10px;
+}
+.char-reading {
+  margin-right: 8px;
+  font-size: 1.1rem;
+}
+.char-rad {
+  font-size: 1.4rem;
+  color: var(--accent);
+}
+.accent {
+  color: var(--accent);
+}
+.daily {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.daily h3 {
+  margin: 0;
+}
+.daily-task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 4px;
+  text-align: left;
+  border-radius: 10px;
+}
+.daily-task > span:nth-child(2) {
+  flex: 1;
+}
+.daily-task.done > span:nth-child(2) {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.daily-check {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.daily-task.done .daily-check {
+  background: var(--ok);
+  color: #fff;
+}
+.tok-group {
+  display: inline-flex;
+  align-items: flex-end;
+  white-space: nowrap;
+}

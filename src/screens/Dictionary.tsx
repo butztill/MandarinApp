@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { LEVELS, WORD_LIST, WORDS, EXAMPLES, getUnit, levelOf, sentenceText, type Word } from '../data';
-import { useAppState, setState } from '../lib/store';
+import { useAppState, setState, toggleFavorite } from '../lib/store';
+import { CharacterList } from './Characters';
+import { CHARS } from '../data';
 import { navigate, back } from '../lib/router';
 import { Header, AudioButton, Pinyin, ChineseText, Icon, Mastery } from '../components/common';
 import { StrokeWriter, hasStrokes, type StrokeWriterHandle } from '../components/StrokeWriter';
@@ -16,7 +18,8 @@ export function DictionaryScreen() {
   const state = useAppState((s) => s);
   const [q, setQ] = useState('');
   const [lvl, setLvl] = useState(0);
-  const [filter, setFilter] = useState<'all' | 'learned' | 'new'>('all');
+  const [filter, setFilter] = useState<'all' | 'learned' | 'new' | 'fav'>('all');
+  const [mode, setMode] = useState<'words' | 'chars'>('words');
   const [limit, setLimit] = useState(80);
 
   const results = useMemo(() => {
@@ -26,6 +29,7 @@ export function DictionaryScreen() {
     if (lvl) list = list.filter((w) => (w.lvl || levelOf(getUnit(w.unit)!.level).level) === lvl);
     if (filter === 'learned') list = list.filter((w) => state.srs[w.id]);
     if (filter === 'new') list = list.filter((w) => !state.srs[w.id]);
+    if (filter === 'fav') list = list.filter((w) => state.favorites[w.id]);
     if (!query) return list;
     const scored: { w: Word; s: number }[] = [];
     for (const w of list) {
@@ -44,14 +48,24 @@ export function DictionaryScreen() {
       if (s) scored.push({ w, s });
     }
     return scored.sort((a, b) => b.s - a.s).map((x) => x.w);
-  }, [q, lvl, filter, state.srs]);
+  }, [q, lvl, filter, state.srs, state.favorites]);
 
   return (
     <div className="screen">
       <header className="home-head">
         <h1 className="screen-title">Wörterbuch</h1>
-        <span className="muted small">{WORD_LIST.length} Wörter</span>
+        <span className="muted small">
+          {WORD_LIST.length} Wörter · {Object.keys(CHARS).length} Zeichen
+        </span>
       </header>
+      <div className="seg seg-wide">
+        <button className={mode === 'words' ? 'on' : ''} onClick={() => setMode('words')}>
+          Wörter
+        </button>
+        <button className={mode === 'chars' ? 'on' : ''} onClick={() => setMode('chars')}>
+          Schriftzeichen
+        </button>
+      </div>
       <div className="search">
         <Icon name="search" size={18} />
         <input value={q} onChange={(e) => { setQ(e.target.value); setLimit(80); }} placeholder="Suche: 你好, nihao, Hallo …" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
@@ -71,10 +85,12 @@ export function DictionaryScreen() {
           </button>
         ))}
       </div>
+      {mode === 'chars' && <CharacterList level={lvl} query={q} />}
+      {mode === 'words' && (<>
       <div className="seg seg-wide">
-        {(['all', 'learned', 'new'] as const).map((f) => (
+        {(['all', 'learned', 'new', 'fav'] as const).map((f) => (
           <button key={f} className={filter === f ? 'on' : ''} onClick={() => setFilter(f)}>
-            {{ all: 'Alle', learned: 'Gelernt', new: 'Neu' }[f]}
+            {{ all: 'Alle', learned: 'Gelernt', new: 'Neu', fav: '★ Merkliste' }[f]}
           </button>
         ))}
       </div>
@@ -89,6 +105,7 @@ export function DictionaryScreen() {
           Mehr anzeigen
         </button>
       )}
+      </>)}
     </div>
   );
 }
@@ -96,6 +113,7 @@ export function DictionaryScreen() {
 export function WordScreen({ id }: { id: string }) {
   const w = WORDS[id];
   const card = useAppState((s) => s.srs[id]);
+  const fav = useAppState((s) => !!s.favorites[id]);
   const [ci, setCi] = useState(0);
   const [quiz, setQuiz] = useState(false);
   const [quizMsg, setQuizMsg] = useState('');
@@ -108,7 +126,15 @@ export function WordScreen({ id }: { id: string }) {
   const size = Math.min(240, window.innerWidth - 80);
   return (
     <div className="screen">
-      <Header title="Wort" onBack={() => back('/dict')} />
+      <Header
+        title="Wort"
+        onBack={() => back('/dict')}
+        right={
+          <button className={`icon-btn fav-btn ${fav ? 'on' : ''}`} onClick={() => toggleFavorite(id)} aria-label="Merkliste" title={fav ? 'Von Merkliste entfernen' : 'Auf die Merkliste'}>
+            <Icon name="star" />
+          </button>
+        }
+      />
       <div className="word-hero card">
         <div className="word-hero-hz hz" lang="zh-CN">
           {w.h}
@@ -126,6 +152,12 @@ export function WordScreen({ id }: { id: string }) {
             {unit.icon} {unit.title}
           </button>
           {w.t !== w.h && <span className="tag">trad. {w.t}</span>}
+          {w.cl && <span className="tag">Zählwort: <span className="hz">{w.cl.join('、')}</span></span>}
+          {[...w.h].filter((c) => CHARS[c]).map((c) => (
+            <button key={c} className="tag tag-link" onClick={() => navigate(`/char/${encodeURIComponent(c)}`)}>
+              Zeichen <span className="hz">{c}</span>
+            </button>
+          ))}
         </div>
         <div className="row center gap small">
           <Mastery level={m} />

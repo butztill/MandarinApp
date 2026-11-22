@@ -49,6 +49,20 @@ export interface AppState {
   stats: { answers: number; correct: number; seconds: number; sessions: number };
   readDialogues: Record<string, number>;
   seenGrammar: Record<string, number>;
+  readStories: Record<string, number>;
+  favorites: Record<string, number>;
+  mistakes: Record<string, MistakeEntry>;
+  exams: Record<string, { best: number; last: number; date: number; passed: boolean }>;
+  today: { day: string; review: boolean; lesson: boolean; story: boolean };
+}
+
+export interface MistakeEntry {
+  tokens: string[];
+  pinyin: string[];
+  de: string;
+  words: string[];
+  n: number;
+  last: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -82,6 +96,11 @@ function fresh(): AppState {
     stats: { answers: 0, correct: 0, seconds: 0, sessions: 0 },
     readDialogues: {},
     seenGrammar: {},
+    readStories: {},
+    favorites: {},
+    mistakes: {},
+    exams: {},
+    today: { day: '', review: false, lesson: false, story: false },
   };
 }
 
@@ -237,5 +256,49 @@ export function markLesson(id: string, stars: number) {
         [id]: { done: true, best: Math.max(prev?.best || 0, stars), count: (prev?.count || 0) + 1, last: Date.now() },
       },
     };
+  });
+}
+
+// ---------- Tagesplan ----------
+export function markToday(kind: 'review' | 'lesson' | 'story') {
+  setState((s) => {
+    const day = dayKey();
+    const t = s.today?.day === day ? s.today : { day, review: false, lesson: false, story: false };
+    if (t[kind]) return s;
+    return { ...s, today: { ...t, [kind]: true } };
+  });
+}
+
+// ---------- Merkliste ----------
+export function toggleFavorite(id: string) {
+  setState((s) => {
+    const favorites = { ...s.favorites };
+    if (favorites[id]) delete favorites[id];
+    else favorites[id] = Date.now();
+    return { ...s, favorites };
+  });
+}
+
+// ---------- Fehlerheft ----------
+export const mistakeKey = (tokens: string[]) => tokens.join('');
+
+export function addMistake(s: { tokens: string[]; pinyin: string[]; de: string; words: string[] }) {
+  setState((st) => {
+    const key = mistakeKey(s.tokens);
+    const prev = st.mistakes[key];
+    return {
+      ...st,
+      mistakes: { ...st.mistakes, [key]: { tokens: s.tokens, pinyin: s.pinyin, de: s.de, words: s.words, n: (prev?.n || 0) + 1, last: Date.now() } },
+    };
+  });
+}
+
+export function resolveMistake(tokens: string[]) {
+  setState((st) => {
+    const key = mistakeKey(tokens);
+    if (!st.mistakes[key]) return st;
+    const mistakes = { ...st.mistakes };
+    delete mistakes[key];
+    return { ...st, mistakes };
   });
 }

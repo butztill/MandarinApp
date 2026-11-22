@@ -15,6 +15,9 @@ Sie läuft als installierbare Web-App (PWA) auf Android, iPhone, Tablet und PC.
 * **1202 Wörter** – die komplette HSK‑1‑bis‑4‑Wortliste plus nützliche Zusatzwörter, alle mit deutscher Bedeutung, Pinyin (mit Tonfarben) und Strichfolge
 * **48 thematische Einheiten** mit 213 Lektionen, Grammatik-Lektion, Dialog und Einheitentest
 * **≈ 1400 Beispielsätze und Dialogzeilen** mit Übersetzung, Pinyin (inkl. Tonänderungen bei 不/一) und Vorlesefunktion
+* **12 Geschichten** (je 3 pro HSK-Stufe) mit Vorlesefunktion und Verständnisfragen
+* **1114 Schriftzeichen** mit Strichfolge, Strichzahl, Radikal und allen Wörtern, in denen sie vorkommen
+* **331 Nomen mit Zählwort** (一本书, 一只猫 …) für das Zählwort-Training
 * **156 Grammatikerklärungen** auf Deutsch (是‑Sätze, Zählwörter, 了, 把, 被, Ergänzungen, Konnektoren …)
 
 ## Funktionen
@@ -23,10 +26,13 @@ Sie läuft als installierbare Web-App (PWA) auf Android, iPhone, Tablet und PC.
 * **10 Übungstypen**: neue Wörter, Bedeutung wählen, Zeichen wählen, Hörverständnis, Pinyin/Töne erkennen, Paare zuordnen, Sätze bauen (Chinesisch & Deutsch), Diktat, Lückentext, Übersetzung, Pinyin tippen, **Zeichen mit dem Finger schreiben**, **Sprechen** (Aufnahme & Vergleich, Spracherkennung wenn verfügbar)
 * **Vorlesen** aller Wörter und Sätze (normal & langsam) über die Sprachausgabe des Geräts
 * **Spaced Repetition** (SM‑2): Wiederholungen genau dann, wenn du sie brauchst, plus klassische Karteikarten
-* **Trainingsmodi**: Hören, Satzbau, Töne, Schreiben, Pinyin, Sprechen, schwache Wörter
+* **Trainingsmodi**: Hören, Satzbau, Töne, Schreiben, Pinyin, Sprechen, Zählwörter, schwache Wörter
+* **HSK-Prüfungssimulation** für jede Stufe: Hören, Lesen, Schreiben mit Zeitmessung, Auswertung pro Prüfungsteil und Liste der Fehler
+* **Merkliste** (★) für eigene Wörter und **Fehlerheft**, das falsch beantwortete Sätze automatisch sammelt
+* **Tagesplan** auf der Startseite: Wiederholen, neue Lektion, Geschichte lesen
 * **Pinyin-Kurs**: die vier Töne, An- und Auslaute mit deutschen Ausspracheregeln, komplette Silbentabelle zum Anhören, Ton-Drills
-* **Lesen**: alle Dialoge und Sätze, Wörter antippen → Bedeutung, „Alles anhören“, Übersetzung ein-/ausblenden
-* **Wörterbuch**: Suche nach Zeichen, Pinyin (mit/ohne Töne) oder Deutsch; Wortdetails mit Strichfolgen-Animation und Schreibübung
+* **Lesen**: Geschichten, alle Dialoge und Sätze, Wörter antippen → Bedeutung, „Alles anhören“, Übersetzung ein-/ausblenden
+* **Wörterbuch**: Suche nach Zeichen, Pinyin (mit/ohne Töne) oder Deutsch; Wortdetails mit Strichfolgen-Animation und Schreibübung; Zeichen-Übersicht mit Radikalen
 * **Motivation**: XP, Tagesziel, Serie (Streak), 24 Erfolge, Aktivitätskalender, Niveau-Fortschritt
 * **Einstellungen**: Stimme, Geschwindigkeit, Pinyin an/aus, Übungstypen, Dunkelmodus, Sicherung exportieren/importieren
 
@@ -86,11 +92,13 @@ D Dialogtitel | A=Wang Ming | B=Anna
 A: 你 好 ！ = Hallo!
 ```
 
+Geschichten stehen in `content/stories.txt` (`@story id | Stufe | Titel | Icon | Einheit`, dazu `S`-Sätze und `Q Frage | richtig | falsch | falsch`).
+
 `npm run data` (läuft automatisch bei `dev`/`build`) prüft alle Sätze (unbekannte Wörter, Reihenfolge), erzeugt Pinyin mit Tonsandhi, bildet die Lektionen und bündelt die Strichfolgen-Daten.
 
 ## Lizenzen der Daten
 
-* HSK-Wortliste: [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT) – siehe `vendor/`
+* HSK-Wortliste, Zählwörter und Radikale: [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT) – siehe `vendor/`
 * Strichfolgen: [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data) / Make Me a Hanzi (Arphic Public License) – siehe `public/strokes/LICENSE-ARPHICPL.txt`
 * Pinyin-Hilfe beim Build: [pinyin-pro](https://github.com/zh-lx/pinyin-pro) (MIT)
 * Deutsche Übersetzungen, Sätze, Dialoge und Grammatik: für dieses Projekt erstellt

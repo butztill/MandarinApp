@@ -2,6 +2,7 @@ import courseJson from './generated/course.json';
 import wordsJson from './generated/words.json';
 import syllablesJson from './generated/syllables.json';
 import strokeMapJson from './generated/strokemap.json';
+import charsJson from './generated/chars.json';
 
 export interface Sentence {
   tokens: string[];
@@ -56,6 +57,32 @@ export interface Word {
   en: string[];
   lvl: number;
   unit: string;
+  /** Zählwörter */
+  cl?: string[];
+}
+export interface StoryQuestion {
+  q: string;
+  answer: string;
+  options: string[];
+}
+export interface Story {
+  id: string;
+  level: number;
+  title: string;
+  icon: string;
+  after: string;
+  sentences: Sentence[];
+  questions: StoryQuestion[];
+}
+export interface CharInfo {
+  /** HSK-Stufe des ersten Vorkommens */
+  l: number;
+  /** Strichzahl */
+  n: number;
+  /** Radikal */
+  r?: string;
+  /** Häufigkeitsrang */
+  f?: number;
 }
 export interface GlossEntry {
   h: string;
@@ -68,7 +95,7 @@ export interface Example {
   de: string;
 }
 
-const course = courseJson as unknown as { levels: Level[]; units: Unit[] };
+const course = courseJson as unknown as { levels: Level[]; units: Unit[]; stories: Story[] };
 const wdata = wordsJson as unknown as {
   words: Record<string, Word>;
   glossary: Record<string, GlossEntry>;
@@ -77,6 +104,9 @@ const wdata = wordsJson as unknown as {
 
 export const LEVELS: Level[] = course.levels;
 export const UNITS: Unit[] = course.units;
+export const STORIES: Story[] = course.stories;
+export const CHARS: Record<string, CharInfo> = charsJson as Record<string, CharInfo>;
+export const getStory = (id: string) => STORIES.find((s) => s.id === id);
 export const WORDS: Record<string, Word> = wdata.words;
 export const WORD_LIST: Word[] = UNITS.flatMap((u) => u.words.map((w) => WORDS[w]));
 export const GLOSSARY: Record<string, GlossEntry> = wdata.glossary;
@@ -119,3 +149,8 @@ export const sentenceText = (s: { tokens: string[] }) => s.tokens.join('');
 
 /** Kurze Bedeutung (erster Teil der Glosse) */
 export const shortGloss = (g: string) => g.split(/[;；]/)[0].trim();
+
+/** Wörter, die ein Zeichen enthalten */
+export function wordsWithChar(c: string): Word[] {
+  return WORD_LIST.filter((w) => w.h.includes(c));
+}

@@ -6,7 +6,7 @@ import { navigate } from '../lib/router';
 import { Icon, Header, AudioButton, Pinyin, ProgressBar, ChineseText } from '../components/common';
 import { TopStats } from './Learn';
 import { shuffle } from '../lib/exercises';
-import { addXp } from '../lib/store';
+import { addXp, getState } from '../lib/store';
 import { evaluateAchievements } from '../lib/achievements';
 import { playSound } from '../lib/sound';
 
@@ -17,10 +17,16 @@ const MODES = [
   { id: 'write', icon: 'pen', title: 'Schreiben', desc: 'Schriftzeichen Strich für Strich' },
   { id: 'pinyin', icon: 'keyboard', title: 'Pinyin tippen', desc: 'Aussprache aufschreiben' },
   { id: 'speak', icon: 'mic', title: 'Sprechen', desc: 'Nachsprechen und vergleichen' },
+  { id: 'measure', icon: 'cards', title: 'Zählwörter', desc: '一本书, 一只猫 …' },
 ];
 
 export function PracticeScreen() {
   useAppState((s) => s.srs);
+  const favorites = useAppState((s) => s.favorites);
+  const mistakes = useAppState((s) => s.mistakes);
+  const exams = useAppState((s) => s.exams);
+  const favCount = Object.keys(favorites).length;
+  const mistakeCount = Object.keys(mistakes).length;
   const [source, setSource] = useState<string>('learned');
   const due = dueWords();
   const learned = learnedWords();
@@ -62,6 +68,38 @@ export function PracticeScreen() {
           <Icon name="chev" />
         </button>
       )}
+
+      <div className="row gap two-col">
+        <button className="card mini-card" disabled={!favCount} onClick={() => navigate('/learn/favorites')}>
+          <span className="mini-icon">★</span>
+          <span>
+            <strong>Merkliste</strong>
+            <span className="small muted block">{favCount ? `${favCount} ${favCount === 1 ? 'Wort' : 'Wörter'} üben` : 'Wörter mit ★ markieren'}</span>
+          </span>
+        </button>
+        <button className="card mini-card" disabled={!mistakeCount} onClick={() => navigate('/learn/mistakes')}>
+          <span className="mini-icon">📕</span>
+          <span>
+            <strong>Fehlerheft</strong>
+            <span className="small muted block">{mistakeCount ? `${mistakeCount} ${mistakeCount === 1 ? 'Satz' : 'Sätze'} wiederholen` : 'Noch keine Fehler'}</span>
+          </span>
+        </button>
+      </div>
+
+      <h3 className="section-title">HSK-Prüfungssimulation</h3>
+      <p className="small muted">Hören, Lesen und Schreiben wie in der echten Prüfung – mit Zeitmessung und Auswertung. Bestanden ab 60 %.</p>
+      <div className="exam-grid">
+        {LEVELS.map((l) => {
+          const e = exams[String(l.level)];
+          return (
+            <button key={l.level} className="card exam-card" style={{ ['--lc' as string]: l.color }} onClick={() => navigate(`/learn/exam/${l.level}`)}>
+              <span className="exam-level">{l.title}</span>
+              <span className="small muted">{l.subtitle}</span>
+              <span className="small">{e ? `Bestes: ${Math.round(e.best * 100)} % ${e.passed ? '✅' : ''}` : 'Noch nicht versucht'}</span>
+            </button>
+          );
+        })}
+      </div>
 
       <h3 className="section-title">Trainingsmodi</h3>
       <div className="seg seg-wide">
@@ -118,6 +156,7 @@ export function FlashcardsScreen({ source }: { source: string }) {
       ids = dueWords();
       if (!ids.length) ids = shuffle(learnedWords()).slice(0, 20);
     } else if (source === 'learned') ids = shuffle(learnedWords());
+    else if (source === 'fav') ids = shuffle(Object.keys(getState().favorites).filter((w) => WORDS[w]));
     else ids = shuffle(UNITS.filter((u) => u.level === Number(source)).flatMap((u) => u.words));
     return ids.slice(0, 20);
     // eslint-disable-next-line react-hooks/exhaustive-deps

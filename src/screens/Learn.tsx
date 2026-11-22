@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LEVELS, UNITS, WORDS, getUnit, getUnitIndex, levelOf, shortGloss } from '../data';
 import { useAppState, dayKey, type AppState } from '../lib/store';
+import { STORIES } from '../data';
 import { unitItems, unitUnlocked, itemUnlocked, isDone, unitProgress, nextItem, unitComplete, type UnitItem } from '../lib/progress';
 import { navigate } from '../lib/router';
 import { Icon, Ring, Header, ProgressBar, AudioButton, Pinyin, Modal } from '../components/common';
@@ -67,6 +68,8 @@ export function LearnScreen() {
           </span>
         </button>
       )}
+
+      {started && <DailyPlan state={state} due={due} nextRoute={nxt ? itemRoute(nxt.unit.id, nxt.item) : null} />}
 
       {due > 0 && (
         <button className="banner card" onClick={() => navigate('/learn/review')}>
@@ -136,6 +139,32 @@ export function LearnScreen() {
       <p className="footer-note small muted">
         Nach HSK 3 erreichst du etwa A2, nach HSK 4 etwa B1 (GER). Weiter so! 加油！
       </p>
+    </div>
+  );
+}
+
+function DailyPlan({ state, due, nextRoute }: { state: AppState; due: number; nextRoute: string | null }) {
+  const today = state.today?.day === dayKey() ? state.today : { review: false, lesson: false, story: false };
+  const story = STORIES.find((s) => !state.readStories[s.id]) || STORIES[0];
+  const tasks = [
+    { done: today.review, label: due ? `${due} Wörter wiederholen` : 'Wörter wiederholen', route: '/learn/review', icon: 'refresh' },
+    { done: today.lesson, label: 'Eine neue Lektion', route: nextRoute || '/', icon: 'book' },
+    { done: today.story, label: `Lesen: ${story.title}`, route: `/story/${story.id}`, icon: 'chat' },
+  ];
+  const n = tasks.filter((t) => t.done).length;
+  return (
+    <div className="card daily">
+      <div className="row between">
+        <h3>Tagesplan</h3>
+        <span className="small muted">{n === 3 ? 'Alles erledigt! 🎉' : `${n}/3 erledigt`}</span>
+      </div>
+      {tasks.map((t) => (
+        <button key={t.label} className={`daily-task ${t.done ? 'done' : ''}`} onClick={() => navigate(t.route)}>
+          <span className="daily-check">{t.done ? <Icon name="check" size={16} /> : <Icon name={t.icon} size={16} />}</span>
+          <span>{t.label}</span>
+          <Icon name="chev" size={16} />
+        </button>
+      ))}
     </div>
   );
 }

@@ -1,0 +1,170 @@
+// Geschichten zum Lesen
+// @story id | HSK-Stufe | Titel | Icon | empfohlen nach Einheit
+// S Satz = Übersetzung
+// Q Frage | richtige Antwort | falsche Antwort | falsche Antwort
+// X Glossar wie in den Kursdateien
+
+@story s1 | 1 | Annas Familie | 👨‍👩‍👧 | h1u4
+X 小白 [Xiǎo Bái] | Xiaobai (Name: „kleiner Weißer“)
+S 我 叫 安娜 ， 我 是 德国 人 。 = Ich heiße Anna, ich bin Deutsche.
+S 我 二 十 二 岁 ， 是 学生 。 = Ich bin 22 Jahre alt und Studentin.
+S 我 家 有 四 个 人 ： 爸爸 、 妈妈 、 我 和 我 的 狗 小白 。 = Wir sind zu viert: Papa, Mama, ich und mein Hund Xiaobai.
+S 我 爸爸 是 医生 ， 他 在 医院 工作 。 = Mein Vater ist Arzt, er arbeitet im Krankenhaus.
+S 我 妈妈 是 老师 ， 她 在 学校 工作 。 = Meine Mutter ist Lehrerin, sie arbeitet in der Schule.
+S 小白 很 小 ， 也 很 漂亮 。 = Xiaobai ist sehr klein und auch sehr hübsch.
+S 现在 我 在 北京 学习 汉语 。 = Jetzt lerne ich in Peking Chinesisch.
+S 我 有 很 多 中国 朋友 。 = Ich habe viele chinesische Freunde.
+S 我 很 爱 我 的 家 ， 也 很 想 他们 。 = Ich liebe meine Familie sehr und vermisse sie auch.
+Q Was ist Annas Vater von Beruf? | Arzt | Lehrer | Student
+Q Was macht Anna jetzt in Peking? | Sie lernt Chinesisch. | Sie arbeitet im Krankenhaus. | Sie unterrichtet Deutsch.
+Q Wer ist Xiaobai? | Annas Hund | Annas Bruder | Annas Lehrer
+
+@story s2 | 1 | Ein Samstag in Peking | ☀️ | h1u7
+S 今天 是 星期 六 ， 天气 很 好 。 = Heute ist Samstag, das Wetter ist sehr schön.
+S 上午 九 点 ， 我 和 朋友 去 商店 买 东西 。 = Um neun Uhr vormittags gehe ich mit einer Freundin einkaufen.
+S 我 买 了 一 些 水果 和 一 本 书 。 = Ich habe etwas Obst und ein Buch gekauft.
+S 我 的 朋友 买 了 很 多 衣服 。 = Meine Freundin hat viele Kleider gekauft.
+S 中午 我们 在 饭馆 吃 中国 菜 ， 太 好 了 ！ = Mittags essen wir im Restaurant chinesisch – super!
+S 下午 我们 坐 出租车 回 家 。 = Nachmittags fahren wir mit dem Taxi nach Hause.
+S 我 在 家 看 电视 ， 十 一 点 睡觉 。 = Zu Hause sehe ich fern und gehe um elf schlafen.
+Q Wie ist das Wetter? | sehr schön | es regnet | sehr kalt
+Q Was hat die Erzählerin gekauft? | Obst und ein Buch | viele Kleider | einen Computer
+Q Wie fahren sie nach Hause? | mit dem Taxi | mit dem Flugzeug | mit dem Zug
+
+@story s3 | 1 | Wo ist meine Katze? | 🐈 | h1u8
+S 我 的 猫 叫 小白 。 = Meine Katze heißt Xiaobai.
+S 今天 上午 ， 小白 不 在 家 。 = Heute Vormittag war Xiaobai nicht zu Hause.
+S 我 很 想 小白 。 = Ich vermisse Xiaobai sehr.
+S 我 去 前面 的 商店 ， 小白 不 在 那儿 。 = Ich gehe zum Laden vorne – Xiaobai ist nicht dort.
+S 我 去 学校 后面 ， 小白 也 不 在 那儿 。 = Ich gehe hinter die Schule – Xiaobai ist auch nicht dort.
+S 下午 三 点 ， 我 回 家 了 。 = Um drei Uhr nachmittags bin ich nach Hause gegangen.
+S 我 看见 小白 在 我 的 椅子 上 睡觉 ！ = Ich sehe Xiaobai auf meinem Stuhl schlafen!
+Q Wo hat die Erzählerin zuerst gesucht? | im Laden vorne | in der Schule | im Krankenhaus
+Q Wann ist sie nach Hause gekommen? | um 15 Uhr | um 9 Uhr | um 11 Uhr
+Q Wo war die Katze? | auf dem Stuhl | unter dem Tisch | hinter der Schule
+
+@story s4 | 2 | Der Geburtstag meiner Schwester | 🎂 | h2u9
+S 上 个 星期 六 是 我 妹妹 的 生日 。 = Letzten Samstag hatte meine jüngere Schwester Geburtstag.
+S 早上 七 点 我 就 起床 了 。 = Ich bin schon um sieben Uhr morgens aufgestanden.
+S 我 和 哥哥 一起 去 商店 给 她 买 礼物 。 = Ich bin mit meinem älteren Bruder in den Laden gegangen, um ihr ein Geschenk zu kaufen.
+S 我们 给 妹妹 买 了 一 件 红 色 的 衣服 。 = Wir haben unserer Schwester ein rotes Kleidungsstück gekauft.
+S 衣服 不 太 贵 ， 只 要 两 百 块 。 = Es war nicht so teuer, nur 200 Yuan.
+S 晚上 ， 我们 一起 吃 饭 、 唱歌 、 跳舞 。 = Am Abend haben wir zusammen gegessen, gesungen und getanzt.
+S 妹妹 笑 着 说 ： “ 这 是 我 最 快乐 的 生日 ！ ” = Meine Schwester sagte lachend: „Das ist mein schönster Geburtstag!“
+Q Wessen Geburtstag war es? | der jüngeren Schwester | des älteren Bruders | der Mutter
+Q Was haben sie gekauft? | ein rotes Kleidungsstück | eine Armbanduhr | ein Handy
+Q Wie viel hat das Geschenk gekostet? | 200 Yuan | 100 Yuan | 1000 Yuan
+
+@story s5 | 2 | Mein Weg zur Arbeit | 🚇 | h2u10
+S 我 每 天 早上 六 点 半 起床 。 = Ich stehe jeden Morgen um halb sieben auf.
+S 我 家 离 公司 很 远 ， 坐 公共汽车 要 一 个 小时 。 = Meine Wohnung ist weit von der Firma entfernt, mit dem Bus braucht man eine Stunde.
+S 所以 我 骑 自行车 去 地铁站 ， 然后 坐 地铁 。 = Deshalb fahre ich mit dem Rad zur U-Bahn-Station und nehme dann die U-Bahn.
+S 坐 地铁 比 坐 公共汽车 快 多 了 。 = Mit der U-Bahn geht es viel schneller als mit dem Bus.
+S 到 了 公司 ， 我 先 喝 一 杯 咖啡 。 = In der Firma trinke ich zuerst einen Kaffee.
+S 九 点 开始 工作 ， 晚上 六 点 下班 。 = Um neun fange ich an zu arbeiten, um sechs Uhr abends habe ich Feierabend.
+S 工作 很 忙 ， 但是 我 很 喜欢 我 的 同事 。 = Die Arbeit ist sehr stressig, aber ich mag meine Kollegen sehr.
+Q Wie lange braucht man mit dem Bus? | eine Stunde | zehn Minuten | zwei Stunden
+Q Was macht die Person zuerst in der Firma? | einen Kaffee trinken | eine Besprechung haben | frühstücken
+Q Warum nimmt die Person die U-Bahn? | Sie ist viel schneller als der Bus. | Sie ist kostenlos. | Der Bus fährt nicht.
+
+@story s6 | 2 | Beim Arzt | 🤒 | h2u6
+S 昨天 晚上 我 生病 了 。 = Gestern Abend bin ich krank geworden.
+S 我 觉得 身体 很 不 舒服 ， 眼睛 也 很 累 。 = Ich fühlte mich gar nicht gut, und meine Augen waren auch sehr müde.
+S 今天 早上 ， 妈妈 让 我 去 医院 。 = Heute Morgen hat meine Mutter mich ins Krankenhaus geschickt.
+S 医生 问 我 ： “ 你 哪儿 不 舒服 ？ ” = Der Arzt fragte mich: „Was fehlt dir?“
+S 我 告诉 他 ， 我 头 疼 ， 不 想 吃 饭 。 = Ich sagte ihm, dass ich Kopfschmerzen habe und nichts essen möchte.
+S 医生 说 ： “ 你 感冒 了 。 别 担心 ， 吃 药 ， 多 喝 水 ， 好好 休息 。 ” = Der Arzt sagte: „Du bist erkältet. Keine Sorge – nimm Medizin, trink viel und ruh dich gut aus.“
+S 我 回 家 就 睡觉 了 。 现在 我 好 多 了 ！ = Zu Hause bin ich gleich schlafen gegangen. Jetzt geht es mir viel besser!
+Q Wer hat die Person ins Krankenhaus geschickt? | die Mutter | der Lehrer | der Bruder
+Q Was hat die Person? | eine Erkältung | Bauchschmerzen | ein gebrochenes Bein
+Q Was rät der Arzt? | Medizin nehmen, viel trinken, ausruhen | Sport treiben | nichts essen
+
+@story s7 | 3 | Neu in Shanghai | 🏙️ | h3u4
+X 刚 [gāng] | gerade erst
+X 湿 [shī] | feucht, nass
+X 常常 [cháng cháng] | oft
+S 去年 ， 我 从 德国 搬 到 了 上海 。 = Letztes Jahr bin ich von Deutschland nach Shanghai gezogen.
+S 刚 来 的 时候 ， 我 什么 都 不 习惯 。 = Als ich gerade angekommen war, war ich an nichts gewöhnt.
+S 上海 的 夏天 又 热 又 湿 ， 我 每 天 都 出 很 多 汗 。 = Der Sommer in Shanghai ist heiß und feucht, ich habe jeden Tag viel geschwitzt.
+S 我 的 汉语 水平 也 不 高 ， 买 东西 的 时候 常常 听 不 懂 。 = Mein Chinesisch war auch nicht gut, beim Einkaufen habe ich oft nichts verstanden.
+S 但是 我 的 邻居 非常 热情 。 = Aber meine Nachbarin ist sehr herzlich.
+S 她 经常 带 我 去 超市 ， 还 教 我 做 中国 菜 。 = Sie nimmt mich oft mit in den Supermarkt und bringt mir bei, chinesisch zu kochen.
+S 现在 我 已经 习惯 了 这儿 的 生活 。 = Jetzt habe ich mich an das Leben hier gewöhnt.
+S 我 觉得 上海 是 世界 上 最 有意思 的 城市 之一 。 = Ich finde, Shanghai ist eine der interessantesten Städte der Welt.
+Q Was war am Anfang schwierig? | Sie war an nichts gewöhnt. | Sie hatte keine Wohnung. | Sie hatte keine Arbeit.
+Q Wie ist der Sommer in Shanghai? | heiß und feucht | kalt und trocken | angenehm kühl
+Q Wer hat ihr geholfen? | die Nachbarin | der Chef | ein Lehrer
+
+@story s8 | 3 | Ein Geschenk für Oma | 🎁 | h3u11
+X 收到 [shōu dào] | erhalten, bekommen
+S 下 个 星期 是 奶奶 的 八 十 岁 生日 。 = Nächste Woche ist Omas 80. Geburtstag.
+S 我 和 弟弟 一直 在 想 ： 送 什么 礼物 好 呢 ？ = Mein Bruder und ich überlegen die ganze Zeit: Was sollen wir schenken?
+S 弟弟 说 ： “ 我们 给 奶奶 买 一 个 新 手机 吧 ！ ” = Mein Bruder sagt: „Lass uns Oma ein neues Handy kaufen!“
+S 我 觉得 不 太 好 ， 因为 奶奶 不 喜欢 用 电子 东西 。 = Ich finde das nicht so gut, weil Oma ungern elektronische Geräte benutzt.
+S 最后 我们 决定 自己 做 一 个 蛋糕 ， 还 画 了 一 张 画 。 = Schließlich beschließen wir, selbst einen Kuchen zu backen, und malen auch ein Bild.
+S 生日 那 天 ， 奶奶 看 到 我们 的 礼物 ， 高兴 得 哭 了 。 = Am Geburtstag sieht Oma unsere Geschenke und weint vor Freude.
+S 她 说 ： “ 这 是 我 收到 的 最 好 的 礼物 。 ” = Sie sagt: „Das ist das schönste Geschenk, das ich je bekommen habe.“
+Q Wie alt wird die Oma? | 80 | 70 | 90
+Q Warum schenken sie kein Handy? | Oma benutzt ungern Elektronik. | Es ist zu teuer. | Sie hat schon eins.
+Q Was haben sie geschenkt? | einen selbstgemachten Kuchen und ein Bild | Blumen | eine Reise
+
+@story s9 | 3 | Gewitter am Berg | ⛰️ | h3u9
+X 山 [shān] | Berg
+X 电 [diàn] | Strom, Akku
+X 过来 [guò lai] | herüber, her
+X 停 [tíng] | aufhören, anhalten
+S 上 个 周末 ， 我 一 个 人 去 爬山 。 = Letztes Wochenende bin ich allein wandern gegangen.
+S 早上 天气 很 好 ， 太阳 很 大 。 = Am Morgen war das Wetter schön, die Sonne schien kräftig.
+S 可是 到 了 山 上 ， 突然 刮 起 了 大 风 ， 下 起 了 大 雨 。 = Aber oben auf dem Berg kam plötzlich starker Wind auf, und es fing an, heftig zu regnen.
+S 我 没 带 伞 ， 也 找 不 到 下 山 的 路 。 = Ich hatte keinen Schirm dabei und fand auch den Weg nach unten nicht.
+S 我 很 害怕 ， 想 给 朋友 打电话 ， 但是 手机 没 电 了 。 = Ich hatte Angst und wollte eine Freundin anrufen, aber mein Handy-Akku war leer.
+S 这 时候 ， 一 位 老 爷爷 走 了 过来 。 = In diesem Moment kam ein alter Mann zu mir.
+S 他 把 我 带 到 他 家 ， 给 我 喝 了 一 杯 热 茶 。 = Er nahm mich mit zu sich nach Hause und gab mir eine Tasse heißen Tee.
+S 雨 停 了 以后 ， 他 送 我 下 山 。 = Als der Regen aufgehört hatte, begleitete er mich den Berg hinunter.
+S 我 一定 不 会 忘记 这 位 热情 的 爷爷 。 = Ich werde diesen herzlichen alten Mann bestimmt nie vergessen.
+Q Was passierte auf dem Berg? | Wind und Regen kamen auf. | Es fing an zu schneien. | Sie traf ihre Freundin.
+Q Warum konnte sie die Freundin nicht anrufen? | Der Akku war leer. | Sie hatte die Nummer vergessen. | Die Freundin ging nicht ran.
+Q Wer hat ihr geholfen? | ein alter Mann | ein Polizist | eine Ärztin
+
+@story s10 | 4 | Ein Jahr in China | 🇨🇳 | h4u4
+S 一 年 以前 ， 我 来 中国 留学 。 = Vor einem Jahr bin ich zum Studieren nach China gekommen.
+S 刚 来 的 时候 ， 我 的 中文 很 差 ， 连 简单 的 句子 都 说 不 好 。 = Als ich ankam, war mein Chinesisch sehr schlecht, ich konnte nicht einmal einfache Sätze richtig sagen.
+S 我 经常 觉得 孤单 ， 有时候 甚至 想 放弃 。 = Ich fühlte mich oft einsam und wollte manchmal sogar aufgeben.
+S 后来 ， 我 参加 了 学校 组织 的 语言 交流 活动 ， 认识 了 很 多 中国 朋友 。 = Später nahm ich an einem Sprachaustausch teil, den die Uni organisierte, und lernte viele chinesische Freunde kennen.
+S 他们 不仅 帮助 我 练习 口语 ， 而且 带 我 去 了 很 多 有名 的 地方 。 = Sie halfen mir nicht nur beim Sprechen, sondern zeigten mir auch viele berühmte Orte.
+S 通过 这 一 年 的 学习 ， 我 不但 提高 了 汉语 水平 ， 而且 更 了解 中国 文化 了 。 = Durch dieses Jahr habe ich nicht nur mein Chinesisch verbessert, sondern verstehe auch die chinesische Kultur besser.
+S 我 终于 明白 ： 只要 坚持 ， 就 一定 能 成功 。 = Endlich habe ich verstanden: Wenn man durchhält, hat man bestimmt Erfolg.
+Q Wie war ihr Chinesisch am Anfang? | sehr schlecht | schon fließend | ziemlich gut
+Q Was hat ihr am meisten geholfen? | ein Sprachaustausch mit Chinesen | ein Privatlehrer | Fernsehen
+Q Was hat sie verstanden? | Wer durchhält, hat Erfolg. | Chinesisch ist zu schwer. | Man braucht viel Geld.
+
+@story s11 | 4 | Die Bewerbung | 💼 | h4u3
+X 小李 [Xiǎo Lǐ] | Xiao Li (Name)
+X 英语 [Yīng yǔ] | Englisch
+X 游客 [yóu kè] | Tourist(in)
+S 小李 大学 毕业 以后 ， 一直 在 找 工作 。 = Nach seinem Uni-Abschluss suchte Xiao Li lange Arbeit.
+S 他 申请 了 很 多 公司 ， 可是 都 失败 了 。 = Er bewarb sich bei vielen Firmen, aber alle Bewerbungen scheiterten.
+S 他 很 失望 ， 心情 也 很 不 好 。 = Er war sehr enttäuscht und schlecht gelaunt.
+S 有 一 天 ， 他 在 网站 上 看 到 一 家 公司 正在 招聘 导游 。 = Eines Tages sah er auf einer Website, dass eine Firma Reiseleiter suchte.
+S 他 想 ： 我 的 英语 不 错 ， 而且 对 历史 很 感 兴趣 ， 应该 很 适合 这 个 工作 。 = Er dachte: Mein Englisch ist gut, und ich interessiere mich für Geschichte – dieser Job müsste gut zu mir passen.
+S 面试 的 时候 ， 他 一 点 也 不 紧张 ， 回答 得 非常 好 。 = Beim Vorstellungsgespräch war er überhaupt nicht nervös und antwortete sehr gut.
+S 经理 对 他 的 态度 很 满意 ， 当时 就 决定 让 他 来 上班 。 = Der Manager war mit seiner Einstellung sehr zufrieden und beschloss sofort, ihn einzustellen.
+S 现在 ， 小李 每 天 带 游客 参观 长城 ， 生活 很 愉快 。 = Jetzt führt Xiao Li jeden Tag Touristen über die Große Mauer und ist glücklich.
+Q Was passierte am Anfang? | Alle Bewerbungen scheiterten. | Er bekam sofort einen Job. | Er suchte gar nicht.
+Q Welche Stelle war ausgeschrieben? | Reiseleiter | Anwalt | Kellner
+Q Warum passte die Stelle zu ihm? | gutes Englisch und Interesse an Geschichte | er kannte den Chef | er wohnte in der Nähe
+
+@story s12 | 4 | Umweltschutz im Alltag | 🌍 | h4u10
+X 变 [biàn] | werden, sich verändern
+X 尽量 [jǐn liàng] | möglichst
+X 食物 [shí wù] | Essen, Nahrung
+X 这样 [zhè yàng] | so, auf diese Weise
+S 随着 经济 的 发展 ， 环境 污染 的 问题 越 来 越 严重 。 = Mit der wirtschaftlichen Entwicklung wird das Problem der Umweltverschmutzung immer ernster.
+S 很 多 城市 的 空气 质量 不 好 ， 河 里 的 水 也 变 脏 了 。 = In vielen Städten ist die Luftqualität schlecht, und das Wasser in den Flüssen ist schmutzig geworden.
+S 其实 保护 环境 不 难 ， 每 个 人 都 可以 从 小 事 做 起 。 = Eigentlich ist Umweltschutz nicht schwer, jeder kann mit kleinen Dingen anfangen.
+S 例如 ， 购物 的 时候 少 用 塑料袋 ， 出 门 尽量 坐 地铁 或者 骑 自行车 。 = Zum Beispiel beim Einkaufen weniger Plastiktüten benutzen und möglichst mit U-Bahn oder Fahrrad fahren.
+S 另外 ， 我们 应该 节约 用 水 ， 不要 浪费 食物 。 = Außerdem sollten wir Wasser sparen und kein Essen verschwenden.
+S 如果 大家 都 这样 做 ， 我们 的 地球 就 会 越 来 越 美丽 。 = Wenn alle das tun, wird unsere Erde immer schöner.
+Q Wodurch wurde das Umweltproblem ernster? | durch die Wirtschaftsentwicklung | durch den Tourismus | durch das Wetter
+Q Was wird empfohlen? | weniger Plastiktüten und Wasser sparen | öfter Auto fahren | mehr einkaufen
+Q Laut Text ist Umweltschutz … | nicht schwer | sehr teuer | nur Sache der Regierung
