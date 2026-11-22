@@ -1,0 +1,954 @@
+@unit h3u1 | Menschen beschreiben | Aussehen, Charakter, Verwandte | 🧑‍🤝‍🧑
+W 爷爷 | Opa (väterlicherseits)
+W 奶奶 | Oma (väterlicherseits)
+W 叔叔 | Onkel; „Onkel“ (Anrede für Männer)
+W 阿姨 | Tante; „Tante“ (Anrede für Frauen)
+W 邻居 | Nachbar(in)
+W 客人 | Gast
+W 别人 | andere (Leute)
+W 自己 | selbst, sich
+W 年轻 | jung
+W 老 | alt
+W 矮 | klein (Person), niedrig
+W 胖 | dick
+W 瘦 | dünn, schlank
+W 可爱 | süß, niedlich
+W 聪明 | klug, intelligent
+W 热情 | herzlich, gastfreundlich
+W 头发 | Haare
+W 脸 | Gesicht
+W 鼻子 | Nase
+W 耳朵 | Ohr
+W 眼镜 | Brille
+W 口 | Mund; Zählwort für Familienmitglieder
+W 像 | ähneln, aussehen wie
+W 一样 | gleich, genauso
+W 相同 | identisch, gleich
+X 戴 [dài] | tragen (Brille, Hut)
+S 我 爷爷 今年 八 十 岁 了 。 = Mein Opa ist dieses Jahr achtzig geworden.
+S 奶奶 做 的 菜 最 好吃 。 = Omas Essen ist am leckersten.
+S 叔叔 ， 阿姨 ， 你们 好 ！ = Hallo, Onkel und Tante!
+S 我 的 邻居 非常 热情 。 = Mein Nachbar ist sehr herzlich.
+S 今天 我 家 有 客人 。 = Heute haben wir Gäste.
+S 别 管 别人 怎么 说 。 = Kümmere dich nicht darum, was andere sagen.
+S 这 件 事情 我 自己 做 。 = Diese Sache mache ich selbst.
+S 她 很 年轻 ， 也 很 聪明 。 = Sie ist sehr jung und auch sehr klug.
+S 我 老 了 ， 跑 不 动 了 。 = Ich bin alt geworden, ich kann nicht mehr rennen.
+S 我 弟弟 不 高 ， 有 点 矮 。 = Mein jüngerer Bruder ist nicht groß, eher klein.
+S 他 以前 很 胖 ， 现在 瘦 了 。 = Früher war er dick, jetzt ist er schlank.
+S 这 个 孩子 真 可爱 ！ = Dieses Kind ist wirklich süß!
+S 她 的 头发 很 长 ， 眼睛 很 大 。 = Ihre Haare sind lang, ihre Augen groß.
+S 他 的 鼻子 很 高 ， 耳朵 很 大 。 = Er hat eine hohe Nase und große Ohren.
+S 我 爸爸 戴 眼镜 。 = Mein Vater trägt eine Brille.
+S 你 家 有 几 口 人 ？ = Wie viele Personen seid ihr in deiner Familie?
+S 你 长{zhǎng} 得 很 像 你 妈妈 。 = Du siehst deiner Mutter sehr ähnlich.
+S 我 和 我 姐姐 一样 高 。 = Ich bin genauso groß wie meine ältere Schwester.
+S 我们 的 爱好 不 一样 。 = Unsere Hobbys sind unterschiedlich.
+S 这 两 个 字 不 相同 。 = Diese zwei Zeichen sind nicht identisch.
+X 今年 [jīn nián] | dieses Jahr
+X 管 [guǎn] | sich kümmern um
+X 动 [dòng] | sich bewegen
+X 以前 [yǐ qián] | früher
+X 爱好 [ài hào] | Hobby
+G Aussehen beschreiben: 长得 …
+> **长得 + Adjektiv** beschreibt das Aussehen: 长得很高 (ist groß gewachsen), 长得很漂亮.
+> ~ 你 长{zhǎng} 得 很 像 你 妈妈 。 = Du siehst deiner Mutter sehr ähnlich.
+> 长 hat hier die Aussprache **zhǎng** (wachsen), nicht cháng (lang)!
+G Gleichheit: A 跟/和 B 一样
+> **A 和 B 一样 + Adjektiv** = A ist genauso … wie B. Verneinung: **A 和 B 不一样**.
+> ~ 我 和 我 姐姐 一样 高 。 = Ich bin genauso groß wie meine ältere Schwester.
+> ~ 我们 的 爱好 不 一样 。 = Unsere Hobbys sind unterschiedlich.
+G Anrede mit Verwandtschaftswörtern
+> Fremde ältere Menschen spricht man in China oft mit 叔叔 (Onkel), 阿姨 (Tante), 爷爷 oder 奶奶 an – das klingt freundlich und respektvoll.
+D Neue Nachbarn | A=Anna | B=Frau Zhang
+A: 阿姨 ， 您 好 ！ 我 是 您 的 新 邻居 。 = Guten Tag! Ich bin Ihre neue Nachbarin.
+B: 你 好 ！ 欢迎 ， 欢迎 ！ 你 是 哪 国 人 ？ = Hallo! Herzlich willkommen! Woher kommst du?
+A: 我 是 德国 人 ， 我 叫 安娜 。 = Ich bin Deutsche, ich heiße Anna.
+B: 你 汉语 说 得 真 好 ！ 你 自己 住 吗 ？ = Du sprichst wirklich gut Chinesisch! Wohnst du allein?
+A: 我 和 一 个 朋友 一起 住 。 她 很 热情 ， 也 很 可爱 。 = Ich wohne mit einer Freundin zusammen. Sie ist herzlich und sehr nett.
+B: 有 时间 来 我 家 吃 饭 吧 ！ = Wenn du Zeit hast, komm zum Essen zu uns!
+X 饭 [fàn] | Essen, Mahlzeit
+
+@unit h3u2 | Wohnen | Wohnung, Haushalt, Umgebung | 🏠
+W 搬 | umziehen; tragen
+W 楼 | Gebäude; Stockwerk
+W 层 | Stockwerk; Schicht
+W 电梯 | Aufzug
+W 厨房 | Küche
+W 冰箱 | Kühlschrank
+W 空调 | Klimaanlage
+W 灯 | Lampe, Licht
+W 洗手间 | Toilette
+W 洗澡 | duschen, baden
+W 打扫 | putzen, sauber machen
+W 干净 | sauber
+W 安静 | ruhig, leise
+W 方便 | bequem, praktisch
+W 附近 | in der Nähe
+W 环境 | Umgebung, Umwelt
+W 花园 | Garten
+W 草 | Gras
+W 树 | Baum
+W 盘子 | Teller
+W 碗 | Schale, Schüssel
+W 筷子 | Essstäbchen
+W 放 | legen, stellen
+W 拿 | nehmen, halten
+W 刷 | bürsten, putzen
+X 关 [guān] | ausschalten, schließen
+X 牙 [yá] | Zahn
+X 超市 [chāo shì] | Supermarkt
+X 地铁 [dì tiě] | U-Bahn
+X 地铁站 [dì tiě zhàn] | U-Bahn-Station
+X 还是 [hái shi] | oder (Frage)
+S 我们 下 个 月 搬 家 。 = Wir ziehen nächsten Monat um.
+S 我 住 在 十 二 层 。 = Ich wohne im zwölften Stock.
+S 这 个 楼 有 电梯 吗 ？ = Gibt es in diesem Gebäude einen Aufzug?
+S 我 家 的 厨房 很 小 。 = Unsere Küche ist sehr klein.
+S 牛奶 在 冰箱 里 。 = Die Milch ist im Kühlschrank.
+S 太 热 了 ， 开 空调 吧 ！ = Es ist zu heiß, mach die Klimaanlage an!
+S 睡觉 以前 请 关 灯 。 = Bitte mach vor dem Schlafen das Licht aus.
+S 请 问 ， 洗手间 在 哪儿 ？ = Entschuldigung, wo ist die Toilette?
+S 我 每 天 晚上 洗澡 。 = Ich dusche jeden Abend.
+S 周末 我 要 打扫 房间 。 = Am Wochenende muss ich das Zimmer putzen.
+S 他 的 房间 非常 干净 。 = Sein Zimmer ist sehr sauber.
+S 这儿 很 安静 ， 环境 很 好 。 = Hier ist es ruhig, die Umgebung ist sehr schön.
+S 我 家 附近 有 一 个 超市 ， 很 方便 。 = In der Nähe gibt es einen Supermarkt, sehr praktisch.
+S 花园 里 有 很 多 树 和 草 。 = Im Garten gibt es viele Bäume und Gras.
+S 请 把 盘子 和 碗 放 在 桌子 上 。 = Bitte stell die Teller und Schüsseln auf den Tisch.
+S 你 会 用 筷子 吗 ？ = Kannst du mit Stäbchen essen?
+S 请 帮 我 拿 一 下 。 = Bitte halt das mal kurz für mich.
+S 吃 完 饭 要 刷 牙 。 = Nach dem Essen sollte man Zähne putzen.
+S 地铁站 离 我 家 很 近 。 = Die U-Bahn-Station ist ganz nah bei mir.
+S 你 住 在 楼 上 还是 楼 下 ？ = Wohnst du oben oder unten?
+X 请问 [qǐng wèn] | Entschuldigung, darf ich fragen
+X 以前 [yǐ qián] | vor, früher
+X 周末 [zhōu mò] | Wochenende
+X 把 [bǎ] | Objekt-Markierung (把-Satz)
+X 用 [yòng] | benutzen
+X 帮 [bāng] | helfen
+G Wo genau? – Ort + 里/上/下
+> Positionswörter stehen **nach** dem Ort: 冰箱里 (im Kühlschrank), 桌子上 (auf dem Tisch), 楼下 (unten im Haus).
+> ~ 牛奶 在 冰箱 里 。 = Die Milch ist im Kühlschrank.
+G Oder? – 还是 in Fragen
+> In Fragen heißt „oder“ **还是**: A 还是 B？
+> ~ 你 住 在 楼 上 还是 楼 下 ？ = Wohnst du oben oder unten?
+G Vorher und nachher: … 以前 / … 以后
+> **Ereignis + 以前** = vor …, **Ereignis + 以后** = nach … (am Satzanfang).
+> ~ 睡觉 以前 请 关 灯 。 = Bitte mach vor dem Schlafen das Licht aus.
+D Die neue Wohnung | A=Wang Ming | B=Anna
+A: 你 的 新 家 怎么样 ？ = Wie ist deine neue Wohnung?
+B: 很 好 ！ 房间 很 大 ， 也 很 干净 。 = Sehr gut! Die Zimmer sind groß und sauber.
+A: 在 几 层 ？ 有 电梯 吗 ？ = In welchem Stock? Gibt es einen Aufzug?
+B: 在 十 五 层 ， 有 电梯 。 = Im 15. Stock, es gibt einen Aufzug.
+A: 附近 方便 吗 ？ = Ist die Umgebung praktisch?
+B: 很 方便 。 楼 下 就 有 超市 ， 地铁站 也 很 近 。 = Sehr. Unten im Haus ist ein Supermarkt, und die U-Bahn-Station ist auch nah.
+
+@unit h3u3 | Essen & Einkaufen | Hunger, Geschmack, Lebensmittel | 🛒
+W 饿 | hungrig
+W 饱 | satt
+W 渴 | durstig
+W 菜单 | Speisekarte
+W 面包 | Brot
+W 面条 | Nudeln
+W 蛋糕 | Kuchen, Torte
+W 糖 | Zucker; Bonbon
+W 甜 | süß
+W 果汁 | Fruchtsaft
+W 啤酒 | Bier
+W 葡萄 | Weintraube
+W 香蕉 | Banane
+W 新鲜 | frisch
+W 超市 | Supermarkt
+W 米 | Reis (roh); Meter
+W 一共 | insgesamt
+W 角 | 0,1 Yuan (Jiao); Ecke
+W 双 | Paar; doppelt
+W 条 | Zählwort für Lange, Schmale (Fisch, Hose, Straße)
+W 种 | Art, Sorte
+W 换 | (um)tauschen, wechseln
+W 选择 | wählen; Auswahl
+W 满意 | zufrieden
+W 只 [zhǐ] | nur; (zhī:) Zählwort für Tiere
+X 斤 [jīn] | Pfund (500 g)
+X 点菜 [diǎn cài] | Essen bestellen
+X 尝 [cháng] | probieren
+S 我 饿 了 ， 我们 去 吃 饭 吧 。 = Ich habe Hunger, lass uns essen gehen.
+S 我 吃 饱 了 ， 谢谢 ！ = Ich bin satt, danke!
+S 你 渴 吗 ？ 喝 点 果汁 吧 。 = Hast du Durst? Trink etwas Saft.
+S 服务员 ， 请 给 我 菜单 。 = Bedienung, bitte geben Sie mir die Speisekarte.
+S 早上 我 吃 面包 ， 喝 牛奶 。 = Morgens esse ich Brot und trinke Milch.
+S 北方 人 喜欢 吃 面条 。 = Nordchinesen essen gern Nudeln.
+S 这 个 蛋糕 太 甜 了 。 = Dieser Kuchen ist zu süß.
+S 咖啡 里 别 放 糖 。 = Tu keinen Zucker in den Kaffee.
+S 我 不 喝 啤酒 。 = Ich trinke kein Bier.
+S 这些 葡萄 很 新鲜 。 = Diese Trauben sind sehr frisch.
+S 香蕉 多少 钱 一 斤 ？ = Wie viel kostet ein Pfund Bananen?
+S 一共 十 二 块 五 角 。 = Insgesamt 12,50 Yuan.
+S 我 去 超市 买 米 和 鸡蛋 。 = Ich gehe in den Supermarkt, Reis und Eier kaufen.
+S 我 想 买 一 双 新 鞋 。 = Ich möchte ein neues Paar Schuhe kaufen.
+S 我 买 了 一 条 鱼 。 = Ich habe einen Fisch gekauft.
+S 你 喜欢 哪 种 水果 ？ = Welche Obstsorte magst du?
+S 这 件 衣服 太 小 了 ， 能 换 吗 ？ = Dieses Kleidungsstück ist zu klein, kann ich es umtauschen?
+S 这儿 的 东西 很 多 ， 很 难 选择 。 = Hier gibt es so viel, die Wahl ist schwer.
+S 你 对 这 个 饭馆 满意 吗 ？ = Bist du mit diesem Restaurant zufrieden?
+S 我 只 有 十 块 钱 。 = Ich habe nur zehn Yuan.
+S 我 家 有 一 只{zhī} 小 猫 。 = Wir haben eine kleine Katze.
+X 这些 [zhè xiē] | diese
+X 北方 [běi fāng] | Norden
+X 鞋 [xié] | Schuh
+X 对 [duì] | mit, gegenüber
+G Geldbeträge: 块, 毛/角, 分
+> 1 元 (块) = 10 角 (umgangssprachlich 毛) = 100 分. Gesprochen: 十二块五 = 12,50 Yuan.
+> ~ 一共 十 二 块 五 角 。 = Insgesamt 12,50 Yuan.
+G Zählwörter im Überblick
+> | 个 | allgemein: 一个人 |
+> | 只 zhī | Tiere: 一只猫 |
+> | 条 | Langes: 一条鱼, 一条裤子 |
+> | 双 | Paare: 一双鞋, 一双筷子 |
+> | 件 | Kleidung: 一件衣服 |
+> | 本 | Bücher: 一本书 |
+> 只 als Adverb wird **zhǐ** ausgesprochen und heißt „nur“: 我只有十块钱。
+G Zufrieden mit … – 对 … 满意
+> **A 对 B 满意** = A ist mit B zufrieden.
+> ~ 你 对 这 个 饭馆 满意 吗 ？ = Bist du mit diesem Restaurant zufrieden?
+D Im Supermarkt | A=Anna | B=Verkäufer
+A: 请 问 ， 香蕉 多少 钱 一 斤 ？ = Entschuldigung, wie viel kostet ein Pfund Bananen?
+B: 四 块 五 一 斤 ， 很 新鲜 ！ = 4,50 das Pfund, ganz frisch!
+A: 我 要 两 斤 。 葡萄 甜 吗 ？ = Ich nehme zwei Pfund. Sind die Trauben süß?
+B: 非常 甜 ， 你 尝 一 下 。 = Sehr süß, probier mal.
+A: 真 好吃 ！ 也 要 一 斤 葡萄 。 一共 多少 钱 ？ = Wirklich lecker! Ein Pfund Trauben auch. Wie viel macht das insgesamt?
+B: 一共 十 五 块 。 = Insgesamt 15 Yuan.
+
+@unit h3u4 | Unterwegs | Kleidung, Gepäck, Stadt und Verkehr | 🧳
+W 衬衫 | Hemd, Bluse
+W 裤子 | Hose
+W 裙子 | Rock
+W 帽子 | Hut, Mütze
+W 鞋 | Schuh
+W 蓝 | blau
+W 绿 | grün
+W 黄 | gelb
+W 短 | kurz
+W 旧 | alt (nicht neu)
+W 包 | Tasche; einpacken
+W 伞 | Regenschirm
+W 行李箱 | Koffer
+W 带 | mitnehmen, dabeihaben
+W 护照 | Reisepass
+W 宾馆 | Hotel
+W 地图 | Landkarte, Stadtplan
+W 地铁 | U-Bahn
+W 站 | Haltestelle, Station; stehen
+W 司机 | Fahrer(in)
+W 辆 | Zählwort für Fahrzeuge
+W 骑 | reiten; (Rad) fahren
+W 经过 | vorbeikommen an; durch
+W 离开 | verlassen, weggehen
+W 城市 | Stadt
+W 地方 | Ort, Platz
+X 戴 [dài] | tragen (Hut, Brille)
+S 他 穿 着 一 件 白 衬衫 。 = Er trägt ein weißes Hemd.
+S 这 条 裤子 有 点 短 。 = Diese Hose ist etwas zu kurz.
+S 她 今天 穿 了 一 条 蓝 裙子 。 = Sie trägt heute einen blauen Rock.
+S 外面 很 冷 ， 戴 上 帽子 吧 。 = Draußen ist es kalt, setz eine Mütze auf.
+S 这 双 鞋 太 旧 了 ， 我 想 买 新 的 。 = Diese Schuhe sind zu alt, ich will neue kaufen.
+S 我 最 喜欢 绿 色 和 黄 色 。 = Grün und Gelb mag ich am liebsten.
+S 我 的 包 里 有 一 把 伞 。 = In meiner Tasche ist ein Regenschirm.
+S 你 的 行李箱 太 大 了 ！ = Dein Koffer ist zu groß!
+S 别 忘 了 带 护照 ！ = Vergiss nicht, den Reisepass mitzunehmen!
+S 我们 住 的 宾馆 在 城市 中心 。 = Unser Hotel liegt im Stadtzentrum.
+S 你 有 北京 的 地图 吗 ？ = Hast du einen Stadtplan von Peking?
+S 坐 地铁 比 坐 出租车 快 。 = Mit der U-Bahn geht es schneller als mit dem Taxi.
+S 下 一 站 是 北京 火车站 。 = Nächste Station: Bahnhof Peking.
+S 司机 ， 请 去 机场 。 = Fahrer, bitte zum Flughafen.
+S 路 上 有 很 多 辆 车 。 = Auf der Straße sind viele Autos.
+S 我 每 天 骑 自行车 上班 。 = Ich fahre jeden Tag mit dem Fahrrad zur Arbeit.
+S 去 学校 要 经过 一 个 公园 。 = Auf dem Weg zur Schule kommt man an einem Park vorbei.
+S 他 昨天 离开 了 北京 。 = Er hat gestern Peking verlassen.
+S 这 是 一 个 很 漂亮 的 地方 。 = Das ist ein sehr schöner Ort.
+X 外面 [wài miàn] | draußen
+X 上 [shàng] | an-, auf- (Richtungsergänzung)
+X 色 [sè] | Farbe
+X 忘 [wàng] | vergessen
+X 把 [bǎ] | Zählwort für Schirme, Stühle, Messer
+X 中心 [zhōng xīn] | Zentrum
+X 公园 [gōng yuán] | Park
+G Kleidung tragen: 穿 und 戴
+> **穿** für Kleidung und Schuhe (衬衫, 裤子, 鞋), **戴** für Accessoires (帽子, 眼镜, 手表).
+> ~ 他 穿 着 一 件 白 衬衫 。 = Er trägt ein weißes Hemd.
+> ~ 外面 很 冷 ， 戴 上 帽子 吧 。 = Draußen ist es kalt, setz eine Mütze auf.
+G Vergleich von Handlungen
+> **A 比 B + Adjektiv** funktioniert auch mit Handlungen:
+> ~ 坐 地铁 比 坐 出租车 快 。 = Mit der U-Bahn geht es schneller als mit dem Taxi.
+G Mitnehmen: 带
+> **带 + Sache** = etwas mitnehmen, dabeihaben. 带 + Person + 去 = jemanden mitnehmen.
+> ~ 别 忘 了 带 护照 ！ = Vergiss den Reisepass nicht!
+D Abreise | A=Anna | B=Wang Ming
+A: 明天 我 就 要 离开 北京 了 。 = Morgen verlasse ich schon Peking.
+B: 东西 都 准备 好 了 吗 ？ 护照 带 了 吗 ？ = Hast du alles fertig gepackt? Den Pass dabei?
+A: 带 了 ， 在 我 的 包 里 。 = Ja, er ist in meiner Tasche.
+B: 你 怎么 去 机场 ？ = Wie kommst du zum Flughafen?
+A: 坐 地铁 ， 比 出租车 便宜 。 = Mit der U-Bahn, das ist günstiger als ein Taxi.
+B: 行李箱 太 大 了 ， 我 送 你 去 吧 ！ = Der Koffer ist zu groß, ich bringe dich hin!
+X 送 [sòng] | begleiten, bringen
+
+@unit h3u5 | Schule & Lernen | Fächer, Hausaufgaben, Fortschritt | ✏️
+W 年级 | Klasse, Jahrgang
+W 班 | Klasse, Gruppe; Schicht
+W 校长 | Schulleiter(in), Rektor(in)
+W 黑板 | Tafel
+W 铅笔 | Bleistift
+W 字典 | Zeichenlexikon, Wörterbuch
+W 词语 | Wort, Ausdruck
+W 句子 | Satz
+W 数学 | Mathematik
+W 历史 | Geschichte
+W 体育 | Sport (Schulfach)
+W 作业 | Hausaufgabe
+W 复习 | wiederholen
+W 练习 | üben; Übung
+W 成绩 | Note, Leistung
+W 水平 | Niveau
+W 提高 | verbessern, erhöhen
+W 认真 | gewissenhaft, ernsthaft
+W 努力 | sich anstrengen, fleißig
+W 简单 | einfach
+W 容易 | leicht, einfach
+W 难 | schwierig
+W 明白 | verstehen; klar
+W 清楚 | deutlich, klar
+W 讲 | erklären, erzählen
+W 教 | unterrichten, beibringen
+S 我 弟弟 上 三 年级 。 = Mein jüngerer Bruder ist in der dritten Klasse.
+S 我们 班 有 三 十 个 学生 。 = In unserer Klasse sind dreißig Schüler.
+S 校长 在 办公室 里 。 = Der Schulleiter ist im Büro.
+S 老师 在 黑板 上 写 字 。 = Der Lehrer schreibt an die Tafel.
+S 你 能 借 我 一 支 铅笔 吗 ？ = Kannst du mir einen Bleistift leihen?
+S 这 个 词语 我 不 认识 ， 我 要 查 字典 。 = Dieses Wort kenne ich nicht, ich muss im Wörterbuch nachsehen.
+S 请 用 这 个 词 写 一 个 句子 。 = Bitte bilde mit diesem Wort einen Satz.
+S 我 的 数学 不 太 好 。 = In Mathe bin ich nicht so gut.
+S 我 对 中国 历史 很 感 兴趣 。 = Ich interessiere mich sehr für chinesische Geschichte.
+S 今天 有 体育 课 。 = Heute haben wir Sport.
+S 我 还 没 写 完 作业 。 = Ich bin mit den Hausaufgaben noch nicht fertig.
+S 考试 以前 要 好好 复习 。 = Vor der Prüfung sollte man gut wiederholen.
+S 每 天 练习 说 汉语 ， 水平 就 会 提高 。 = Wenn man jeden Tag Chinesisch übt, wird das Niveau besser.
+S 他 的 成绩 非常 好 。 = Seine Noten sind sehr gut.
+S 她 学习 很 认真 ， 也 很 努力 。 = Sie lernt sehr gewissenhaft und fleißig.
+S 这 个 问题 很 简单 。 = Diese Frage ist ganz einfach.
+S 学 汉字 不 容易 。 = Chinesische Zeichen zu lernen ist nicht leicht.
+S 你 明白 我 的 意思 吗 ？ = Verstehst du, was ich meine?
+S 老师 讲 得 很 清楚 。 = Der Lehrer erklärt sehr deutlich.
+S 谁 教 你们 汉语 ？ = Wer unterrichtet euch in Chinesisch?
+S 我 妈妈 教 我 做 饭 。 = Meine Mutter bringt mir das Kochen bei.
+X 上 [shàng] | besuchen (Schule)
+X 办公室 [bàn gōng shì] | Büro
+X 借 [jiè] | leihen
+X 支 [zhī] | Zählwort für Stifte
+X 查 [chá] | nachschlagen
+X 词 [cí] | Wort
+X 感兴趣 [gǎn xìng qù] | sich interessieren
+X 感 [gǎn] | fühlen
+X 兴趣 [xìng qù] | Interesse
+X 学 [xué] | lernen
+X 好好 [hǎo hāo] | ordentlich, gut
+X 饭 [fàn] | Essen
+G Interesse: 对 … 感兴趣
+> **A 对 B 感兴趣** = A interessiert sich für B.
+> ~ 我 对 中国 历史 很 感 兴趣 。 = Ich interessiere mich sehr für chinesische Geschichte.
+G Bedingung mit 就
+> Im zweiten Satzteil zeigt **就** eine Folge: „dann …“.
+> ~ 每 天 练习 说 汉语 ， 水平 就 会 提高 。 = Wenn man jeden Tag übt, wird das Niveau besser.
+G Wie gut erklärt? – 得-Ergänzung
+> ~ 老师 讲 得 很 清楚 。 = Der Lehrer erklärt sehr deutlich.
+> Verneinung: 讲得不清楚. Frage: 讲得清楚吗？
+D Hausaufgaben | A=Xiaoming | B=Mama
+A: 妈妈 ， 这 个 数学 题 太 难 了 ！ = Mama, diese Matheaufgabe ist zu schwer!
+B: 你 认真 看 了 吗 ？ 其实 很 简单 。 = Hast du sie aufmerksam gelesen? Eigentlich ist sie ganz einfach.
+A: 我 不 明白 。 您 能 教 我 吗 ？ = Ich verstehe sie nicht. Kannst du es mir beibringen?
+B: 好 ， 我 给 你 讲 一 下 。 = Gut, ich erkläre es dir kurz.
+A: 啊 ， 我 明白 了 ！ 谢谢 妈妈 ！ = Ah, jetzt verstehe ich! Danke, Mama!
+B: 写 完 作业 再 玩 游戏 。 = Erst die Hausaufgaben, dann Videospiele.
+X 其实 [qí shí] | eigentlich
+X 游戏 [yóu xì] | Spiel
+X 啊 [à] | ah! (Ausruf)
+
+@unit h3u6 | Im Büro | Arbeit, Termine, Aufgaben | 💼
+W 办公室 | Büro
+W 经理 | Manager(in), Leiter(in)
+W 同事 | Kollege, Kollegin
+W 会议 | Besprechung, Konferenz
+W 迟到 | sich verspäten
+W 电子 | elektronisch
+W 上网 | ins Internet gehen
+W 发现 | entdecken, bemerken
+W 完成 | fertigstellen, erledigen
+W 解决 | lösen
+W 办法 | Methode, Lösung
+W 决定 | entscheiden; Entscheidung
+W 打算 | vorhaben, planen
+W 必须 | müssen
+W 需要 | brauchen
+W 要求 | verlangen; Anforderung
+W 机会 | Gelegenheit, Chance
+W 主要 | hauptsächlich
+W 重要 | wichtig
+W 注意 | achten auf
+W 检查 | prüfen, kontrollieren
+W 根据 | gemäß, laut
+W 关于 | über, bezüglich
+W 使 | veranlassen, machen (dass)
+W 用 | benutzen, verwenden
+W 帮忙 | helfen
+X 邮件 [yóu jiàn] | E-Mail, Post
+X 电子邮件 [diàn zǐ yóu jiàn] | E-Mail
+X 开会 [kāi huì] | eine Sitzung haben
+S 我 在 办公室 工作 。 = Ich arbeite im Büro.
+S 经理 ， 这 是 您 要 的 文件 。 = Chef, hier ist das Dokument, das Sie wollten.
+S 我 的 同事 都 很 热情 。 = Meine Kollegen sind alle sehr herzlich.
+S 下午 两 点 有 一 个 重要 的 会议 。 = Um zwei Uhr nachmittags gibt es eine wichtige Besprechung.
+S 对不起 ， 我 迟到 了 。 = Entschuldigung, ich bin zu spät.
+S 我 给 你 发 了 一 个 电子邮件 。 = Ich habe dir eine E-Mail geschickt.
+S 我 每 天 晚上 上网 。 = Ich bin jeden Abend im Internet.
+S 我 发现 这儿 有 一 个 问题 。 = Ich habe hier ein Problem entdeckt.
+S 我 已经 完成 了 今天 的 工作 。 = Ich habe meine heutige Arbeit schon erledigt.
+S 这 个 问题 怎么 解决 ？ = Wie lösen wir dieses Problem?
+S 你 有 什么 好 办法 吗 ？ = Hast du eine gute Idee?
+S 我 决定 明年 去 中国 工作 。 = Ich habe beschlossen, nächstes Jahr in China zu arbeiten.
+S 周末 你 打算 做 什么 ？ = Was hast du am Wochenende vor?
+S 明天 我 必须 早 点 到 公司 。 = Morgen muss ich etwas früher in der Firma sein.
+S 你 需要 帮忙 吗 ？ = Brauchst du Hilfe?
+S 经理 要求 我们 今天 完成 。 = Der Chef verlangt, dass wir es heute fertigstellen.
+S 这 是 一 个 很 好 的 机会 。 = Das ist eine sehr gute Gelegenheit.
+S 我 的 工作 主要 是 翻译 。 = Meine Arbeit ist hauptsächlich Übersetzen.
+S 开会 的 时候 请 注意 时间 。 = Achtet bitte bei der Besprechung auf die Zeit.
+S 请 再 检查 一 次 。 = Bitte prüf es noch einmal.
+S 根据 天气 预报 ， 明天 有 雨 。 = Laut Wetterbericht regnet es morgen.
+S 这 是 一 本 关于 中国 文化 的 书 。 = Das ist ein Buch über die chinesische Kultur.
+S 他 的 话 使 我 很 高兴 。 = Seine Worte haben mich sehr gefreut.
+S 我 可以 用 一 下 你 的 电脑 吗 ？ = Darf ich kurz deinen Computer benutzen?
+X 文件 [wén jiàn] | Dokument
+X 发 [fā] | senden, schicken
+X 明年 [míng nián] | nächstes Jahr
+X 早 [zǎo] | früh
+X 翻译 [fān yì] | übersetzen
+X 天气预报 [tiān qì yù bào] | Wetterbericht
+X 预报 [yù bào] | Vorhersage
+X 雨 [yǔ] | Regen
+X 文化 [wén huà] | Kultur
+X 话 [huà] | Worte, Rede
+G Müssen und brauchen: 必须, 需要, 要
+> **必须** = müssen (unbedingt), **需要** = brauchen / nötig sein, **要** = sollen, wollen.
+> ~ 明天 我 必须 早 点 到 公司 。 = Morgen muss ich früher in der Firma sein.
+> ~ 你 需要 帮忙 吗 ？ = Brauchst du Hilfe?
+> Verneinung von 必须: **不用** (nicht nötig) – nicht 不必须!
+G Pläne: 打算 und 决定
+> **打算 + Verb** = vorhaben; **决定 + Verb** = beschließen.
+> ~ 周末 你 打算 做 什么 ？ = Was hast du am Wochenende vor?
+G Bewirken: A 使 B …
+> **A 使 B + Adjektiv/Verb** = A bewirkt, dass B … (eher schriftlich; mündlich: 让).
+> ~ 他 的 话 使 我 很 高兴 。 = Seine Worte haben mich sehr gefreut.
+D Vor der Besprechung | A=Manager Zhang | B=Anna
+A: 安娜 ， 下午 的 会议 准备 好 了 吗 ？ = Anna, ist die Besprechung heute Nachmittag vorbereitet?
+B: 准备 好 了 。 我 已经 给 大家 发 了 电子邮件 。 = Ja. Ich habe allen schon eine E-Mail geschickt.
+A: 太 好 了 。 那 个 问题 解决 了 吗 ？ = Sehr gut. Ist das Problem gelöst?
+B: 还 没 有 。 我们 需要 再 检查 一 下 。 = Noch nicht. Wir müssen es noch einmal prüfen.
+A: 好 ， 这 个 很 重要 ， 你们 必须 今天 完成 。 = Gut, das ist wichtig, ihr müsst es heute fertig machen.
+B: 没 问题 ， 经理 ！ = Kein Problem, Chef!
+X 张 [Zhāng] | Zhang (Familienname)
+
+@unit h3u7 | Gesundheit & Gefühle | Beim Arzt, Sorgen, Emotionen | 🩺
+W 感冒 | Erkältung; sich erkälten
+W 发烧 | Fieber haben
+W 疼 | schmerzen, wehtun
+W 腿 | Bein
+W 脚 | Fuß
+W 健康 | gesund; Gesundheit
+W 锻炼 | trainieren, Sport treiben
+W 舒服 | bequem, sich wohlfühlen
+W 担心 | sich Sorgen machen
+W 放心 | beruhigt sein, keine Sorge
+W 害怕 | Angst haben
+W 着急 | nervös, beunruhigt, eilig
+W 生气 | sich ärgern, wütend
+W 难过 | traurig
+W 哭 | weinen
+W 关心 | sich kümmern um
+W 照顾 [zhào gù] | sich kümmern, pflegen
+W 小心 | vorsichtig sein
+W 奇怪 | seltsam, merkwürdig
+W 突然 | plötzlich
+W 刚才 | gerade eben
+W 敢 | sich trauen
+X 头 [tóu] | Kopf
+X 肚子 [dù zi] | Bauch
+X 检查 [jiǎn chá] | untersuchen
+S 我 感冒 了 ， 头 很 疼 。 = Ich bin erkältet, mein Kopf tut sehr weh.
+S 你 发烧 了 吗 ？ = Hast du Fieber?
+S 我 的 腿 和 脚 都 很 疼 。 = Mir tun Beine und Füße weh.
+S 我 今天 不 太 舒服 。 = Mir geht es heute nicht so gut.
+S 多 运动 对 身体 健康 很 好 。 = Viel Bewegung ist sehr gut für die Gesundheit.
+S 爷爷 每 天 早上 锻炼 身体 。 = Opa macht jeden Morgen Sport.
+S 别 担心 ， 我 没 事 。 = Mach dir keine Sorgen, mir geht es gut.
+S 放心 吧 ， 医生 说 不 严重 。 = Keine Sorge, der Arzt sagt, es ist nicht schlimm.
+S 我 害怕 打针 。 = Ich habe Angst vor Spritzen.
+S 别 着急 ， 慢慢 说 。 = Keine Eile, sprich langsam.
+S 他 为什么 生气 了 ？ = Warum ist er wütend geworden?
+S 听 了 这 个 消息 ， 她 很 难过 。 = Als sie die Nachricht hörte, wurde sie sehr traurig.
+S 孩子 哭 了 ， 他 饿 了 吗 ？ = Das Kind weint – hat es Hunger?
+S 谢谢 你 的 关心 ！ = Danke, dass du dich um mich sorgst!
+S 我 妈妈 生病 了 ， 我 要 照顾 她 。 = Meine Mutter ist krank, ich muss mich um sie kümmern.
+S 下雨 了 ， 路 上 小心 ！ = Es regnet, sei vorsichtig unterwegs!
+S 真 奇怪 ， 他 怎么 还 没 来 ？ = Seltsam, warum ist er noch nicht da?
+S 天 突然 黑 了 。 = Plötzlich wurde es dunkel.
+S 刚才 你 去 哪儿 了 ？ = Wo warst du gerade eben?
+S 我 不 敢 一 个 人 去 。 = Ich traue mich nicht, allein hinzugehen.
+X 没事 [méi shì] | nichts passiert, alles okay
+X 事 [shì] | Sache
+X 严重 [yán zhòng] | ernst, schlimm
+X 打针 [dǎ zhēn] | Spritze geben/bekommen
+X 慢慢 [màn màn] | langsam
+X 为什么 [wèi shén me] | warum
+X 消息 [xiāo xi] | Nachricht
+X 天 [tiān] | Himmel; Tag
+S 我 没事 。 = Mir geht es gut.
+G Beschwerden beschreiben
+> **Körperteil + 疼** = … tut weh: 头疼 (Kopfschmerzen), 肚子疼 (Bauchschmerzen).
+> ~ 我 感冒 了 ， 头 很 疼 。 = Ich bin erkältet, mein Kopf tut weh.
+G Gefühle mit 让 auslösen
+> **A 让 B + Gefühl** = A macht B …: 这件事让我很难过。 (Das macht mich traurig.)
+> ~ 听 了 这 个 消息 ， 她 很 难过 。 = Als sie die Nachricht hörte, wurde sie traurig.
+G Beruhigen: 别 … / 放心
+> 别担心！ (Keine Sorge!), 别着急！ (Keine Eile!), 放心吧！ (Sei beruhigt!).
+> ~ 别 着急 ， 慢慢 说 。 = Keine Eile, sprich langsam.
+D Beim Arzt | A=Ärztin | B=Anna
+A: 你 哪儿 不 舒服 ？ = Was fehlt Ihnen?
+B: 我 头 疼 ， 还 有 点 发烧 。 = Ich habe Kopfschmerzen und etwas Fieber.
+A: 什么 时候 开始 的 ？ = Seit wann?
+B: 昨天 晚上 突然 开始 的 。 = Es fing gestern Abend plötzlich an.
+A: 别 担心 ， 是 感冒 。 多 喝 水 ， 好好 休息 。 = Keine Sorge, es ist eine Erkältung. Viel trinken und gut ausruhen.
+B: 谢谢 医生 ！ = Danke, Frau Doktor!
+X 哪儿 [nǎr] | wo
+X 好好 [hǎo hāo] | ordentlich
+
+@unit h3u8 | Hobbys & Freizeit | Interessen, Natur, Kultur | 🎨
+W 爱好 | Hobby
+W 兴趣 | Interesse
+W 音乐 | Musik
+W 游戏 | Spiel
+W 节目 | Programm, Sendung
+W 表演 | aufführen; Vorstellung
+W 比赛 | Wettkampf, Spiel
+W 参加 | teilnehmen
+W 爬山 | wandern, bergsteigen
+W 画 | malen, zeichnen; Bild
+W 照片 | Foto
+W 照相机 | Kamera
+W 公园 | Park
+W 河 | Fluss
+W 动物 | Tier
+W 熊猫 | Panda
+W 鸟 | Vogel
+W 马 | Pferd
+W 花 | Blume; ausgeben (Geld, Zeit)
+W 有名 | berühmt
+W 故事 | Geschichte, Erzählung
+W 声音 | Stimme, Geräusch
+X 拍 [pāi] | (Foto) machen
+X 足球 [zú qiú] | Fußball
+X 动物园 [dòng wù yuán] | Zoo
+X 好听 [hǎo tīng] | schön (zum Hören)
+S 你 有 什么 爱好 ？ = Was für Hobbys hast du?
+S 我 对 音乐 很 有 兴趣 。 = Ich interessiere mich sehr für Musik.
+S 孩子 们 喜欢 玩 游戏 。 = Kinder spielen gern.
+S 这 个 电视 节目 很 有 意思 。 = Diese Fernsehsendung ist sehr interessant.
+S 晚上 我们 去 看 京剧 表演 吧 。 = Lass uns heute Abend eine Pekingoper-Aufführung ansehen.
+S 你 看 昨天 的 足球 比赛 了 吗 ？ = Hast du gestern das Fußballspiel gesehen?
+S 我 想 参加 这 个 比赛 。 = Ich möchte an diesem Wettbewerb teilnehmen.
+S 周末 我们 一起 去 爬山 吧 ！ = Lass uns am Wochenende zusammen wandern gehen!
+S 她 画 画 画 得 非常 好 。 = Sie malt sehr gut.
+S 我 给 你们 拍 张 照片 。 = Ich mache ein Foto von euch.
+S 这 是 我 的 新 照相机 。 = Das ist meine neue Kamera.
+S 公园 里 有 很 多 花 。 = Im Park gibt es viele Blumen.
+S 河 边 有 很 多 鸟 。 = Am Fluss gibt es viele Vögel.
+S 你 最 喜欢 什么 动物 ？ = Welches Tier magst du am liebsten?
+S 熊猫 是 中国 最 有名 的 动物 。 = Der Panda ist Chinas berühmtestes Tier.
+S 我 小 时候 骑 过 马 。 = Als Kind bin ich schon einmal geritten.
+S 这 个 手机 花 了 我 三 千 块 。 = Dieses Handy hat mich 3000 Yuan gekostet.
+S 爷爷 给 我 讲 了 一 个 故事 。 = Opa hat mir eine Geschichte erzählt.
+S 她 的 声音 真 好听 。 = Ihre Stimme klingt wirklich schön.
+S 我们 去 动物园 看 熊猫 吧 。 = Lass uns in den Zoo gehen und die Pandas ansehen.
+X 京剧 [jīng jù] | Pekingoper
+X 有意思 [yǒu yì si] | interessant
+X 边 [biān] | Seite, Ufer
+X 小时候 [xiǎo shí hou] | in der Kindheit
+X 张 [zhāng] | Zählwort (Fotos)
+G Interessant oder nicht? – 有意思
+> **有意思** = interessant, **没意思** = langweilig. 有兴趣 = Interesse haben.
+> ~ 这 个 电视 节目 很 有 意思 。 = Diese Fernsehsendung ist sehr interessant.
+G Verb-Objekt mit 得-Ergänzung
+> Bei Verb + Objekt wiederholt man das Verb vor 得: **画画 + 画得很好**.
+> ~ 她 画 画 画 得 非常 好 。 = Sie malt sehr gut.
+G Die zwei Bedeutungen von 花
+> Als Nomen: **Blume** (公园里有很多花). Als Verb: **ausgeben** (花钱, 花时间).
+> ~ 这 个 手机 花 了 我 三 千 块 。 = Dieses Handy hat mich 3000 Yuan gekostet.
+D Wochenendpläne | A=Wang Ming | B=Anna
+A: 安娜 ， 你 的 爱好 是 什么 ？ = Anna, was ist dein Hobby?
+B: 我 喜欢 爬山 和 拍 照片 。 你 呢 ？ = Ich wandere gern und fotografiere. Und du?
+A: 我 对 音乐 很 有 兴趣 。 周末 有 一 个 音乐 表演 ， 你 想 去 吗 ？ = Ich interessiere mich sehr für Musik. Am Wochenende gibt es ein Konzert, willst du mit?
+B: 好 啊 ！ 在 哪儿 ？ = Gerne! Wo?
+A: 在 河 边 的 公园 里 。 = Im Park am Fluss.
+B: 太 好 了 ， 我 带 照相机 去 ！ = Super, ich nehme meine Kamera mit!
+X 啊 [a] | Partikel
+
+@unit h3u9 | Zeit & Jahreszeiten | Jahreszeiten, Wetter, Zeitabläufe | 🍂
+W 春 | Frühling
+W 夏 | Sommer
+W 秋 | Herbst
+W 冬 | Winter
+W 季节 | Jahreszeit
+W 刮 | (Wind) wehen; kratzen
+W 云 | Wolke
+W 太阳 | Sonne
+W 月亮 | Mond
+W 变化 | Veränderung; sich verändern
+W 过去 | Vergangenheit; vorbeigehen
+W 以前 | früher, vor
+W 以后 | später, nach
+W 最近 | in letzter Zeit
+W 周末 | Wochenende
+W 一会儿 [yí huì r] | eine Weile, gleich
+W 久 | lange
+W 马上 | sofort, gleich
+W 终于 | endlich
+W 先 | zuerst
+W 然后 | danach, dann
+W 刻 | Viertelstunde
+W 半 | halb
+W 分 | Minute; Punkt; teilen
+X 风 [fēng] | Wind
+X 春天 [chūn tiān] | Frühling
+X 夏天 [xià tiān] | Sommer
+X 秋天 [qiū tiān] | Herbst
+X 冬天 [dōng tiān] | Winter
+X 差 [chà] | fehlen (vor der Uhrzeit)
+S 一 年 有 四 个 季节 ： 春 、 夏 、 秋 、 冬 。 = Ein Jahr hat vier Jahreszeiten: Frühling, Sommer, Herbst und Winter.
+S 你 最 喜欢 哪 个 季节 ？ = Welche Jahreszeit magst du am liebsten?
+S 北京 的 秋天 最 漂亮 。 = Der Herbst in Peking ist am schönsten.
+S 夏天 很 热 ， 冬天 很 冷 。 = Der Sommer ist heiß, der Winter kalt.
+S 今天 刮 大 风 。 = Heute weht ein starker Wind.
+S 天 上 一 点 云 也 没 有 。 = Am Himmel ist keine einzige Wolke.
+S 太阳 出来 了 ！ = Die Sonne ist herausgekommen!
+S 今天 晚上 的 月亮 又 大 又 圆 。 = Der Mond heute Abend ist groß und rund.
+S 这 几 年 北京 的 变化 很 大 。 = In den letzten Jahren hat sich Peking stark verändert.
+S 过去 的 事情 别 想 了 。 = Denk nicht mehr an Vergangenes.
+S 我 以前 没 来 过 中国 。 = Ich war früher noch nie in China.
+S 下 课 以后 我们 去 吃 饭 。 = Nach dem Unterricht gehen wir essen.
+S 你 最近 怎么样 ？ = Wie geht es dir in letzter Zeit?
+S 请 等 一会儿 ， 他 马上 就 来 。 = Bitte warte kurz, er kommt sofort.
+S 好 久 不 见 ！ = Lange nicht gesehen!
+S 我 等 了 很 久 ， 他 终于 来 了 。 = Ich habe lange gewartet, endlich ist er gekommen.
+S 我们 先 吃 饭 ， 然后 去 看 电影 。 = Wir essen zuerst und gehen dann ins Kino.
+S 现在 是 八 点 一 刻 。 = Es ist Viertel nach acht.
+S 现在 差 五 分 十 点 。 = Es ist fünf vor zehn.
+S 我 十 点 半 睡觉 。 = Ich gehe um halb elf schlafen.
+X 出来 [chū lái] | herauskommen
+X 又 [yòu] | und auch, wieder
+X 圆 [yuán] | rund
+X 等 [děng] | warten
+X 不见 [bú jiàn] | sich nicht sehen
+X 下课 [xià kè] | Unterrichtsende
+X 饭 [fàn] | Essen
+G Uhrzeit genau
+> | 8:15 | 八点一刻 / 八点十五分 |
+> | 8:30 | 八点半 |
+> | 8:45 | 八点三刻 / 差一刻九点 |
+> | 9:55 | 差五分十点 (fünf vor zehn) |
+> ~ 现在 是 八 点 一 刻 。 = Es ist Viertel nach acht.
+G Erst …, dann …: 先 … 然后 …
+> **先 + Handlung 1, 然后 + Handlung 2** gibt die Reihenfolge an.
+> ~ 我们 先 吃 饭 ， 然后 去 看 电影 。 = Wir essen zuerst und gehen dann ins Kino.
+G Sowohl … als auch: 又 … 又 …
+> **又 + Adj. + 又 + Adj.** = sowohl … als auch …
+> ~ 今天 晚上 的 月亮 又 大 又 圆 。 = Der Mond heute Abend ist groß und rund.
+G Kein einziges: 一点 … 也 没有
+> **一点 + Nomen + 也/都 + 没有** = überhaupt kein …
+> ~ 天 上 一 点 云 也 没 有 。 = Am Himmel ist keine einzige Wolke.
+D Lange nicht gesehen | A=Li Na | B=Anna
+A: 安娜 ！ 好 久 不 见 ！ 你 最近 怎么样 ？ = Anna! Lange nicht gesehen! Wie geht es dir?
+B: 很 好 ！ 我 终于 回 北京 了 。 = Sehr gut! Endlich bin ich wieder in Peking.
+A: 北京 的 秋天 最 漂亮 ， 你 回来 得 正 好 ！ = Der Herbst in Peking ist am schönsten, du kommst genau richtig!
+B: 是 啊 ！ 今天 太阳 很 好 ， 一 点 风 也 没 有 。 = Ja! Heute scheint die Sonne, und es weht kein bisschen Wind.
+A: 我们 先 去 公园 ， 然后 去 吃 饭 吧 ！ = Lass uns erst in den Park gehen und dann essen!
+B: 好 ， 我 马上 就 来 ！ = Gut, ich komme sofort!
+X 回来 [huí lái] | zurückkommen
+X 正好 [zhèng hǎo] | genau richtig
+X 正 [zhèng] | gerade, genau
+X 啊 [a] | Partikel
+
+@unit h3u10 | Die Welt | Himmelsrichtungen, Länder, Kontakte | 🌏
+W 东 | Osten
+W 南 | Süden
+W 西 | Westen
+W 北方 | Norden, Nordchina
+W 中间 | Mitte, zwischen
+W 一直 | immer; geradeaus
+W 街道 | Straße
+W 银行 | Bank
+W 图书馆 | Bibliothek
+W 国家 | Land, Staat
+W 世界 | Welt
+W 文化 | Kultur
+W 普通话 | Hochchinesisch (Mandarin)
+W 新闻 | Nachrichten
+W 遇到 | begegnen, stoßen auf
+W 见面 | sich treffen
+W 接 | abholen; empfangen
+W 借 | leihen, ausleihen
+W 还{huán} [huán] | zurückgeben
+W 信 | Brief; glauben
+W 关 | schließen, ausmachen
+W 坏 | schlecht; kaputt
+X 北 [běi] | Norden
+X 南方 [nán fāng] | Süden, Südchina
+X 东西 [dōng xī] | Osten und Westen
+S 太阳 从 东 边 出来 。 = Die Sonne geht im Osten auf.
+S 上海 在 中国 的 东 边 。 = Shanghai liegt im Osten Chinas.
+S 北方 冬天 很 冷 ， 南方 不 太 冷 。 = Im Norden ist der Winter kalt, im Süden nicht so.
+S 银行 在 超市 和 图书馆 中间 。 = Die Bank liegt zwischen Supermarkt und Bibliothek.
+S 一直 往 西 走 就 到 了 。 = Immer geradeaus nach Westen, dann bist du da.
+S 这 条 街道 很 安静 。 = Diese Straße ist sehr ruhig.
+S 我 要 去 银行 换 钱 。 = Ich muss zur Bank, Geld wechseln.
+S 图书馆 几 点 关 门 ？ = Wann schließt die Bibliothek?
+S 中国 是 一 个 很 大 的 国家 。 = China ist ein sehr großes Land.
+S 我 想 去 世界 各地 旅游 。 = Ich möchte überall auf der Welt reisen.
+S 我 对 中国 文化 很 感 兴趣 。 = Ich interessiere mich sehr für die chinesische Kultur.
+S 你 的 普通话 说 得 很 标准 。 = Dein Hochchinesisch ist sehr korrekt.
+S 我 每 天 早上 看 新闻 。 = Ich schaue jeden Morgen Nachrichten.
+S 我 在 路 上 遇到 了 老师 。 = Unterwegs habe ich den Lehrer getroffen.
+S 我们 明天 在 哪儿 见面 ？ = Wo treffen wir uns morgen?
+S 我 去 机场 接 朋友 。 = Ich hole einen Freund vom Flughafen ab.
+S 我 可以 借 你 的 书 吗 ？ 明天 还{huán} 你 。 = Darf ich mir dein Buch leihen? Ich gebe es dir morgen zurück.
+S 我 给 奶奶 写 了 一 封 信 。 = Ich habe Oma einen Brief geschrieben.
+S 我 不 信 ！ = Das glaube ich nicht!
+S 我 的 手机 坏 了 。 = Mein Handy ist kaputt.
+X 边 [biān] | Seite
+X 上海 [Shàng hǎi] | Shanghai
+X 往 [wǎng] | in Richtung
+X 各地 [gè dì] | überall
+X 标准 [biāo zhǔn] | korrekt, standardmäßig
+X 封 [fēng] | Zählwort für Briefe
+X 换钱 [huàn qián] | Geld wechseln
+G Himmelsrichtungen
+> 东 (Osten), 南 (Süden), 西 (Westen), 北 (Norden). Mit 边 oder 方: 东边, 南方.
+> Achtung Reihenfolge: Chinesisch sagt 东南 (Südost, wörtlich „Ost-Süd“), 西北 (Nordwest).
+> ~ 上海 在 中国 的 东 边 。 = Shanghai liegt im Osten Chinas.
+G Zwischen A und B: 在 A 和 B 中间
+> ~ 银行 在 超市 和 图书馆 中间 。 = Die Bank liegt zwischen Supermarkt und Bibliothek.
+G 还 mit zwei Aussprachen
+> **hái** = noch (还没来), **huán** = zurückgeben (还书).
+> ~ 我 可以 借 你 的 书 吗 ？ 明天 还{huán} 你 。 = Darf ich dein Buch leihen? Morgen gebe ich es zurück.
+D In der Bibliothek | A=Anna | B=Bibliothekar
+A: 你 好 ， 我 想 借 这 本 书 。 = Hallo, ich möchte dieses Buch ausleihen.
+B: 好 的 。 请 给 我 你 的 学生 证 。 = Gerne. Bitte geben Sie mir Ihren Studentenausweis.
+A: 给 你 。 什么 时候 要 还{huán} ？ = Bitte. Wann muss ich es zurückgeben?
+B: 一 个 月 以后 。 = In einem Monat.
+A: 图书馆 晚上 几 点 关 门 ？ = Wann schließt die Bibliothek abends?
+B: 晚上 十 点 。 = Um zehn Uhr abends.
+X 证 [zhèng] | Ausweis
+X 好的 [hǎo de] | in Ordnung
+
+@unit h3u11 | Beziehungen & Feste | Feiern, Gewohnheiten, Meinungen | 🏮
+W 结婚 | heiraten
+W 节日 | Fest, Feiertag
+W 礼物 | Geschenk
+W 祝 | wünschen
+W 关系 | Beziehung
+W 了解 | verstehen, kennen
+W 相信 | glauben, vertrauen
+W 同意 | zustimmen
+W 愿意 | bereit sein, gern wollen
+W 表示 | ausdrücken, zeigen
+W 习惯 | Gewohnheit; gewöhnt sein
+W 一定 | bestimmt, unbedingt
+W 一般 | normalerweise; gewöhnlich
+W 应该 | sollen, sollte
+W 当然 | natürlich
+W 其实 | eigentlich, in Wirklichkeit
+W 其他 | andere(r/s)
+W 特别 | besonders
+W 经常 | oft
+W 总是 | immer
+W 几乎 | fast
+W 多么 | wie (sehr)!
+W 极 | äußerst
+W 越 | je … desto
+W 举行 | abhalten, veranstalten
+W 结束 | enden, beenden
+X 春节 [Chūn jié] | Frühlingsfest (chin. Neujahr)
+X 饺子 [jiǎo zi] | Teigtaschen (Jiaozi)
+X 新年 [xīn nián] | Neujahr
+S 他们 下 个 月 结婚 。 = Sie heiraten nächsten Monat.
+S 春节 是 中国 最 重要 的 节日 。 = Das Frühlingsfest ist das wichtigste Fest Chinas.
+S 这 是 我 送 你 的 生日 礼物 。 = Das ist mein Geburtstagsgeschenk für dich.
+S 祝 你 新年 快乐 ！ = Frohes neues Jahr!
+S 祝 你们 幸福 ！ = Ich wünsche euch viel Glück!
+S 我们 的 关系 很 好 。 = Wir haben ein sehr gutes Verhältnis.
+S 我 想 多 了解 中国 文化 。 = Ich möchte die chinesische Kultur besser kennenlernen.
+S 我 相信 你 一定 能 做 好 。 = Ich glaube fest, dass du es schaffst.
+S 我 不 同意 你 的 看法 。 = Ich stimme deiner Meinung nicht zu.
+S 你 愿意 跟 我 一起 去 吗 ？ = Möchtest du mit mir zusammen hingehen?
+S 他 笑 了 笑 ， 表示 同意 。 = Er lächelte zustimmend.
+S 我 已经 习惯 了 北京 的 生活 。 = Ich habe mich an das Leben in Peking gewöhnt.
+S 中国 人 春节 一般 吃 饺子 。 = Zum Frühlingsfest essen Chinesen normalerweise Jiaozi.
+S 你 应该 早 点 睡觉 。 = Du solltest früher schlafen gehen.
+S 当然 可以 ！ = Natürlich geht das!
+S 其实 我 不 喜欢 吃 鱼 。 = Eigentlich esse ich nicht gern Fisch.
+S 其他 人 都 走 了 。 = Die anderen sind alle gegangen.
+S 今天 特别 冷 。 = Heute ist es besonders kalt.
+S 他 经常 去 图书馆 。 = Er geht oft in die Bibliothek.
+S 她 总是 迟到 。 = Sie kommt immer zu spät.
+S 我 几乎 每 天 都 喝 茶 。 = Ich trinke fast jeden Tag Tee.
+S 这儿 的 风景 多么 漂亮 啊 ！ = Wie schön die Landschaft hier ist!
+S 这 个 饭馆 的 菜 好吃 极 了 ！ = Das Essen in diesem Restaurant ist ausgezeichnet!
+S 汉语 越 学 越 有意思 。 = Je mehr man Chinesisch lernt, desto interessanter wird es.
+S 晚会 什么 时候 举行 ？ = Wann findet die Abendfeier statt?
+S 比赛 结束 了 。 = Der Wettkampf ist zu Ende.
+X 幸福 [xìng fú] | Glück; glücklich
+X 看法 [kàn fǎ] | Ansicht, Meinung
+X 跟 [gēn] | mit
+X 生活 [shēng huó] | Leben
+X 早 [zǎo] | früh
+X 风景 [fēng jǐng] | Landschaft
+X 啊 [a] | Partikel (Ausruf)
+X 有意思 [yǒu yì si] | interessant
+X 晚会 [wǎn huì] | Abendfeier
+X 学 [xué] | lernen
+X 饭馆 [fàn guǎn] | Restaurant
+G Je mehr …, desto …: 越 … 越 …
+> **越 + Verb, 越 + Adjektiv** = je mehr …, desto …
+> ~ 汉语 越 学 越 有意思 。 = Je mehr man Chinesisch lernt, desto interessanter wird es.
+G Steigerung: Adjektiv + 极了 / 多么 … 啊
+> **Adjektiv + 极了** = äußerst …; **多么 + Adjektiv + 啊！** = Wie … !
+> ~ 这 个 饭馆 的 菜 好吃 极 了 ！ = Das Essen ist ausgezeichnet!
+> ~ 这儿 的 风景 多么 漂亮 啊 ！ = Wie schön die Landschaft hier ist!
+G Häufigkeit
+> 总是 (immer) > 经常 (oft) > 一般 (normalerweise) > 有时候 (manchmal) > 很少 (selten).
+> ~ 她 总是 迟到 。 = Sie kommt immer zu spät.
+G Wünsche mit 祝
+> **祝 + Person + Wunsch**: 祝你生日快乐！ 祝你们幸福！ 祝你身体健康！
+> ~ 祝 你 新年 快乐 ！ = Frohes neues Jahr!
+D Frühlingsfest | A=Wang Ming | B=Anna
+A: 安娜 ， 春节 你 愿意 来 我 家 吗 ？ = Anna, möchtest du zum Frühlingsfest zu uns kommen?
+B: 当然 愿意 ！ 你们 春节 一般 做 什么 ？ = Natürlich gern! Was macht ihr normalerweise zum Frühlingsfest?
+A: 我们 一家人 一起 吃 饺子 ， 看 电视 节目 。 = Die ganze Familie isst zusammen Jiaozi und schaut Fernsehen.
+B: 我 应该 送 什么 礼物 ？ = Was für ein Geschenk sollte ich mitbringen?
+A: 其实 不用 ， 你 来 我们 就 特别 高兴 ！ = Eigentlich nicht nötig, wir freuen uns einfach, wenn du kommst!
+B: 太 好 了 ！ 祝 你 新年 快乐 ！ = Wunderbar! Frohes neues Jahr!
+X 一家人 [yì jiā rén] | die ganze Familie
+X 不用 [bú yòng] | nicht nötig
+
+@unit h3u12 | Satzbau-Profi | Wichtige Strukturen für A2 | 🧩
+W 把 | Objekt-Markierung (把-Satz); Zählwort (Griff)
+W 被 | Passiv-Markierung (von)
+W 才 | erst; (dann) erst
+W 除了 | außer
+W 而且 | außerdem, sondern auch
+W 或者 | oder (Aussage)
+W 还是 | oder (Frage); trotzdem lieber
+W 虽然 | obwohl
+W 如果 | wenn, falls
+W 为了 | um … zu, für
+W 为什么 | warum
+W 又 | wieder; sowohl … als auch
+W 更 | noch (mehr)
+W 比较 | ziemlich; vergleichen
+W 跟 | mit; folgen
+W 以为 | (fälschlich) glauben
+W 认为 | meinen, der Ansicht sein
+W 一边 | während, gleichzeitig
+W 地 [de] | Partikel: Adverb-Bildung (-lich)
+W 啊 | Ausruf-Partikel
+W 差 | schlecht; fehlen
+W 低 | niedrig
+W 万 | zehntausend
+W 位 | Zählwort (höflich, Personen)
+W 段 | Abschnitt; Zeitraum
+W 记得 | sich erinnern
+W 忘记 | vergessen
+W 影响 | beeinflussen; Einfluss
+W 作用 | Wirkung, Funktion
+W 出现 | erscheinen, auftreten
+S 请 把 门 关 上 。 = Bitte schließ die Tür.
+S 我 把 作业 写 完 了 。 = Ich habe die Hausaufgaben fertig geschrieben.
+S 我 的 自行车 被 人 骑 走 了 。 = Mein Fahrrad ist (von jemandem) weggefahren worden.
+S 蛋糕 被 弟弟 吃 了 。 = Der Kuchen wurde von meinem Bruder gegessen.
+S 他 十 点 才 起床 。 = Er ist erst um zehn aufgestanden.
+S 除了 小王 ， 大家 都 来 了 。 = Außer Xiao Wang sind alle gekommen.
+S 这 个 饭馆 的 菜 很 好吃 ， 而且 很 便宜 。 = Das Essen hier ist lecker und außerdem günstig.
+S 我们 坐 地铁 或者 坐 公共汽车 去 都 可以 。 = Wir können mit der U-Bahn oder mit dem Bus fahren.
+S 你 喝 茶 还是 喝 咖啡 ？ = Trinkst du Tee oder Kaffee?
+S 虽然 汉语 很 难 ， 但是 很 有意思 。 = Obwohl Chinesisch schwer ist, ist es sehr interessant.
+S 如果 明天 下雨 ， 我们 就 不 去 了 。 = Wenn es morgen regnet, gehen wir nicht.
+S 为了 学习 汉语 ， 他 来 了 中国 。 = Um Chinesisch zu lernen, ist er nach China gekommen.
+S 你 为什么 不 高兴 ？ = Warum bist du nicht froh?
+S 我 只 去 过 一 次 。 = Ich war nur einmal dort.
+S 他 又 迟到 了 。 = Er ist schon wieder zu spät.
+S 今天 比 昨天 更 冷 。 = Heute ist es noch kälter als gestern.
+S 这 个 问题 比较 难 。 = Diese Frage ist ziemlich schwer.
+S 我 跟 你 一起 去 。 = Ich gehe mit dir zusammen.
+S 我 以为 你 是 中国 人 ！ = Ich dachte, du bist Chinese!
+S 我 认为 这 个 办法 很 好 。 = Ich halte diese Methode für sehr gut.
+S 她 一边 吃 饭 一边 看 电视 。 = Sie isst und sieht dabei fern.
+S 他 认真 地 学习 。 = Er lernt gewissenhaft.
+S 他 的 汉语 不 差 。 = Sein Chinesisch ist nicht schlecht.
+S 今天 的 温度 很 低 。 = Die Temperatur ist heute sehr niedrig.
+S 这 个 城市 有 两 千 万 人 。 = Diese Stadt hat zwanzig Millionen Einwohner.
+S 这 位 是 王 老师 。 = Das ist Lehrer Wang.
+S 这 段 时间 我 很 忙 。 = In dieser Zeit bin ich sehr beschäftigt.
+S 你 还 记得 我 吗 ？ = Erinnerst du dich noch an mich?
+S 我 忘记 带 钥匙 了 。 = Ich habe vergessen, den Schlüssel mitzunehmen.
+S 天气 影响 我 的 心情 。 = Das Wetter beeinflusst meine Stimmung.
+S 这 种 药 有 什么 作用 ？ = Welche Wirkung hat dieses Medikament?
+S 路 上 突然 出现 了 一 只{zhī} 狗 。 = Plötzlich tauchte auf der Straße ein Hund auf.
+X 上 [shàng] | zu (Ergebnis: geschlossen)
+X 走 [zǒu] | weg (Richtungsergänzung)
+X 小王 [Xiǎo Wáng] | Xiao Wang (Name)
+X 有意思 [yǒu yì si] | interessant
+X 温度 [wēn dù] | Temperatur
+X 钥匙 [yào shi] | Schlüssel
+X 心情 [xīn qíng] | Stimmung
+X 饭 [fàn] | Essen
+G Der 把-Satz
+> **Subjekt + 把 + Objekt + Verb + Ergebnis**: Man betont, was mit dem Objekt passiert. Das Verb braucht immer eine Ergänzung (了, 完, 上, 在 …).
+> ~ 请 把 门 关 上 。 = Bitte schließ die Tür.
+> ~ 我 把 作业 写 完 了 。 = Ich habe die Hausaufgaben fertig geschrieben.
+G Das Passiv mit 被
+> **Objekt + 被 + (Täter) + Verb + Ergänzung** – meist für unangenehme Ereignisse.
+> ~ 我 的 自行车 被 人 骑 走 了 。 = Mein Fahrrad wurde gestohlen.
+> ~ 蛋糕 被 弟弟 吃 了 。 = Der Kuchen wurde von meinem Bruder gegessen.
+G Obwohl …, aber … / Wenn …, dann …
+> Im Chinesischen benutzt man oft **Paare**: 虽然 … 但是 … (obwohl … aber …), 如果 … 就 … (wenn … dann …).
+> ~ 虽然 汉语 很 难 ， 但是 很 有意思 。 = Obwohl Chinesisch schwer ist, ist es interessant.
+> ~ 如果 明天 下雨 ， 我们 就 不 去 了 。 = Wenn es morgen regnet, gehen wir nicht.
+G 才 und 就 – spät oder früh
+> **才** = erst (später als erwartet), **就** = schon (früher als erwartet).
+> ~ 他 十 点 才 起床 。 = Er ist erst um zehn aufgestanden.
+G Oder: 还是 vs. 或者
+> **还是** in Fragen (Tee oder Kaffee?), **或者** in Aussagen (U-Bahn oder Bus ist beides okay).
+> ~ 你 喝 茶 还是 喝 咖啡 ？ = Trinkst du Tee oder Kaffee?
+G Adverbien mit 地
+> **Adjektiv + 地 + Verb** beschreibt die Art und Weise (wie „-lich“).
+> ~ 他 认真 地 学习 。 = Er lernt gewissenhaft.
+> Merke: 的 vor Nomen, 地 vor Verben, 得 nach Verben – alle drei werden „de“ ausgesprochen.
+D Das verlorene Fahrrad | A=Anna | B=Wang Ming
+A: 王明 ， 我 的 自行车 被 人 骑 走 了 ！ = Wang Ming, mein Fahrrad wurde gestohlen!
+B: 啊 ？ 你 把 车 放 在 哪儿 了 ？ = Was? Wo hast du es abgestellt?
+A: 我 以为 放 在 学校 门口 没 问题 … = Ich dachte, vor dem Schultor ist es kein Problem …
+B: 别 着急 。 如果 找 不 到 ， 你 可以 先 骑 我 的 。 = Keine Panik. Wenn du es nicht findest, kannst du erst einmal meins fahren.
+A: 谢谢 你 ！ 你 真 是 我 的 好 朋友 。 = Danke dir! Du bist wirklich ein guter Freund.
+B: 不客气 ！ 而且 我 最近 也 不 骑 车 。 = Gern geschehen! Außerdem fahre ich zurzeit sowieso nicht Rad.
+X 车 [chē] | Fahrrad, Auto
+X 门口 [mén kǒu] | Eingang
+X 找不到 [zhǎo bu dào] | nicht finden können
+X 不到 [bu dào] | nicht erreichen

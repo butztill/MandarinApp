@@ -1,0 +1,296 @@
+import { useState } from 'react';
+import { LEVELS, UNITS, WORDS, getUnit, getUnitIndex, levelOf, shortGloss } from '../data';
+import { useAppState, dayKey, type AppState } from '../lib/store';
+import { STORIES } from '../data';
+import { unitItems, unitUnlocked, itemUnlocked, isDone, unitProgress, nextItem, unitComplete, type UnitItem } from '../lib/progress';
+import { navigate } from '../lib/router';
+import { Icon, Ring, Header, ProgressBar, AudioButton, Pinyin, Modal } from '../components/common';
+import { dueWords } from '../lib/srs';
+
+function itemRoute(unitId: string, it: UnitItem) {
+  if (it.kind === 'lesson') return `/learn/lesson/${it.id}`;
+  return `/learn/${it.kind}/${unitId}`;
+}
+
+const KIND_ICON: Record<string, string> = { lesson: 'book', grammar: 'puzzle', dialogue: 'chat', test: 'target' };
+
+export function TopStats() {
+  const streak = useAppState((s) => s.streak);
+  const daily = useAppState((s) => s.daily);
+  const goal = useAppState((s) => s.settings.dailyGoal);
+  useAppState((s) => s.srs);
+  const today = daily[dayKey()] || 0;
+  const due = dueWords().length;
+  const activeToday = streak.lastDay === dayKey();
+  return (
+    <div className="top-stats">
+      <button className={`stat-pill ${activeToday ? 'flame-on' : ''}`} onClick={() => navigate('/profile')} title="Tage in Folge">
+        <Icon name="flame" size={18} /> {streak.current}
+      </button>
+      <button className="stat-pill" onClick={() => navigate('/practice')} title="Fällige Wiederholungen">
+        <Icon name="refresh" size={18} /> {due}
+      </button>
+      <button className="stat-pill goal" onClick={() => navigate('/profile')} title="Tagesziel">
+        <Ring value={today / goal} size={24} stroke={4} />
+        <span>
+          {today}/{goal} XP
+        </span>
+      </button>
+    </div>
+  );
+}
+
+export function LearnScreen() {
+  const state = useAppState((s) => s);
+  const nxt = nextItem(state);
+  const due = dueWords().length;
+  const started = Object.keys(state.lessons).length > 0;
+  return (
+    <div className="screen">
+      <header className="home-head">
+        <div className="brand">
+          <span className="brand-mark hz">汉</span>
+          <span className="brand-name">Hànzì Weg</span>
+        </div>
+        <TopStats />
+      </header>
+
+      {nxt && (
+        <button className="hero card" onClick={() => navigate(itemRoute(nxt.unit.id, nxt.item))}>
+          <div className="hero-icon">{nxt.unit.icon}</div>
+          <div className="hero-text">
+            <div className="small muted">{started ? 'Weiter lernen' : 'Los geht’s!'} · {levelOf(nxt.unit.level).title}</div>
+            <div className="hero-title">{nxt.unit.title}</div>
+            <div className="small">{nxt.item.label}</div>
+          </div>
+          <span className="btn btn-primary btn-round">
+            <Icon name="play" />
+          </span>
+        </button>
+      )}
+
+      {started && <DailyPlan state={state} due={due} nextRoute={nxt ? itemRoute(nxt.unit.id, nxt.item) : null} />}
+
+      {due > 0 && (
+        <button className="banner card" onClick={() => navigate('/learn/review')}>
+          <Icon name="refresh" />
+          <span>
+            <strong>{due} Wörter</strong> sind zur Wiederholung fällig
+          </span>
+          <Icon name="chev" />
+        </button>
+      )}
+
+      {!started && (
+        <button className="banner card banner-alt" onClick={() => navigate('/pinyin')}>
+          <span className="banner-emoji">🎵</span>
+          <span>
+            <strong>Neu hier?</strong> Starte mit den Tönen & der Aussprache (Pinyin).
+          </span>
+          <Icon name="chev" />
+        </button>
+      )}
+
+      {LEVELS.map((lvl) => {
+        const units = lvl.units.map((id) => getUnit(id)!);
+        const doneUnits = units.filter((u) => unitComplete(state, u)).length;
+        return (
+          <section key={lvl.level} className="level">
+            <div className="level-head" style={{ ['--lc' as string]: lvl.color }}>
+              <div>
+                <h2>{lvl.title}</h2>
+                <div className="small muted">
+                  {lvl.subtitle} · {units.reduce((a, u) => a + u.words.length, 0)} Wörter
+                </div>
+              </div>
+              <div className="level-count">
+                {doneUnits}/{units.length}
+              </div>
+            </div>
+            <div className="path">
+              {units.map((u, i) => {
+                const unlocked = unitUnlocked(state, u);
+                const prog = unitProgress(state, u);
+                const complete = unitComplete(state, u);
+                return (
+                  <button
+                    key={u.id}
+                    className={`unit-node ${unlocked ? '' : 'locked'} ${complete ? 'complete' : ''} ${i % 2 ? 'right' : 'left'}`}
+                    style={{ ['--lc' as string]: lvl.color }}
+                    onClick={() => navigate(`/unit/${u.id}`)}
+                  >
+                    <Ring value={prog.ratio} size={64} stroke={6} color={lvl.color}>
+                      <span className="unit-icon">{unlocked ? u.icon : <Icon name="lock" size={20} />}</span>
+                    </Ring>
+                    <div className="unit-text">
+                      <div className="unit-title">{u.title}</div>
+                      <div className="small muted">{u.subtitle}</div>
+                      <div className="tiny muted">
+                        {complete ? '✓ abgeschlossen' : `${prog.done}/${prog.total} Schritte`} · {u.words.length} Wörter
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+      <p className="footer-note small muted">
+        Nach HSK 3 erreichst du etwa A2, nach HSK 4 etwa B1 (GER). Weiter so! 加油！
+      </p>
+    </div>
+  );
+}
+
+function DailyPlan({ state, due, nextRoute }: { state: AppState; due: number; nextRoute: string | null }) {
+  const today = state.today?.day === dayKey() ? state.today : { review: false, lesson: false, story: false };
+  const story = STORIES.find((s) => !state.readStories[s.id]) || STORIES[0];
+  const tasks = [
+    { done: today.review, label: due ? `${due} Wörter wiederholen` : 'Wörter wiederholen', route: '/learn/review', icon: 'refresh' },
+    { done: today.lesson, label: 'Eine neue Lektion', route: nextRoute || '/', icon: 'book' },
+    { done: today.story, label: `Lesen: ${story.title}`, route: `/story/${story.id}`, icon: 'chat' },
+  ];
+  const n = tasks.filter((t) => t.done).length;
+  return (
+    <div className="card daily">
+      <div className="row between">
+        <h3>Tagesplan</h3>
+        <span className="small muted">{n === 3 ? 'Alles erledigt! 🎉' : `${n}/3 erledigt`}</span>
+      </div>
+      {tasks.map((t) => (
+        <button key={t.label} className={`daily-task ${t.done ? 'done' : ''}`} onClick={() => navigate(t.route)}>
+          <span className="daily-check">{t.done ? <Icon name="check" size={16} /> : <Icon name={t.icon} size={16} />}</span>
+          <span>{t.label}</span>
+          <Icon name="chev" size={16} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function UnitScreen({ id }: { id: string }) {
+  const state = useAppState((s) => s);
+  const unit = getUnit(id);
+  const [placement, setPlacement] = useState(false);
+  if (!unit) return <div className="screen">Einheit nicht gefunden.</div>;
+  const lvl = levelOf(unit.level);
+  const items = unitItems(unit);
+  const unlocked = unitUnlocked(state, unit);
+  const ui = getUnitIndex(unit.id);
+  const prevUnit = UNITS[ui - 1];
+  return (
+    <div className="screen">
+      <Header title={`${lvl.title} · Einheit ${lvl.units.indexOf(unit.id) + 1}`} onBack={() => navigate('/')} />
+      <div className="unit-hero card" style={{ ['--lc' as string]: lvl.color }}>
+        <div className="unit-hero-icon">{unit.icon}</div>
+        <div>
+          <h1>{unit.title}</h1>
+          <div className="muted">{unit.subtitle}</div>
+          <ProgressBar value={unitProgress(state, unit).ratio} color={lvl.color} />
+        </div>
+      </div>
+
+      {!unlocked && (
+        <div className="card lock-card">
+          <p>
+            <Icon name="lock" size={18} /> Diese Einheit ist noch gesperrt. Schließe zuerst <strong>{prevUnit?.title}</strong> ab – oder überspringe mit einem Einstufungstest.
+          </p>
+          <button className="btn btn-primary" onClick={() => setPlacement(true)}>
+            Einstufungstest machen
+          </button>
+        </div>
+      )}
+
+      <div className="items">
+        {items.map((it) => {
+          const open = itemUnlocked(state, unit, it);
+          const rec = state.lessons[it.id];
+          const done = isDone(state, it.id);
+          const lesson = it.kind === 'lesson' ? unit.lessons[it.index] : null;
+          return (
+            <button key={it.id} className={`item card ${open ? '' : 'locked'} ${done ? 'done' : ''}`} disabled={!open} onClick={() => navigate(itemRoute(unit.id, it))}>
+              <span className="item-icon" style={{ background: done ? lvl.color : undefined }}>
+                {open ? <Icon name={done ? 'check' : KIND_ICON[it.kind]} /> : <Icon name="lock" />}
+              </span>
+              <span className="item-text">
+                <span className="item-title">{it.label}</span>
+                <span className="small muted">
+                  {lesson
+                    ? lesson.words.map((w) => WORDS[w].h).join(' · ')
+                    : it.kind === 'grammar'
+                      ? unit.grammar.map((g) => g.title).join(' · ')
+                      : it.kind === 'dialogue'
+                        ? unit.dialogues.map((d) => d.title).join(' · ')
+                        : 'Bestehe mit 80 %, um die nächste Einheit freizuschalten'}
+                </span>
+              </span>
+              {rec?.done && rec.count > 0 && (
+                <span className="item-stars">
+                  {[1, 2, 3].map((i) => (
+                    <span key={i} className={i <= rec.best ? 'on' : ''}>
+                      <Icon name="star" size={14} />
+                    </span>
+                  ))}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="row gap wrap">
+        {unit.grammar.length > 0 && (
+          <button className="btn" onClick={() => navigate(`/grammar/${unit.id}`)}>
+            <Icon name="puzzle" size={18} /> Grammatik lesen
+          </button>
+        )}
+        {unit.dialogues.length > 0 && (
+          <button className="btn" onClick={() => navigate(`/read/${unit.id}`)}>
+            <Icon name="chat" size={18} /> Dialog & Sätze lesen
+          </button>
+        )}
+      </div>
+
+      <h3 className="section-title">Wörter dieser Einheit</h3>
+      <div className="word-grid">
+        {unit.words.map((w) => (
+          <WordRow key={w} id={w} state={state} />
+        ))}
+      </div>
+
+      {placement && (
+        <Modal onClose={() => setPlacement(false)}>
+          <h2>Einstufungstest</h2>
+          <p>
+            Du bekommst ca. 20 Aufgaben aus allen vorherigen Einheiten. Mit mindestens <strong>80 %</strong> werden alle vorherigen Einheiten als abgeschlossen markiert und ihre Wörter kommen in deine Wiederholung.
+          </p>
+          <div className="modal-actions">
+            <button className="btn" onClick={() => setPlacement(false)}>
+              Abbrechen
+            </button>
+            <button className="btn btn-primary" onClick={() => navigate(`/learn/placement/${unit.id}`)}>
+              Test starten
+            </button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+export function WordRow({ id, state }: { id: string; state: AppState }) {
+  const w = WORDS[id];
+  const card = state.srs[id];
+  return (
+    <div className="word-row" onClick={() => navigate(`/word/${encodeURIComponent(id)}`)}>
+      <span className="hz word-row-hz" lang="zh-CN">{w.h}</span>
+      <span className="word-row-mid">
+        <Pinyin p={w.p} />
+        <span className="small muted ellipsis">{shortGloss(w.g)}</span>
+      </span>
+      <span className={`dot ${card ? (card.ivl >= 21 ? 'm4' : card.ivl >= 7 ? 'm3' : card.ivl >= 2 ? 'm2' : 'm1') : ''}`} />
+      <AudioButton text={w.h} size="sm" />
+    </div>
+  );
+}

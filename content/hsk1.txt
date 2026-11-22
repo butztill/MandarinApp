@@ -1,0 +1,540 @@
+// Format: @unit id | Titel | Untertitel | Icon
+// W 词 [pin yin] | Bedeutung   (Lernwort; [pinyin] nur bei Wörtern außerhalb der HSK-Liste nötig)
+// X 词 [pin yin] | Bedeutung   (nur Glossar, z. B. Namen)
+// S Satz mit Leerzeichen zwischen Wörtern = Deutsche Übersetzung
+// G Grammatik-Titel, danach Zeilen mit "> Text", "> ~ Beispielsatz = Übersetzung", "> | Tabelle | Zeile |"
+// D Dialog-Titel | A=Name | B=Name, danach "A: Satz = Übersetzung"
+
+@unit h1u1 | Hallo! | Begrüßen und sich vorstellen | 👋
+W 你 | du
+W 好 | gut
+W 您 | Sie (höflich)
+W 你们 [nǐ men] | ihr
+W 再见 | auf Wiedersehen, tschüss
+W 我 | ich, mich
+W 是 | sein (ist, bin, sind)
+W 老师 | Lehrer(in)
+W 学生 | Schüler(in), Student(in)
+W 不 | nicht, nein
+W 他 | er, ihn
+W 她 | sie (weiblich)
+W 我们 | wir, uns
+W 他们 [tā men] | sie (Plural)
+W 吗 [ma] | Fragepartikel (Ja/Nein-Frage)
+W 很 | sehr
+W 也 | auch
+W 呢 | und …? (Rückfrage-Partikel)
+W 谢谢 | danke
+W 不客气 | gern geschehen, bitte
+W 对不起 | Entschuldigung, es tut mir leid
+W 没关系 | macht nichts, kein Problem
+W 请 | bitte; einladen
+X 安娜 [Ān nà] | Anna (Name)
+X 王明 [Wáng Míng] | Wang Ming (Name)
+S 你 好 ！ = Hallo!
+S 您 好 ！ = Guten Tag!
+S 你们 好 ！ = Hallo zusammen!
+S 老师 ， 再见 ！ = Auf Wiedersehen, Herr Lehrer!
+S 我 是 学生 。 = Ich bin Student.
+S 我 不 是 老师 。 = Ich bin kein Lehrer.
+S 她 是 老师 。 = Sie ist Lehrerin.
+S 你 是 老师 吗 ？ = Bist du Lehrer?
+S 他们 是 学生 吗 ？ = Sind sie Studenten?
+S 我们 不 是 老师 ， 我们 是 学生 。 = Wir sind keine Lehrer, wir sind Studenten.
+S 你 好 吗 ？ = Wie geht es dir?
+S 我 很 好 ， 你 呢 ？ = Mir geht es gut, und dir?
+S 我 也 很 好 。 = Mir geht es auch gut.
+S 他 也 是 学生 。 = Er ist auch Student.
+S 谢谢 你 ！ = Danke dir!
+S 对不起 ！ = Entschuldigung!
+S 没关系 。 = Das macht nichts.
+S 请 ！ = Bitte! (Nach Ihnen!)
+G Sätze mit 是 – „sein“
+> **A 是 B** bedeutet „A ist B“. 是 verbindet zwei Nomen oder Pronomen. Verben werden im Chinesischen nie konjugiert – 是 bleibt immer gleich!
+> ~ 我 是 学生 。 = Ich bin Student.
+> ~ 她 是 老师 。 = Sie ist Lehrerin.
+> Verneint wird mit 不 direkt vor dem Verb: **A 不 是 B**.
+> ~ 我 不 是 老师 。 = Ich bin kein Lehrer.
+G Personalpronomen
+> Für die Mehrzahl hängt man einfach 们 an.
+> | 我 wǒ – ich | 我们 wǒmen – wir |
+> | 你 nǐ – du | 你们 nǐmen – ihr |
+> | 他 / 她 tā – er / sie | 他们 tāmen – sie (Plural) |
+> 您 nín ist die höfliche Form von 你 – für Ältere, Lehrer oder Kunden.
+G Ja/Nein-Fragen mit 吗 und Rückfragen mit 呢
+> Hänge 吗 an einen Aussagesatz – fertig ist die Frage. Die Wortstellung bleibt gleich!
+> ~ 你 是 老师 吗 ？ = Bist du Lehrer?
+> 呢 nach einem Nomen fragt zurück: „Und du?“
+> ~ 我 很 好 ， 你 呢 ？ = Mir geht es gut, und dir?
+> **Wichtig:** Adjektive brauchen kein 是. Man sagt 我很好, nicht 我是好. 很 ist dabei oft nur ein Bindewort und heißt nicht unbedingt „sehr“.
+D Erste Begegnung | A=Wang Ming | B=Anna
+A: 你 好 ！ = Hallo!
+B: 你 好 ！ 你 是 老师 吗 ？ = Hallo! Bist du Lehrer?
+A: 我 不 是 老师 ， 我 是 学生 。 你 呢 ？ = Ich bin kein Lehrer, ich bin Student. Und du?
+B: 我 也 是 学生 。 = Ich bin auch Studentin.
+A: 你 好 吗 ？ = Wie geht es dir?
+B: 我 很 好 ， 谢谢 ！ = Mir geht es gut, danke!
+A: 再见 ！ = Tschüss!
+B: 再见 ！ = Tschüss!
+
+@unit h1u2 | Wie heißt du? | Namen, Herkunft, Kennenlernen | 🙋
+W 叫 | heißen; rufen
+W 什么 | was
+W 名字 | Name
+W 姓 | mit Familiennamen heißen
+W 谁 [shéi] | wer
+W 的 | Besitz-Partikel (mein, dein …)
+W 人 | Mensch, Person
+W 中国 | China
+W 德国 [Dé guó] | Deutschland
+W 哪 | welche(r/s)
+W 朋友 | Freund(in)
+W 认识 | kennen, kennenlernen
+W 高兴 | froh, erfreut
+W 同学 | Mitschüler(in), Kommiliton(e/in)
+W 先生 | Herr; Ehemann
+W 小姐 | Fräulein, Frau (junge Frau)
+X 国 [guó] | Land, Staat
+X 王 [Wáng] | Wang (Familienname)
+X 李 [Lǐ] | Li (Familienname)
+S 你 叫 什么 名字 ？ = Wie heißt du?
+S 我 叫 安娜 。 = Ich heiße Anna.
+S 您 姓 什么 ？ = Wie ist Ihr Familienname?
+S 我 姓 王 ， 叫 王明 。 = Mein Familienname ist Wang, ich heiße Wang Ming.
+S 她 是 谁 ？ = Wer ist sie?
+S 她 是 我 的 老师 。 = Sie ist meine Lehrerin.
+S 你 是 哪 国 人 ？ = Aus welchem Land kommst du?
+S 我 是 德国 人 。 = Ich bin Deutscher.
+S 他 是 中国 人 吗 ？ = Ist er Chinese?
+S 他 是 我 的 朋友 。 = Er ist mein Freund.
+S 认识 你 很 高兴 ！ = Freut mich, dich kennenzulernen!
+S 我们 是 同学 。 = Wir sind Mitschüler.
+S 王 先生 ， 您 好 ！ = Guten Tag, Herr Wang!
+S 李 小姐 是 老师 。 = Frau Li ist Lehrerin.
+S 你 的 朋友 叫 什么 名字 ？ = Wie heißt dein Freund?
+S 你 认识 他 吗 ？ = Kennst du ihn?
+G Fragewörter: 什么, 谁, 哪
+> Im Chinesischen steht das Fragewort genau dort, wo in der Antwort die Information steht. Die Wortstellung ändert sich nicht!
+> ~ 你 叫 什么 名字 ？ = Wie heißt du?
+> ~ 我 叫 安娜 。 = Ich heiße Anna.
+> ~ 她 是 谁 ？ = Wer ist sie?
+> **Achtung:** In Fragen mit Fragewort steht **kein** 吗 am Ende.
+G Besitz mit 的
+> **A 的 B** = „das B von A“: 我的 = mein, 你的 = dein, 老师的 = des Lehrers.
+> ~ 她 是 我 的 老师 。 = Sie ist meine Lehrerin.
+> Bei engen Beziehungen (Familie, Freunde) fällt 的 oft weg: 我朋友 = mein Freund.
+G Nationalität: Land + 人
+> 中国人 = Chinese/Chinesin, 德国人 = Deutsche(r). Gefragt wird mit 哪国人？ („Mensch welchen Landes?“)
+> ~ 你 是 哪 国 人 ？ = Aus welchem Land kommst du?
+D Wie heißt du? | A=Wang Ming | B=Anna
+A: 你 好 ！ 我 叫 王明 。 你 叫 什么 名字 ？ = Hallo! Ich heiße Wang Ming. Wie heißt du?
+B: 我 叫 安娜 。 = Ich heiße Anna.
+A: 你 是 哪 国 人 ？ = Woher kommst du?
+B: 我 是 德国 人 。 你 呢 ？ = Ich bin Deutsche. Und du?
+A: 我 是 中国 人 。 认识 你 很 高兴 ！ = Ich bin Chinese. Freut mich, dich kennenzulernen!
+B: 认识 你 我 也 很 高兴 ！ = Mich freut es auch!
+
+@unit h1u3 | Zahlen | Zählen und nach dem Alter fragen | 🔢
+W 一 | eins
+W 二 | zwei
+W 三 | drei
+W 四 | vier
+W 五 | fünf
+W 六 | sechs
+W 七 | sieben
+W 八 | acht
+W 九 | neun
+W 十 | zehn
+W 零 | null
+W 两 | zwei (vor Zählwörtern)
+W 几 | wie viele (bis ca. 10)
+W 岁 | Jahre (alt)
+W 多 | viel; wie (sehr)
+W 大 | groß; alt (Alter)
+W 多少 | wie viel(e)
+X 小明 [Xiǎo Míng] | Xiaoming (Name)
+S 一 、 二 、 三 、 四 、 五 。 = Eins, zwei, drei, vier, fünf.
+S 六 、 七 、 八 、 九 、 十 。 = Sechs, sieben, acht, neun, zehn.
+S 你 几 岁 ？ = Wie alt bist du? (zu Kindern)
+S 我 八 岁 。 = Ich bin acht Jahre alt.
+S 你 多 大 ？ = Wie alt bist du?
+S 我 二 十 五 岁 。 = Ich bin 25 Jahre alt.
+S 王 老师 多 大 ？ = Wie alt ist Lehrer Wang?
+S 我 的 朋友 十 九 岁 。 = Mein Freund ist 19 Jahre alt.
+S 她 六 岁 ， 不 是 七 岁 。 = Sie ist sechs, nicht sieben.
+S 老师 四 十 岁 。 = Der Lehrer ist 40 Jahre alt.
+S 你们 多少 人 ？ = Wie viele seid ihr?
+S 我们 两 人 。 = Wir sind zu zweit.
+G Zahlen von 0 bis 99
+> Die Zahlen sind ganz logisch aufgebaut: 十一 = 10 + 1 = 11, 二十 = 2 × 10 = 20, 二十一 = 21.
+> | 11 | 十一 shíyī |
+> | 20 | 二十 èrshí |
+> | 35 | 三十五 sānshíwǔ |
+> | 99 | 九十九 jiǔshíjiǔ |
+> **两 oder 二?** Vor Zählwörtern sagt man 两 liǎng (两个人), beim Zählen und in Zahlen 二 èr (二十二).
+G Nach dem Alter fragen
+> Kinder fragt man: 你几岁？ Erwachsene: 你多大？ Bei Altersangaben braucht man meistens kein 是.
+> ~ 你 几 岁 ？ = Wie alt bist du?
+> ~ 我 八 岁 。 = Ich bin acht.
+> 几 erwartet eine kleine Zahl (unter 10), 多少 eine beliebige Zahl.
+D Wie alt bist du? | A=Anna | B=Xiaoming
+A: 你 好 ！ 你 叫 什么 名字 ？ = Hallo! Wie heißt du?
+B: 我 叫 小明 。 = Ich heiße Xiaoming.
+A: 小明 ， 你 几 岁 ？ = Xiaoming, wie alt bist du?
+B: 我 八 岁 。 你 多 大 ？ = Ich bin acht. Wie alt bist du?
+A: 我 二 十 二 岁 。 = Ich bin 22.
+B: 你 是 老师 吗 ？ = Bist du Lehrerin?
+A: 不 是 ， 我 是 学生 。 = Nein, ich bin Studentin.
+
+@unit h1u4 | Familie | Familie, Haustiere, Besitz | 👨‍👩‍👧
+W 家 | Familie; Zuhause
+W 有 | haben; es gibt
+W 没 | nicht (haben), kein
+W 个 | Zählwort (allgemein)
+W 爸爸 | Papa, Vater
+W 妈妈 | Mama, Mutter
+W 和 | und (zwischen Nomen)
+W 儿子 | Sohn
+W 女儿 | Tochter
+W 都 | alle, beide
+W 爱 | lieben
+W 狗 | Hund
+W 猫 | Katze
+S 我 家 有 四 个 人 。 = In meiner Familie sind wir vier Personen.
+S 你 家 有 几 个 人 ？ = Wie viele Personen gibt es in deiner Familie?
+S 我 有 一 个 儿子 。 = Ich habe einen Sohn.
+S 她 没 有 女儿 。 = Sie hat keine Tochter.
+S 我 爸爸 和 妈妈 都 是 老师 。 = Mein Vater und meine Mutter sind beide Lehrer.
+S 你 有 狗 吗 ？ = Hast du einen Hund?
+S 我 有 猫 ， 没 有 狗 。 = Ich habe eine Katze, aber keinen Hund.
+S 我 爱 我 的 家 。 = Ich liebe meine Familie.
+S 我们 都 是 朋友 。 = Wir sind alle Freunde.
+S 妈妈 爱 我 ， 我 也 爱 妈妈 。 = Mama liebt mich, und ich liebe Mama auch.
+S 他 的 儿子 三 岁 。 = Sein Sohn ist drei Jahre alt.
+S 她 有 两 个 女儿 。 = Sie hat zwei Töchter.
+G Haben: 有 und 没有
+> 有 bedeutet „haben“ oder „es gibt“. Die Verneinung ist immer **没有** – niemals 不有!
+> ~ 我 有 一 个 儿子 。 = Ich habe einen Sohn.
+> ~ 她 没 有 女儿 。 = Sie hat keine Tochter.
+G Zählwörter mit 个
+> Zwischen Zahl und Nomen steht im Chinesischen immer ein Zählwort. Das häufigste ist 个 gè (im Satz oft neutral: ge).
+> **Zahl + Zählwort + Nomen**: 一个人, 三个学生, 几个朋友
+> ~ 我 家 有 四 个 人 。 = Wir sind vier Personen in meiner Familie.
+G 都 – alle, beide
+> 都 steht immer **vor dem Verb**, nie vor dem Nomen.
+> ~ 我们 都 是 朋友 。 = Wir sind alle Freunde.
+> 和 verbindet nur Nomen („und“), keine Sätze.
+D Familienfoto | A=Anna | B=Wang Ming
+A: 王明 ， 你 家 有 几 个 人 ？ = Wang Ming, wie viele seid ihr in deiner Familie?
+B: 我 家 有 三 个 人 ： 爸爸 、 妈妈 和 我 。 = Wir sind drei: Papa, Mama und ich.
+A: 你 爸爸 妈妈 都 是 老师 吗 ？ = Sind deine Eltern beide Lehrer?
+B: 我 爸爸 是 老师 ， 我 妈妈 不 是 。 你 呢 ？ = Mein Vater ist Lehrer, meine Mutter nicht. Und bei dir?
+A: 我 家 有 五 个 人 。 我们 家 有 狗 ， 没 有 猫 。 = Wir sind fünf. Wir haben einen Hund, aber keine Katze.
+B: 我 也 很 爱 狗 ！ = Ich liebe Hunde auch!
+
+@unit h1u5 | Essen & Trinken | Bestellen, Vorlieben, Wünsche | 🍚
+W 吃 | essen
+W 喝 | trinken
+W 水 | Wasser
+W 茶 | Tee
+W 米饭 | (gekochter) Reis
+W 喜欢 | mögen, gern haben
+W 菜 | Gericht, Speise; Gemüse
+W 水果 | Obst
+W 苹果 | Apfel
+W 太 | zu, allzu
+W 想 | möchten; denken, vermissen
+W 杯子 | Tasse, Glas, Becher
+W 饭馆 | Restaurant
+W 了 [le] | Partikel: abgeschlossen / Veränderung
+X 杯 [bēi] | Tasse, Glas (Zählwort)
+S 你 喝 茶 吗 ？ = Trinkst du Tee?
+S 我 不 喝 茶 ， 我 喝 水 。 = Ich trinke keinen Tee, ich trinke Wasser.
+S 我们 吃 米饭 。 = Wir essen Reis.
+S 你 喜欢 吃 什么 ？ = Was isst du gern?
+S 我 喜欢 吃 中国 菜 。 = Ich esse gern chinesisches Essen.
+S 她 很 喜欢 苹果 。 = Sie mag Äpfel sehr.
+S 你 喜欢 什么 水果 ？ = Welches Obst magst du?
+S 中国 菜 太 好 了 ！ = Chinesisches Essen ist super!
+S 我 想 喝 一 杯 茶 。 = Ich möchte eine Tasse Tee trinken.
+S 你 想 吃 什么 ？ = Was möchtest du essen?
+S 我 吃 了 两 个 苹果 。 = Ich habe zwei Äpfel gegessen.
+S 你 吃 了 吗 ？ = Hast du schon gegessen?
+S 他 不 想 喝 水 。 = Er möchte kein Wasser trinken.
+S 我 想 喝 两 杯 水 。 = Ich möchte zwei Gläser Wasser trinken.
+S 我 有 两 个 杯子 。 = Ich habe zwei Tassen.
+G Wünsche mit 想
+> **想 + Verb** = „etwas tun möchten“.
+> ~ 我 想 喝 茶 。 = Ich möchte Tee trinken.
+> Verneinung: 不想.
+> ~ 他 不 想 喝 水 。 = Er möchte kein Wasser trinken.
+G 太 … 了 – „zu …“ oder „total …!“
+> **太 + Adjektiv + 了** drückt ein starkes Gefühl aus – Begeisterung oder Kritik.
+> ~ 中国 菜 太 好 了 ！ = Chinesisches Essen ist super!
+G Abgeschlossene Handlung mit 了
+> 了 direkt nach dem Verb zeigt, dass etwas passiert ist.
+> ~ 我 吃 了 两 个 苹果 。 = Ich habe zwei Äpfel gegessen.
+> ~ 你 吃 了 吗 ？ = Hast du schon gegessen? – Eine typische Begrüßung in China!
+D Was essen wir? | A=Anna | B=Wang Ming
+A: 你 想 吃 什么 ？ = Was möchtest du essen?
+B: 我 想 吃 米饭 。 你 呢 ？ = Ich möchte Reis essen. Und du?
+A: 我 也 想 吃 米饭 。 你 喝 茶 吗 ？ = Ich möchte auch Reis. Trinkst du Tee?
+B: 我 不 喝 茶 ， 我 喝 水 。 = Ich trinke keinen Tee, ich trinke Wasser.
+A: 你 喜欢 中国 菜 吗 ？ = Magst du chinesisches Essen?
+B: 我 很 喜欢 ！ 中国 菜 太 好 了 ！ = Sehr! Chinesisches Essen ist super!
+
+@unit h1u6 | Zeit & Datum | Uhrzeit, Wochentage, Datum | 🕒
+W 今天 | heute
+W 明天 | morgen
+W 昨天 | gestern
+W 现在 | jetzt
+W 点 | Uhr; Punkt
+W 年 | Jahr
+W 月 | Monat; Mond
+W 日 | Tag (Datum); Sonne
+W 号 | Tag (im Datum); Nummer
+W 星期 | Woche; Wochentag
+W 上午 | Vormittag
+W 中午 | Mittag
+W 下午 | Nachmittag
+W 时候 | Zeitpunkt, (die) Zeit
+W 分钟 | Minute
+X 天 [tiān] | Tag
+S 今天 几 月 几 号 ？ = Welches Datum ist heute?
+S 今天 十 月 一 号 。 = Heute ist der 1. Oktober.
+S 明天 星期 几 ？ = Welcher Wochentag ist morgen?
+S 昨天 是 星期 六 。 = Gestern war Samstag.
+S 明天 是 星期 天 。 = Morgen ist Sonntag.
+S 现在 几 点 ？ = Wie spät ist es jetzt?
+S 现在 八 点 。 = Es ist jetzt acht Uhr.
+S 你 中午 吃 什么 ？ = Was isst du mittags?
+S 我 上午 喝 茶 ， 下午 喝 水 。 = Vormittags trinke ich Tee, nachmittags Wasser.
+S 二 零 二 六 年 九 月 一 日 = 1. September 2026
+S 我们 吃 了 二 十 分钟 。 = Wir haben zwanzig Minuten gegessen.
+S 他 下午 三 点 喝 茶 。 = Er trinkt um drei Uhr nachmittags Tee.
+G Datum und Uhrzeit
+> Die Reihenfolge geht vom Großen zum Kleinen: **Jahr → Monat → Tag → Wochentag → Tageszeit → Uhrzeit**.
+> ~ 二 零 二 六 年 九 月 一 日 = 1. September 2026
+> Monate: 一月 (Januar) … 十二月 (Dezember). Wochentage: 星期一 (Montag) … 星期六 (Samstag), 星期天 (Sonntag).
+> ~ 明天 星期 几 ？ = Welcher Wochentag ist morgen?
+> 号 benutzt man beim Sprechen, 日 eher schriftlich.
+G Zeitangaben stehen vor dem Verb
+> Anders als im Deutschen steht die Zeit **vor** dem Verb – am Satzanfang oder direkt nach dem Subjekt.
+> ~ 他 下午 三 点 喝 茶 。 = Er trinkt um drei Uhr nachmittags Tee.
+> ~ 你 中午 吃 什么 ？ = Was isst du mittags?
+D Wie spät ist es? | A=Anna | B=Wang Ming
+A: 今天 几 月 几 号 ？ = Welches Datum ist heute?
+B: 今天 九 月 十 号 ， 星期 三 。 = Heute ist der 10. September, Mittwoch.
+A: 现在 几 点 ？ = Wie spät ist es?
+B: 现在 十 二 点 。 = Es ist zwölf Uhr.
+A: 中午 了 ！ 你 想 吃 什么 ？ = Schon Mittag! Was möchtest du essen?
+B: 我 想 吃 米饭 。 = Ich möchte Reis essen.
+
+@unit h1u7 | Einkaufen | Preise, Dinge, dies und das | 🛍️
+W 这 | dies, diese(r/s)
+W 那 | das, jene(r/s); dann
+W 些 | einige (Plural-Zählwort)
+W 买 | kaufen
+W 东西 [dōng xi] | Ding, Sache
+W 商店 | Laden, Geschäft
+W 钱 | Geld
+W 块 | Yuan (umgangssprachlich); Stück
+W 衣服 | Kleidung
+W 小 | klein
+W 少 | wenig
+W 漂亮 | hübsch, schön
+W 书 | Buch
+W 本 | Zählwort für Bücher
+S 这 是 什么 ？ = Was ist das?
+S 那 是 我 的 衣服 。 = Das ist meine Kleidung.
+S 你 想 买 什么 ？ = Was möchtest du kaufen?
+S 我 想 买 一 些 东西 。 = Ich möchte ein paar Sachen kaufen.
+S 这 个 多少 钱 ？ = Wie viel kostet das?
+S 十 块 钱 。 = Zehn Yuan.
+S 这 些 衣服 很 漂亮 。 = Diese Kleider sind sehr schön.
+S 我 的 钱 太 少 了 ！ = Ich habe zu wenig Geld!
+S 那 个 商店 很 小 。 = Der Laden dort ist sehr klein.
+S 那 个 商店 的 东西 很 多 。 = Der Laden dort hat viele Sachen.
+S 我 买 了 三 本 书 。 = Ich habe drei Bücher gekauft.
+S 这 本 书 是 谁 的 ？ = Wem gehört dieses Buch?
+S 那 些 水果 多少 钱 ？ = Wie viel kostet das Obst dort?
+G Demonstrativa: 这 und 那
+> 这 = dies (hier), 那 = das (dort). Vor einem Nomen braucht man ein Zählwort: 这个人, 那本书.
+> ~ 这 本 书 是 谁 的 ？ = Wem gehört dieses Buch?
+> Mehrzahl mit 些: 这些 (diese), 那些 (jene).
+> ~ 这 些 衣服 很 漂亮 。 = Diese Kleider sind sehr schön.
+G Preise und Geld
+> Die chinesische Währung heißt Renminbi, die Einheit 元 yuán – im Alltag sagt man 块 kuài.
+> ~ 这 个 多少 钱 ？ = Wie viel kostet das?
+> ~ 十 块 钱 。 = Zehn Yuan.
+D Im Laden | A=Verkäuferin | B=Anna
+B: 你 好 ！ 这 个 多少 钱 ？ = Hallo! Wie viel kostet das?
+A: 这 个 二 十 块 。 = Das kostet zwanzig Yuan.
+B: 那 个 呢 ？ = Und das dort?
+A: 那 个 十 五 块 。 = Das kostet fünfzehn Yuan.
+B: 我 买 那 个 。 = Ich nehme das dort.
+A: 好 ， 谢谢 ！ = Gut, danke!
+
+@unit h1u8 | Orte & Wege | Wo? Wohin? Positionen | 📍
+W 在 | sich befinden; in, an, bei
+W 去 | gehen, fahren (hin)
+W 来 | kommen
+W 回 | zurückkehren
+W 住 | wohnen
+W 学校 | Schule
+W 医院 | Krankenhaus
+W 医生 | Arzt, Ärztin
+W 北京 | Peking (Beijing)
+W 里 | in, innen
+W 上 | auf, oben; vorig
+W 下 | unter, unten; nächst
+W 前面 | vorne, vor
+W 后面 | hinten, hinter
+W 桌子 | Tisch
+W 椅子 | Stuhl
+W 哪儿 [nǎr] | wo, wohin
+W 这儿 [zhèr] | hier
+W 那儿 [nàr] | dort
+S 你 去 哪儿 ？ = Wohin gehst du?
+S 我 去 学校 。 = Ich gehe zur Schule.
+S 你 在 哪儿 ？ = Wo bist du?
+S 我 在 家 。 = Ich bin zu Hause.
+S 他 是 医生 ， 他 在 医院 。 = Er ist Arzt, er ist im Krankenhaus.
+S 你 住 在 哪儿 ？ = Wo wohnst du?
+S 我 住 在 北京 。 = Ich wohne in Peking.
+S 猫 在 桌子 上 。 = Die Katze ist auf dem Tisch.
+S 狗 在 椅子 下 。 = Der Hund ist unter dem Stuhl.
+S 学校 前面 有 一 个 商店 。 = Vor der Schule gibt es einen Laden.
+S 医院 在 学校 后面 。 = Das Krankenhaus ist hinter der Schule.
+S 你 什么 时候 回 家 ？ = Wann gehst du nach Hause?
+S 她 明天 来 北京 。 = Sie kommt morgen nach Peking.
+S 商店 里 有 很 多 人 。 = Im Laden sind viele Leute.
+S 我 的 书 在 那儿 。 = Mein Buch ist dort.
+S 请 来 这儿 ！ = Bitte komm hierher!
+G Ort mit 在
+> **在 + Ort** = „sich befinden in/bei“. Mit Positionswort danach: 在桌子上 (auf dem Tisch), 在商店里 (im Laden).
+> ~ 猫 在 桌子 上 。 = Die Katze ist auf dem Tisch.
+> Steht 在 + Ort **vor** einem anderen Verb, heißt es „(etwas tun) in/an“:
+> ~ 我 在 家 吃 米饭 。 = Ich esse zu Hause Reis.
+G „Es gibt …“ mit 有
+> **Ort + 有 + Sache**: An einem Ort gibt es etwas.
+> ~ 学校 前面 有 一 个 商店 。 = Vor der Schule gibt es einen Laden.
+G Richtungen: 去, 来, 回
+> 去 = hin (weg vom Sprecher), 来 = her (zum Sprecher), 回 = zurück.
+> ~ 你 去 哪儿 ？ = Wohin gehst du?
+> ~ 你 什么 时候 回 家 ？ = Wann gehst du nach Hause?
+D Wo wohnst du? | A=Anna | B=Wang Ming
+A: 王明 ， 你 住 在 哪儿 ？ = Wang Ming, wo wohnst du?
+B: 我 住 在 北京 。 我 家 在 学校 后面 。 = Ich wohne in Peking. Mein Zuhause ist hinter der Schule.
+A: 你 家 前面 有 商店 吗 ？ = Gibt es vor deinem Haus einen Laden?
+B: 有 ， 我 家 前面 有 一 个 小 商店 。 = Ja, vor meinem Haus gibt es einen kleinen Laden.
+A: 你 现在 去 哪儿 ？ = Wohin gehst du jetzt?
+B: 我 去 医院 ， 我 妈妈 是 医生 。 = Ich gehe ins Krankenhaus, meine Mutter ist Ärztin.
+
+@unit h1u9 | Alltag & Hobbys | Arbeiten, Lernen, Freizeit | 📚
+W 工作 | arbeiten; Arbeit
+W 学习 | lernen, studieren
+W 汉语 | Chinesisch (Sprache)
+W 说 [shuō] | sprechen, sagen
+W 会 | können (gelernt); werden
+W 能 | können (möglich, dürfen)
+W 字 | Schriftzeichen, Wort
+W 汉字 [hàn zì] | chinesisches Schriftzeichen
+W 写 | schreiben
+W 读 | lesen (laut), studieren
+W 看 | sehen, schauen, lesen
+W 看见 | sehen, erblicken
+W 听 | hören, zuhören
+W 说话 | sprechen, reden
+W 电视 | Fernsehen, Fernseher
+W 电影 | Film
+W 电脑 | Computer
+W 睡觉 | schlafen
+W 做 | machen, tun
+S 你 做 什么 工作 ？ = Was machst du beruflich?
+S 我 在 学校 学习 汉语 。 = Ich lerne in der Schule Chinesisch.
+S 你 会 说 汉语 吗 ？ = Kannst du Chinesisch sprechen?
+S 我 会 说 一 点 汉语 。 = Ich spreche ein bisschen Chinesisch.
+S 我 能 看 你 的 书 吗 ？ = Darf ich dein Buch lesen?
+S 我 会 写 很 多 汉字 。 = Ich kann viele Schriftzeichen schreiben.
+S 这 个 字 我 不 会 写 。 = Dieses Zeichen kann ich nicht schreiben.
+S 她 在 读 一 本 书 。 = Sie liest gerade ein Buch.
+S 我 喜欢 看 电影 。 = Ich schaue gern Filme.
+S 他 喜欢 看 电视 。 = Er sieht gern fern.
+S 老师 说话 ， 我们 听 。 = Der Lehrer spricht, wir hören zu.
+S 你 看见 我 的 猫 了 吗 ？ = Hast du meine Katze gesehen?
+S 我 爸爸 会 做 中国 菜 。 = Mein Vater kann chinesisch kochen.
+S 我 十 一 点 睡觉 。 = Ich gehe um elf Uhr schlafen.
+S 我 的 电脑 在 桌子 上 。 = Mein Computer ist auf dem Tisch.
+S 你 在 做 什么 ？ = Was machst du gerade?
+G Können: 会 und 能
+> **会** = eine gelernte Fähigkeit (Sprache, Kochen, Schwimmen …).
+> ~ 我 会 说 汉语 。 = Ich kann Chinesisch sprechen.
+> **能** = Möglichkeit, Erlaubnis oder körperliche Fähigkeit.
+> ~ 我 能 看 你 的 书 吗 ？ = Darf ich dein Buch lesen?
+G Verlaufsform mit 在
+> **在 + Verb** zeigt, dass etwas gerade passiert (wie „gerade dabei sein“).
+> ~ 你 在 做 什么 ？ = Was machst du gerade?
+> ~ 她 在 读 一 本 书 。 = Sie liest gerade ein Buch.
+G Verb-Objekt-Wörter
+> Viele Wörter bestehen aus Verb + Objekt: 睡觉 („Schlaf schlafen“), 说话 („Worte sprechen“). Deshalb kann man an sie kein weiteres Objekt hängen.
+> ~ 我 十 一 点 睡觉 。 = Ich gehe um elf schlafen.
+D Was machst du gern? | A=Wang Ming | B=Anna
+A: 安娜 ， 你 会 说 汉语 吗 ？ = Anna, kannst du Chinesisch sprechen?
+B: 我 会 说 一 点 。 我 在 学校 学习 汉语 。 = Ein bisschen. Ich lerne Chinesisch in der Schule.
+A: 你 会 写 汉字 吗 ？ = Kannst du chinesische Zeichen schreiben?
+B: 我 会 写 一 些 。 = Ich kann einige schreiben.
+A: 你 喜欢 做 什么 ？ = Was machst du gern?
+B: 我 喜欢 看 电影 ， 也 喜欢 看 书 。 = Ich schaue gern Filme und lese auch gern.
+
+@unit h1u10 | Unterwegs & Wetter | Verkehrsmittel, Telefon, Wetter | 🚕
+W 坐 | sitzen; fahren mit
+W 出租车 | Taxi
+W 飞机 | Flugzeug
+W 火车站 | Bahnhof
+W 开 | öffnen; fahren (Auto)
+W 打电话 | telefonieren, anrufen
+W 喂 | Hallo? (am Telefon)
+W 天气 | Wetter
+W 热 | heiß
+W 冷 | kalt
+W 下雨 | regnen
+W 怎么 | wie
+W 怎么样 | wie (ist es)?
+X 车 [chē] | Auto, Fahrzeug
+X 见 [jiàn] | sehen, treffen
+S 你 怎么 去 火车站 ？ = Wie kommst du zum Bahnhof?
+S 我 坐 出租车 去 。 = Ich nehme ein Taxi.
+S 他 坐 飞机 去 北京 。 = Er fliegt nach Peking.
+S 我 爸爸 会 开 车 。 = Mein Vater kann Auto fahren.
+S 喂 ， 你 在 哪儿 ？ = Hallo? Wo bist du?
+S 他 在 打电话 。 = Er telefoniert gerade.
+S 今天 天气 怎么样 ？ = Wie ist das Wetter heute?
+S 今天 很 热 。 = Heute ist es sehr heiß.
+S 明天 会 很 冷 。 = Morgen wird es sehr kalt.
+S 明天 会 下雨 吗 ？ = Wird es morgen regnen?
+S 下雨 了 ！ = Es regnet!
+S 这 个 字 怎么 写 ？ = Wie schreibt man dieses Zeichen?
+S 这 个 饭馆 怎么样 ？ = Wie ist dieses Restaurant?
+S 明天 见 ！ = Bis morgen!
+G Wie? – 怎么 + Verb
+> **怎么 + Verb** fragt nach der Art und Weise: „Wie macht man …?“
+> ~ 你 怎么 去 火车站 ？ = Wie kommst du zum Bahnhof?
+> ~ 这 个 字 怎么 写 ？ = Wie schreibt man dieses Zeichen?
+G Wie ist …? – 怎么样
+> 怎么样 steht am Satzende und fragt nach Meinung oder Zustand.
+> ~ 今天 天气 怎么样 ？ = Wie ist das Wetter heute?
+G Verkehrsmittel mit 坐
+> **坐 + Verkehrsmittel + 去 + Ort**: Man „sitzt“ in Taxi, Bus oder Flugzeug.
+> ~ 他 坐 飞机 去 北京 。 = Er fliegt nach Peking.
+G Veränderung mit 了 am Satzende
+> 了 am Satzende zeigt eine neue Situation: 下雨了！ = Jetzt regnet es!
+> ~ 下雨 了 ！ = Es regnet!
+D Am Telefon | A=Anna | B=Wang Ming
+A: 喂 ， 王明 ， 你 在 哪儿 ？ = Hallo, Wang Ming, wo bist du?
+B: 我 在 北京 火车站 。 = Ich bin am Bahnhof in Peking.
+A: 北京 天气 怎么样 ？ = Wie ist das Wetter in Peking?
+B: 北京 下雨 了 ， 很 冷 。 = In Peking regnet es, es ist sehr kalt.
+A: 你 怎么 回 家 ？ = Wie kommst du nach Hause?
+B: 我 坐 出租车 回 家 。 明天 见 ！ = Ich nehme ein Taxi. Bis morgen!
+A: 明天 见 ！ = Bis morgen!

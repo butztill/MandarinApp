@@ -1,0 +1,309 @@
+import { useEffect, useRef, useState } from 'react';
+import { LEVELS } from '../data';
+import { useAppState, dayKey, updateSettings, exportState, importState, resetState, useSettings, type Settings } from '../lib/store';
+import { wordsLearnedByLevel, unitComplete } from '../lib/progress';
+import { ACHIEVEMENTS } from '../lib/achievements';
+import { navigate, back } from '../lib/router';
+import { Header, Icon, Ring, ProgressBar, Modal } from '../components/common';
+import { chineseVoices, onVoicesChanged, speak, ttsSupported } from '../lib/tts';
+import { getUnit } from '../data';
+
+export function ProfileScreen() {
+  const s = useAppState((st) => st);
+  const byLvl = wordsLearnedByLevel(s);
+  const today = s.daily[dayKey()] || 0;
+  const learned = Object.keys(s.srs).length;
+  const acc = s.stats.answers ? Math.round((s.stats.correct / s.stats.answers) * 100) : 0;
+  const minutes = Math.round(s.stats.seconds / 60);
+
+  // Aktivität der letzten 15 Wochen
+  const weeks = 15;
+  const days: { key: string; xp: number; future: boolean }[] = [];
+  const now = new Date();
+  const startDay = new Date(now);
+  startDay.setDate(now.getDate() - ((now.getDay() + 6) % 7) - (weeks - 1) * 7);
+  for (let i = 0; i < weeks * 7; i++) {
+    const d = new Date(startDay);
+    d.setDate(startDay.getDate() + i);
+    const k = dayKey(d);
+    days.push({ key: k, xp: s.daily[k] || 0, future: d > now });
+  }
+  const levelEst = (() => {
+    const done = LEVELS.filter((l) => l.units.every((u) => unitComplete(s, getUnit(u)!))).length;
+    return ['Anfänger', 'HSK 1 · A1', 'HSK 2 · A1+', 'HSK 3 · A2', 'HSK 4 · B1'][done];
+  })();
+
+  return (
+    <div className="screen">
+      <header className="home-head">
+        <h1 className="screen-title">Profil</h1>
+        <button className="icon-btn" onClick={() => navigate('/settings')} aria-label="Einstellungen">
+          <Icon name="gear" />
+        </button>
+      </header>
+
+      <div className="profile-top card">
+        <Ring value={today / s.settings.dailyGoal} size={92} stroke={9}>
+          <div className="center">
+            <div className="ring-big">{today}</div>
+            <div className="tiny muted">/ {s.settings.dailyGoal} XP</div>
+          </div>
+        </Ring>
+        <div className="profile-stats">
+          <div className="pstat">
+            <Icon name="flame" size={20} /> <strong>{s.streak.current}</strong> <span className="muted small">Tage Serie (Rekord {s.streak.best})</span>
+          </div>
+          <div className="pstat">
+            <Icon name="bolt" size={20} /> <strong>{s.xp}</strong> <span className="muted small">XP gesamt</span>
+          </div>
+          <div className="pstat">
+            <Icon name="book" size={20} /> <strong>{learned}</strong> <span className="muted small">Wörter gelernt</span>
+          </div>
+          <div className="pstat">
+            <Icon name="target" size={20} /> <strong>{acc} %</strong> <span className="muted small">Treffer · {minutes} min gelernt</span>
+          </div>
+        </div>
+      </div>
+      <div className="card">
+        <div className="row between">
+          <h3>Dein Niveau</h3>
+          <span className="tag">{levelEst}</span>
+        </div>
+        {LEVELS.map((l) => {
+          const r = byLvl[l.level];
+          return (
+            <div key={l.level} className="lvl-progress">
+              <div className="row between small">
+                <span>
+                  <strong style={{ color: l.color }}>{l.title}</strong> <span className="muted">{l.subtitle}</span>
+                </span>
+                <span className="muted">
+                  {r.learned}/{r.total} · {r.mastered} sicher
+                </span>
+              </div>
+              <ProgressBar value={r.learned / r.total} color={l.color} />
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="card">
+        <h3>Aktivität</h3>
+        <div className="heatmap" style={{ gridTemplateColumns: `repeat(${weeks}, 1fr)` }}>
+          {Array.from({ length: weeks }).map((_, w) => (
+            <div key={w} className="hm-col">
+              {days.slice(w * 7, w * 7 + 7).map((d) => (
+                <div
+                  key={d.key}
+                  className={`hm-cell ${d.future ? 'future' : ''} ${d.xp >= s.settings.dailyGoal ? 'l3' : d.xp >= s.settings.dailyGoal / 2 ? 'l2' : d.xp > 0 ? 'l1' : ''}`}
+                  title={`${d.key}: ${d.xp} XP`}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="tiny muted">Letzte {weeks} Wochen · dunkler = Tagesziel erreicht</div>
+      </div>
+
+      <div className="card">
+        <h3>Erfolge ({Object.keys(s.achievements).length}/{ACHIEVEMENTS.length})</h3>
+        <div className="ach-grid">
+          {ACHIEVEMENTS.map((a) => {
+            const got = s.achievements[a.id];
+            return (
+              <div key={a.id} className={`ach ${got ? 'got' : ''}`} title={a.desc}>
+                <span className="ach-icon">{a.icon}</span>
+                <span className="ach-title">{a.title}</span>
+                <span className="tiny muted">{a.desc}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <button className="btn btn-block" onClick={() => navigate('/settings')}>
+        <Icon name="gear" size={18} /> Einstellungen
+      </button>
+    </div>
+  );
+}
+
+function Toggle({ label, desc, value, onChange }: { label: string; desc?: string; value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="setting">
+      <span>
+        <span className="setting-label">{label}</span>
+        {desc && <span className="tiny muted block">{desc}</span>}
+      </span>
+      <input type="checkbox" className="switch" checked={value} onChange={(e) => onChange(e.target.checked)} />
+    </label>
+  );
+}
+
+export function SettingsScreen() {
+  const st = useSettings();
+  const [voices, setVoices] = useState(chineseVoices());
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [msg, setMsg] = useState('');
+  const file = useRef<HTMLInputElement>(null);
+  const [persisted, setPersisted] = useState<boolean | null>(null);
+  useEffect(() => onVoicesChanged(() => setVoices(chineseVoices())), []);
+  useEffect(() => {
+    navigator.storage?.persisted?.().then(setPersisted).catch(() => setPersisted(null));
+  }, []);
+  const set = (p: Partial<Settings>) => updateSettings(p);
+  const offlineVoice = voices.some((v) => v.localService);
+
+  const download = () => {
+    const blob = new Blob([exportState()], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `hanzi-weg-sicherung-${dayKey()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+
+  return (
+    <div className="screen">
+      <Header title="Einstellungen" onBack={() => back('/profile')} />
+
+      <div className="card">
+        <h3>Tagesziel</h3>
+        <div className="seg seg-wide">
+          {[10, 20, 30, 50, 80].map((g) => (
+            <button key={g} className={st.dailyGoal === g ? 'on' : ''} onClick={() => set({ dailyGoal: g })}>
+              {g} XP
+            </button>
+          ))}
+        </div>
+        <p className="tiny muted">Eine Lektion bringt ca. 15–30 XP.</p>
+      </div>
+
+      <div className="card">
+        <h3>Sprachausgabe</h3>
+        {!ttsSupported && <p className="warn small">Dein Browser unterstützt keine Sprachausgabe.</p>}
+        {ttsSupported && voices.length === 0 && (
+          <p className="warn small">
+            Keine chinesische Stimme gefunden. Installiere eine chinesische (Mandarin) Sprachausgabe in den Systemeinstellungen deines Geräts – z. B. Android: „Text-in-Sprache → Google → Sprachdaten installieren → Chinesisch (China)“, iPhone: „Bedienungshilfen → Gesprochene Inhalte → Stimmen → Chinesisch“.
+          </p>
+        )}
+        {voices.length > 0 && (
+          <label className="setting">
+            <span className="setting-label">Stimme</span>
+            <select value={st.voiceURI} onChange={(e) => set({ voiceURI: e.target.value })}>
+              <option value="">Automatisch</option>
+              {voices.map((v) => (
+                <option key={v.voiceURI} value={v.voiceURI}>
+                  {v.name} ({v.lang}){v.localService ? ' · offline' : ' · online'}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {voices.length > 0 && !offlineVoice && <p className="tiny warn">Hinweis: Die gefundenen Stimmen sind evtl. nur online verfügbar. Für Offline-Nutzung eine Stimme im Gerät installieren.</p>}
+        <label className="setting">
+          <span className="setting-label">Geschwindigkeit</span>
+          <input type="range" min={0.5} max={1.2} step={0.05} value={st.rate} onChange={(e) => set({ rate: Number(e.target.value) })} />
+          <span className="tiny">{Math.round(st.rate * 100)} %</span>
+        </label>
+        <button className="btn btn-sm" onClick={() => void speak('你好！欢迎学习汉语。')}>
+          <Icon name="speaker" size={16} /> Testen: 你好！欢迎学习汉语。
+        </button>
+        <Toggle label="Automatisch vorlesen" desc="Wörter und Sätze beim Anzeigen abspielen" value={st.autoplay} onChange={(v) => set({ autoplay: v })} />
+      </div>
+
+      <div className="card">
+        <h3>Lernen</h3>
+        <Toggle label="Pinyin anzeigen" desc="Lautschrift über den Schriftzeichen" value={st.showPinyin} onChange={(v) => set({ showPinyin: v })} />
+        <Toggle label="Hörübungen" desc="Aufgaben, bei denen du nur hörst" value={st.listeningExercises} onChange={(v) => set({ listeningExercises: v })} />
+        <Toggle label="Schreibübungen" desc="Schriftzeichen mit dem Finger schreiben" value={st.writingExercises} onChange={(v) => set({ writingExercises: v })} />
+        <Toggle label="Sprechübungen" desc="Nachsprechen mit Aufnahme/Spracherkennung" value={st.speakingExercises} onChange={(v) => set({ speakingExercises: v })} />
+        <Toggle label="Töne beim Pinyin-Tippen verlangen" desc="Aus: Silben ohne Töne zählen als richtig" value={st.toneInput === 'marks'} onChange={(v) => set({ toneInput: v ? 'marks' : 'free' })} />
+        <Toggle label="Soundeffekte" value={st.sounds} onChange={(v) => set({ sounds: v })} />
+        <Toggle label="Alle Einheiten freischalten" desc="Frei durch den Kurs springen" value={st.unlockAll} onChange={(v) => set({ unlockAll: v })} />
+      </div>
+
+      <div className="card">
+        <h3>Darstellung</h3>
+        <div className="seg seg-wide">
+          {(['system', 'light', 'dark'] as const).map((t) => (
+            <button key={t} className={st.theme === t ? 'on' : ''} onClick={() => set({ theme: t })}>
+              {{ system: 'System', light: 'Hell', dark: 'Dunkel' }[t]}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="card">
+        <h3>Daten & Offline</h3>
+        <p className="small muted">
+          Die App funktioniert vollständig offline. Dein Fortschritt wird nur auf diesem Gerät gespeichert.
+          {persisted === false && ' Tipp: Installiere die App auf dem Startbildschirm, damit der Browser die Daten dauerhaft behält.'}
+        </p>
+        {persisted === false && navigator.storage?.persist && (
+          <button className="btn btn-sm" onClick={() => navigator.storage.persist().then((p) => { setPersisted(p); setMsg(p ? 'Speicher ist jetzt dauerhaft.' : 'Der Browser hat abgelehnt – installiere die App.'); })}>
+            Dauerhaften Speicher anfordern
+          </button>
+        )}
+        <div className="row gap wrap">
+          <button className="btn btn-sm" onClick={download}>
+            Sicherung herunterladen
+          </button>
+          <button className="btn btn-sm" onClick={() => file.current?.click()}>
+            Sicherung laden
+          </button>
+          <input
+            ref={file}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              try {
+                importState(await f.text());
+                setMsg('Sicherung erfolgreich geladen ✓');
+              } catch (err) {
+                setMsg('Fehler: ' + (err as Error).message);
+              }
+              e.target.value = '';
+            }}
+          />
+          <button className="btn btn-sm btn-danger" onClick={() => setConfirmReset(true)}>
+            Fortschritt zurücksetzen
+          </button>
+        </div>
+        {msg && <p className="small">{msg}</p>}
+      </div>
+
+      <div className="card small muted">
+        <h3>Über</h3>
+        <p>Hànzì Weg · Kurs für HSK 1–4 (≈ A1–B1) mit {`>`}1200 Wörtern, Grammatik, Dialogen und Schreibtraining.</p>
+        <p>
+          Wortliste: „complete-hsk-vocabulary“ (MIT). Strichfolgen: Make Me a Hanzi / hanzi-writer-data (Arphic Public License). Pinyin-Hilfe: pinyin-pro.
+        </p>
+      </div>
+
+      {confirmReset && (
+        <Modal onClose={() => setConfirmReset(false)}>
+          <h2>Alles zurücksetzen?</h2>
+          <p>Lektionen, Wörter, XP und Erfolge werden gelöscht. Einstellungen bleiben erhalten. Das kann nicht rückgängig gemacht werden.</p>
+          <div className="modal-actions">
+            <button className="btn" onClick={() => setConfirmReset(false)}>
+              Abbrechen
+            </button>
+            <button
+              className="btn btn-danger"
+              onClick={() => {
+                resetState();
+                setConfirmReset(false);
+                setMsg('Fortschritt wurde zurückgesetzt.');
+              }}
+            >
+              Zurücksetzen
+            </button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
