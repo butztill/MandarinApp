@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import App from './App';
 import './styles.css';
+import { isNativeApp, setupNative } from './lib/native';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -10,7 +11,10 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-if ('serviceWorker' in navigator) {
+setupNative();
+
+// In der Android-App liegen alle Dateien lokal – kein Service Worker nötig
+if ('serviceWorker' in navigator && !isNativeApp) {
   registerSW({
     immediate: true,
     onOfflineReady() {

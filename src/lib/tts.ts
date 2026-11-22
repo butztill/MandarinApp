@@ -1,11 +1,28 @@
 import { getState } from './store';
+import { Capacitor } from '@capacitor/core';
+import { TextToSpeech } from '@capacitor-community/text-to-speech';
+
+/** Läuft die App als installierte Android-App? */
+export const isNative = Capacitor.isNativePlatform();
 
 let voices: SpeechSynthesisVoice[] = [];
+/** Original-Reihenfolge der nativen Stimmen (Index wird an das Plugin übergeben) */
+let nativeVoices: SpeechSynthesisVoice[] = [];
 const voiceListeners = new Set<() => void>();
 
-export const ttsSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
+export const ttsSupported = isNative || (typeof window !== 'undefined' && 'speechSynthesis' in window);
 
 function refreshVoices() {
+  if (isNative) {
+    TextToSpeech.getSupportedVoices()
+      .then((r) => {
+        nativeVoices = r.voices || [];
+        voices = nativeVoices.slice();
+        voiceListeners.forEach((l) => l());
+      })
+      .catch(() => undefined);
+    return;
+  }
   if (!ttsSupported) return;
   voices = window.speechSynthesis.getVoices();
   voiceListeners.forEach((l) => l());
@@ -13,10 +30,31 @@ function refreshVoices() {
 
 if (ttsSupported) {
   refreshVoices();
-  window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices);
-  // manche Browser liefern die Liste verzögert
+  if (!isNative) window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices);
+  // manche Systeme liefern die Liste verzögert
   setTimeout(refreshVoices, 500);
-  setTimeout(refreshVoices, 2000);
+  setTimeout(refreshVoices, 2500);
+}
+
+/** Erneut nach Stimmen suchen (z. B. nach der Installation einer Stimme) */
+export function reloadVoices() {
+  refreshVoices();
+}
+
+/** Android: Dialog zum Installieren von Sprachdaten öffnen */
+export async function openVoiceInstall() {
+  if (isNative) await TextToSpeech.openInstall().catch(() => undefined);
+}
+
+/** Android: Ist Chinesisch in der TTS-Engine verfügbar? */
+export async function nativeChineseSupported(): Promise<boolean | null> {
+  if (!isNative) return null;
+  try {
+    const r = await TextToSpeech.isLanguageSupported({ lang: 'zh-CN' });
+    return r.supported;
+  } catch {
+    return null;
+  }
 }
 
 const isChinese = (v: SpeechSynthesisVoice) => /^(zh|cmn)([-_](CN|Hans|SG)|$)/i.test(v.lang) || /^zh[-_]?CN/i.test(v.lang);
@@ -57,35 +95,57 @@ export function onSpeaking(l: (speaking: boolean, text: string) => void) {
 /** Text auf Chinesisch vorlesen. Gibt ein Promise zurück, das am Ende erfüllt wird. */
 export function speak(text: string, opts: { rate?: number; slow?: boolean } = {}): Promise<void> {
   if (!ttsSupported || !text) return Promise.resolve();
+  const id = ++speakingId;
+  const base = opts.rate ?? getState().settings.rate;
+  const rate = opts.slow ? Math.max(0.4, base * 0.6) : base;
+  const v = currentVoice();
+  let done = false;
+  const finish = (resolve: () => void) => {
+    if (done) return;
+    done = true;
+    if (id === speakingId) speakListeners.forEach((l) => l(false, text));
+    resolve();
+  };
+
+  if (isNative) {
+    return new Promise((resolve) => {
+      speakListeners.forEach((l) => l(true, text));
+      const idx = v ? nativeVoices.indexOf(v) : -1;
+      TextToSpeech.speak({
+        text,
+        lang: v?.lang || 'zh-CN',
+        rate,
+        pitch: 1,
+        volume: 1,
+        ...(idx >= 0 ? { voice: idx } : {}),
+        category: 'playback',
+      })
+        .catch(() => undefined)
+        .finally(() => finish(resolve));
+      setTimeout(() => finish(resolve), 3000 + text.length * 700);
+    });
+  }
+
   const synth = window.speechSynthesis;
   synth.cancel();
-  const id = ++speakingId;
   return new Promise((resolve) => {
     const u = new SpeechSynthesisUtterance(text);
-    const v = currentVoice();
     if (v) u.voice = v;
     u.lang = v?.lang || 'zh-CN';
-    const base = opts.rate ?? getState().settings.rate;
-    u.rate = opts.slow ? Math.max(0.4, base * 0.6) : base;
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      if (id === speakingId) speakListeners.forEach((l) => l(false, text));
-      resolve();
-    };
-    u.onend = finish;
-    u.onerror = finish;
+    u.rate = rate;
+    u.onend = () => finish(resolve);
+    u.onerror = () => finish(resolve);
     speakListeners.forEach((l) => l(true, text));
     // Sicherheitsnetz, falls onend nie kommt (manche Android-Versionen)
-    setTimeout(finish, 1500 + text.length * 600);
+    setTimeout(() => finish(resolve), 1500 + text.length * 600);
     // Chrome-Bug: direkt nach cancel() geht speak manchmal verloren
     setTimeout(() => synth.speak(u), 30);
   });
 }
 
 export function stopSpeaking() {
-  if (ttsSupported) window.speechSynthesis.cancel();
+  if (isNative) void TextToSpeech.stop().catch(() => undefined);
+  else if (ttsSupported) window.speechSynthesis.cancel();
   speakingId++;
 }
 

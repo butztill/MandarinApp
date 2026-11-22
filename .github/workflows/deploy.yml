@@ -1,8 +1,7 @@
 name: Deploy auf GitHub Pages
 
+# Nur manuell: GitHub Pages braucht ein öffentliches Repository (oder einen bezahlten Plan).
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

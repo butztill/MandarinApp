@@ -5,7 +5,8 @@ import { wordsLearnedByLevel, unitComplete } from '../lib/progress';
 import { ACHIEVEMENTS } from '../lib/achievements';
 import { navigate, back } from '../lib/router';
 import { Header, Icon, Ring, ProgressBar, Modal } from '../components/common';
-import { chineseVoices, onVoicesChanged, speak, ttsSupported } from '../lib/tts';
+import { chineseVoices, onVoicesChanged, speak, ttsSupported, isNative, openVoiceInstall, reloadVoices, nativeChineseSupported } from '../lib/tts';
+import { saveTextFile } from '../lib/native';
 import { getUnit } from '../data';
 
 export function ProfileScreen() {
@@ -146,6 +147,10 @@ export function SettingsScreen() {
   const [msg, setMsg] = useState('');
   const file = useRef<HTMLInputElement>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
+  const [zhOk, setZhOk] = useState<boolean | null>(null);
+  useEffect(() => {
+    void nativeChineseSupported().then(setZhOk);
+  }, []);
   useEffect(() => onVoicesChanged(() => setVoices(chineseVoices())), []);
   useEffect(() => {
     navigator.storage?.persisted?.().then(setPersisted).catch(() => setPersisted(null));
@@ -153,13 +158,12 @@ export function SettingsScreen() {
   const set = (p: Partial<Settings>) => updateSettings(p);
   const offlineVoice = voices.some((v) => v.localService);
 
-  const download = () => {
-    const blob = new Blob([exportState()], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `hanzi-weg-sicherung-${dayKey()}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const download = async () => {
+    try {
+      setMsg(await saveTextFile(`hanzi-weg-sicherung-${dayKey()}.json`, exportState()));
+    } catch (e) {
+      setMsg('Speichern fehlgeschlagen: ' + (e as Error).message);
+    }
   };
 
   return (
@@ -181,7 +185,20 @@ export function SettingsScreen() {
       <div className="card">
         <h3>Sprachausgabe</h3>
         {!ttsSupported && <p className="warn small">Dein Browser unterstützt keine Sprachausgabe.</p>}
-        {ttsSupported && voices.length === 0 && (
+        {isNative && zhOk === false && (
+          <p className="warn small">Auf diesem Handy ist noch keine chinesische Stimme installiert. Tippe auf „Stimme installieren“ und lade „Chinesisch (China)“ herunter.</p>
+        )}
+        {isNative && (
+          <div className="row gap wrap">
+            <button className="btn btn-sm" onClick={() => void openVoiceInstall()}>
+              Stimme installieren
+            </button>
+            <button className="btn btn-sm" onClick={() => { reloadVoices(); void nativeChineseSupported().then(setZhOk); }}>
+              Erneut prüfen
+            </button>
+          </div>
+        )}
+        {!isNative && ttsSupported && voices.length === 0 && (
           <p className="warn small">
             Keine chinesische Stimme gefunden. Installiere eine chinesische (Mandarin) Sprachausgabe in den Systemeinstellungen deines Geräts – z. B. Android: „Text-in-Sprache → Google → Sprachdaten installieren → Chinesisch (China)“, iPhone: „Bedienungshilfen → Gesprochene Inhalte → Stimmen → Chinesisch“.
           </p>
@@ -199,7 +216,7 @@ export function SettingsScreen() {
             </select>
           </label>
         )}
-        {voices.length > 0 && !offlineVoice && <p className="tiny warn">Hinweis: Die gefundenen Stimmen sind evtl. nur online verfügbar. Für Offline-Nutzung eine Stimme im Gerät installieren.</p>}
+        {!isNative && voices.length > 0 && !offlineVoice && <p className="tiny warn">Hinweis: Die gefundenen Stimmen sind evtl. nur online verfügbar. Für Offline-Nutzung eine Stimme im Gerät installieren.</p>}
         <label className="setting">
           <span className="setting-label">Geschwindigkeit</span>
           <input type="range" min={0.5} max={1.2} step={0.05} value={st.rate} onChange={(e) => set({ rate: Number(e.target.value) })} />
@@ -237,15 +254,15 @@ export function SettingsScreen() {
         <h3>Daten & Offline</h3>
         <p className="small muted">
           Die App funktioniert vollständig offline. Dein Fortschritt wird nur auf diesem Gerät gespeichert.
-          {persisted === false && ' Tipp: Installiere die App auf dem Startbildschirm, damit der Browser die Daten dauerhaft behält.'}
+          {persisted === false && !isNative && ' Tipp: Installiere die App auf dem Startbildschirm, damit der Browser die Daten dauerhaft behält.'}
         </p>
-        {persisted === false && navigator.storage?.persist && (
+        {persisted === false && !isNative && navigator.storage?.persist && (
           <button className="btn btn-sm" onClick={() => navigator.storage.persist().then((p) => { setPersisted(p); setMsg(p ? 'Speicher ist jetzt dauerhaft.' : 'Der Browser hat abgelehnt – installiere die App.'); })}>
             Dauerhaften Speicher anfordern
           </button>
         )}
         <div className="row gap wrap">
-          <button className="btn btn-sm" onClick={download}>
+          <button className="btn btn-sm" onClick={() => void download()}>
             Sicherung herunterladen
           </button>
           <button className="btn btn-sm" onClick={() => file.current?.click()}>
