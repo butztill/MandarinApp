@@ -1,0 +1,40 @@
+{
+  "name": "mandarin-app",
+  "version": "1.0.0",
+  "description": "Offline Chinesisch lernen – HSK 1 bis 4 (A1–B1)",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "dev": "npm run data && vite",
+    "build": "npm run data && tsc --noEmit -p . && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/butztill/MandarinApp.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/butztill/MandarinApp/issues"
+  },
+  "homepage": "https://github.com/butztill/MandarinApp#readme",
+  "dependencies": {
+    "hanzi-writer": "^3.7.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.3.0",
+    "hanzi-writer-data": "^2.0.1",
+    "pinyin-pro": "^3.29.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vite-plugin-pwa": "^2.0.0"
+  },
+  "private": true,
+  "type": "module"
+}

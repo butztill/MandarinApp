@@ -1,0 +1,198 @@
+import { useMemo, useRef, useState } from 'react';
+import { LEVELS, WORD_LIST, WORDS, EXAMPLES, getUnit, levelOf, sentenceText, type Word } from '../data';
+import { useAppState, setState } from '../lib/store';
+import { navigate, back } from '../lib/router';
+import { Header, AudioButton, Pinyin, ChineseText, Icon, Mastery } from '../components/common';
+import { StrokeWriter, hasStrokes, type StrokeWriterHandle } from '../components/StrokeWriter';
+import { WordRow } from './Learn';
+import { stripTones, normalizePinyin, numericToMarks } from '../lib/pinyin';
+import { mastery, newCard } from '../lib/srs';
+
+function norm(s: string) {
+  return s.toLowerCase().normalize('NFC');
+}
+
+export function DictionaryScreen() {
+  const state = useAppState((s) => s);
+  const [q, setQ] = useState('');
+  const [lvl, setLvl] = useState(0);
+  const [filter, setFilter] = useState<'all' | 'learned' | 'new'>('all');
+  const [limit, setLimit] = useState(80);
+
+  const results = useMemo(() => {
+    const query = norm(q.trim());
+    const qp = stripTones(normalizePinyin(numericToMarks(query)));
+    let list: Word[] = WORD_LIST;
+    if (lvl) list = list.filter((w) => (w.lvl || levelOf(getUnit(w.unit)!.level).level) === lvl);
+    if (filter === 'learned') list = list.filter((w) => state.srs[w.id]);
+    if (filter === 'new') list = list.filter((w) => !state.srs[w.id]);
+    if (!query) return list;
+    const scored: { w: Word; s: number }[] = [];
+    for (const w of list) {
+      let s = 0;
+      if (w.h === query || w.t === query) s = 100;
+      else if (w.h.includes(query)) s = 60;
+      else {
+        const py = stripTones(normalizePinyin(w.p));
+        if (py === qp) s = 90;
+        else if (py.startsWith(qp)) s = 50;
+        const g = norm(w.g);
+        if (new RegExp(`(^|[^a-zäöüß])${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(g)) s = Math.max(s, 70);
+        else if (g.includes(query)) s = Math.max(s, 30);
+        else if (w.en.some((e) => norm(e).includes(query))) s = Math.max(s, 10);
+      }
+      if (s) scored.push({ w, s });
+    }
+    return scored.sort((a, b) => b.s - a.s).map((x) => x.w);
+  }, [q, lvl, filter, state.srs]);
+
+  return (
+    <div className="screen">
+      <header className="home-head">
+        <h1 className="screen-title">Wörterbuch</h1>
+        <span className="muted small">{WORD_LIST.length} Wörter</span>
+      </header>
+      <div className="search">
+        <Icon name="search" size={18} />
+        <input value={q} onChange={(e) => { setQ(e.target.value); setLimit(80); }} placeholder="Suche: 你好, nihao, Hallo …" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+        {q && (
+          <button className="icon-btn" onClick={() => setQ('')} aria-label="Leeren">
+            <Icon name="close" size={18} />
+          </button>
+        )}
+      </div>
+      <div className="seg seg-wide">
+        <button className={lvl === 0 ? 'on' : ''} onClick={() => setLvl(0)}>
+          Alle
+        </button>
+        {LEVELS.map((l) => (
+          <button key={l.level} className={lvl === l.level ? 'on' : ''} onClick={() => setLvl(l.level)}>
+            {l.title}
+          </button>
+        ))}
+      </div>
+      <div className="seg seg-wide">
+        {(['all', 'learned', 'new'] as const).map((f) => (
+          <button key={f} className={filter === f ? 'on' : ''} onClick={() => setFilter(f)}>
+            {{ all: 'Alle', learned: 'Gelernt', new: 'Neu' }[f]}
+          </button>
+        ))}
+      </div>
+      <div className="small muted">{results.length} Treffer</div>
+      <div className="word-grid">
+        {results.slice(0, limit).map((w) => (
+          <WordRow key={w.id} id={w.id} state={state} />
+        ))}
+      </div>
+      {results.length > limit && (
+        <button className="btn btn-block" onClick={() => setLimit(limit + 120)}>
+          Mehr anzeigen
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function WordScreen({ id }: { id: string }) {
+  const w = WORDS[id];
+  const card = useAppState((s) => s.srs[id]);
+  const [ci, setCi] = useState(0);
+  const [quiz, setQuiz] = useState(false);
+  const [quizMsg, setQuizMsg] = useState('');
+  const writer = useRef<StrokeWriterHandle>(null);
+  if (!w) return <div className="screen">Wort nicht gefunden.</div>;
+  const unit = getUnit(w.unit)!;
+  const chars = [...w.h].filter(hasStrokes);
+  const examples = EXAMPLES[w.id] || [];
+  const m = mastery(card);
+  const size = Math.min(240, window.innerWidth - 80);
+  return (
+    <div className="screen">
+      <Header title="Wort" onBack={() => back('/dict')} />
+      <div className="word-hero card">
+        <div className="word-hero-hz hz" lang="zh-CN">
+          {w.h}
+        </div>
+        <Pinyin p={w.p} className="word-hero-py" />
+        <div className="row center gap">
+          <AudioButton text={w.h} size="lg" autoplay />
+          <AudioButton text={w.h} slow />
+        </div>
+        <div className="word-hero-gloss">{w.g}</div>
+        {w.en.length > 0 && <div className="small muted">EN: {w.en.join('; ')}</div>}
+        <div className="tags">
+          {w.lvl > 0 ? <span className="tag">HSK {w.lvl}</span> : <span className="tag">Zusatzwort</span>}
+          <button className="tag tag-link" onClick={() => navigate(`/unit/${unit.id}`)}>
+            {unit.icon} {unit.title}
+          </button>
+          {w.t !== w.h && <span className="tag">trad. {w.t}</span>}
+        </div>
+        <div className="row center gap small">
+          <Mastery level={m} />
+          <span className="muted">{['Noch nicht gelernt', 'Gerade gelernt', 'Am Lernen', 'Gefestigt', 'Gemeistert'][m]}</span>
+          {card && <span className="muted">· nächste Wiederholung {new Date(card.due).toLocaleDateString('de-DE')}</span>}
+        </div>
+        {!card ? (
+          <button className="btn btn-sm" onClick={() => setState((s) => ({ ...s, srs: { ...s.srs, [id]: newCard() } }))}>
+            + Zur Wiederholung hinzufügen
+          </button>
+        ) : (
+          <button className="link-btn small" onClick={() => setState((s) => { const srs = { ...s.srs }; delete srs[id]; return { ...s, srs }; })}>
+            Aus Wiederholung entfernen
+          </button>
+        )}
+      </div>
+
+      {chars.length > 0 && (
+        <div className="card stroke-card">
+          <div className="row between">
+            <h3>Strichfolge</h3>
+            {chars.length > 1 && (
+              <div className="seg">
+                {chars.map((c, i) => (
+                  <button key={i} className={i === ci ? 'on' : ''} onClick={() => { setCi(i); setQuiz(false); setQuizMsg(''); }}>
+                    {c}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="center">
+            <StrokeWriter
+              ref={writer}
+              key={chars[ci] + (quiz ? 'q' : 'a')}
+              char={chars[ci]}
+              size={size}
+              mode={quiz ? 'quiz' : 'animate'}
+              onQuizComplete={(mist) => setQuizMsg(mist === 0 ? 'Perfekt! 🎉' : `Fertig – ${mist} Fehlstriche`)}
+            />
+          </div>
+          <div className="row center gap">
+            <button className="btn btn-sm" onClick={() => { setQuiz(false); setQuizMsg(''); setTimeout(() => writer.current?.animate(), 50); }}>
+              <Icon name="play" size={14} /> Animation
+            </button>
+            <button className="btn btn-sm btn-primary" onClick={() => { setQuiz(true); setQuizMsg(''); }}>
+              <Icon name="pen" size={14} /> Selbst schreiben
+            </button>
+          </div>
+          {quizMsg && <p className="center">{quizMsg}</p>}
+        </div>
+      )}
+
+      {examples.length > 0 && (
+        <div className="card">
+          <h3>Beispiele</h3>
+          {examples.map((e, i) => (
+            <div key={i} className="example">
+              <div className="row">
+                <ChineseText tokens={e.tokens} pinyin={e.pinyin} highlight={[w.id]} />
+                <AudioButton text={sentenceText(e)} size="sm" />
+              </div>
+              <div className="small muted">{e.de}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

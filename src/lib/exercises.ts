@@ -1,0 +1,412 @@
+import {
+  UNITS,
+  WORDS,
+  WORD_LIST,
+  EXAMPLES,
+  getUnit,
+  getUnitIndex,
+  getLessonInfo,
+  isPunct,
+  shortGloss,
+  unitSentences,
+  type Sentence,
+  type Unit,
+} from '../data';
+import { getState } from './store';
+import { toneVariants } from './pinyin';
+import { STROKE_MAP } from '../data';
+
+export type McMode = 'meaning' | 'hanzi' | 'listen' | 'pinyin';
+
+export type Exercise =
+  | { kind: 'intro'; word: string }
+  | { kind: 'mc'; mode: McMode; word: string; options: string[]; answer: string }
+  | { kind: 'match'; words: string[] }
+  | { kind: 'build'; mode: 'zh' | 'de' | 'listen'; sentence: Sentence; bank: string[]; answer: string[] }
+  | { kind: 'fill'; sentence: Sentence; gap: number; options: string[] }
+  | { kind: 'translate'; sentence: Sentence; options: string[]; answer: string }
+  | { kind: 'tone'; word: string }
+  | { kind: 'type'; word: string }
+  | { kind: 'write'; word: string; char: string }
+  | { kind: 'speak'; sentence: Sentence };
+
+export interface SessionSpec {
+  title: string;
+  kind: 'lesson' | 'test' | 'grammar' | 'dialogue' | 'review' | 'practice' | 'placement';
+  id?: string;
+  exercises: Exercise[];
+  /** Wörter, die nach der Sitzung ins SRS aufgenommen werden */
+  introduce?: string[];
+  passMark?: number;
+}
+
+// ---------- Hilfen ----------
+export function shuffle<T>(arr: T[]): T[] {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
+const sample = <T,>(arr: T[], n: number): T[] => shuffle(arr).slice(0, n);
+
+const contentTokens = (s: Sentence) => s.tokens.filter((t) => !isPunct(t));
+const glossKey = (id: string) => shortGloss(WORDS[id].g).toLowerCase();
+
+/** Wörter bis einschließlich Einheit (für Distraktoren) */
+function wordsUpTo(unitIdx: number): string[] {
+  return UNITS.slice(0, unitIdx + 1).flatMap((u) => u.words);
+}
+
+function distractorWords(target: string, pool: string[], n: number, opts: { sameLength?: boolean } = {}): string[] {
+  const t = WORDS[target];
+  const tg = glossKey(target);
+  let candidates = pool.filter((id) => id !== target && WORDS[id] && glossKey(id) !== tg && WORDS[id].p !== t.p);
+  if (opts.sameLength) {
+    const same = candidates.filter((id) => [...id].length === [...target].length);
+    if (same.length >= n) candidates = same;
+  }
+  if (candidates.length < n) {
+    const extra = WORD_LIST.map((w) => w.id).filter((id) => id !== target && !candidates.includes(id) && glossKey(id) !== tg);
+    candidates = candidates.concat(sample(extra, n * 3));
+  }
+  return sample([...new Set(candidates)], n);
+}
+
+const settings = () => getState().settings;
+
+// ---------- Einzelne Übungen ----------
+export function mcExercise(word: string, mode: McMode, pool: string[]): Exercise {
+  const w = WORDS[word];
+  if (mode === 'pinyin') {
+    const variants = toneVariants(w.s, 3);
+    const options = shuffle([w.p, ...variants]);
+    return { kind: 'mc', mode, word, options, answer: w.p };
+  }
+  const ds = distractorWords(word, pool, 3, { sameLength: mode !== 'meaning' });
+  const ids = shuffle([word, ...ds]);
+  if (mode === 'meaning') return { kind: 'mc', mode, word, options: ids, answer: word };
+  return { kind: 'mc', mode, word, options: ids, answer: word };
+}
+
+function germanWords(de: string): string[] {
+  return de
+    .replace(/[„“"()–—]/g, ' ')
+    .split(/\s+/)
+    .map((w) => w.replace(/[.,!?;:…]+$/g, ''))
+    .filter(Boolean);
+}
+
+function canBuild(s: Sentence, mode: 'zh' | 'de' | 'listen') {
+  const n = contentTokens(s).length;
+  if (n < 2 || n > 12) return false;
+  if (mode === 'de') {
+    const g = germanWords(s.de);
+    return g.length >= 2 && g.length <= 11;
+  }
+  return true;
+}
+
+export function buildExercise(s: Sentence, mode: 'zh' | 'de' | 'listen', others: Sentence[]): Exercise {
+  if (mode === 'de') {
+    const answer = germanWords(s.de);
+    const lower = new Set(answer.map((a) => a.toLowerCase()));
+    const pool = [...new Set(others.flatMap((o) => germanWords(o.de)))].filter((w) => !lower.has(w.toLowerCase()) && w.length > 1);
+    const bank = shuffle([...answer, ...sample(pool, Math.min(3, Math.max(2, Math.round(answer.length / 3))))]);
+    return { kind: 'build', mode, sentence: s, bank, answer };
+  }
+  const answer = contentTokens(s);
+  const ansSet = new Set(answer);
+  const pool = [...new Set(others.flatMap(contentTokens))].filter((t) => !ansSet.has(t));
+  const bank = shuffle([...answer, ...sample(pool, Math.min(3, Math.max(2, Math.round(answer.length / 3))))]);
+  return { kind: 'build', mode, sentence: s, bank, answer };
+}
+
+export function fillExercise(s: Sentence, prefer: string[], pool: string[]): Exercise | null {
+  const idxs = s.tokens.map((t, i) => ({ t, i })).filter(({ t }) => WORDS[t]);
+  if (!idxs.length || contentTokens(s).length < 3) return null;
+  const preferred = idxs.filter(({ t }) => prefer.includes(t));
+  const { t, i } = pick(preferred.length ? preferred : idxs);
+  const ds = distractorWords(t, pool.filter((p) => !s.tokens.includes(p)), 3, { sameLength: true });
+  return { kind: 'fill', sentence: s, gap: i, options: shuffle([t, ...ds]) };
+}
+
+export function translateExercise(s: Sentence, others: Sentence[]): Exercise | null {
+  const wrong = [...new Set(others.map((o) => o.de).filter((d) => d !== s.de))];
+  if (wrong.length < 2) return null;
+  return { kind: 'translate', sentence: s, options: shuffle([s.de, ...sample(wrong, 2)]), answer: s.de };
+}
+
+function writeExercise(word: string): Exercise | null {
+  if (!settings().writingExercises) return null;
+  const chars = [...word].filter((c) => STROKE_MAP[c]);
+  if (!chars.length) return null;
+  return { kind: 'write', word, char: pick(chars) };
+}
+
+/** Eine abwechslungsreiche Satzübung */
+function sentenceExercise(s: Sentence, others: Sentence[], focus: string[], pool: string[], variant: number): Exercise | null {
+  const listen = settings().listeningExercises;
+  const order: Array<() => Exercise | null> = [
+    () => (canBuild(s, 'zh') ? buildExercise(s, 'zh', others) : null),
+    () => (canBuild(s, 'de') ? buildExercise(s, 'de', others) : null),
+    () => fillExercise(s, focus, pool),
+    () => (listen && canBuild(s, 'listen') ? buildExercise(s, 'listen', others) : null),
+    () => translateExercise(s, others),
+  ];
+  for (let k = 0; k < order.length; k++) {
+    const ex = order[(variant + k) % order.length]();
+    if (ex) return ex;
+  }
+  return null;
+}
+
+export function exerciseWords(ex: Exercise): string[] {
+  switch (ex.kind) {
+    case 'intro':
+    case 'mc':
+    case 'tone':
+    case 'type':
+    case 'write':
+      return [ex.word];
+    case 'match':
+      return ex.words;
+    case 'build':
+    case 'translate':
+    case 'speak':
+      return ex.sentence.words.filter((w) => WORDS[w]);
+    case 'fill':
+      return [ex.sentence.tokens[ex.gap]];
+  }
+}
+
+// ---------- Sitzungen ----------
+export function lessonSession(lessonId: string): SessionSpec | null {
+  const info = getLessonInfo(lessonId);
+  if (!info) return null;
+  const { unit, index } = info;
+  const lesson = unit.lessons[index];
+  const ui = getUnitIndex(unit.id);
+  const pool = wordsUpTo(ui);
+  const s = settings();
+  const W = lesson.words;
+  const ex: Exercise[] = [];
+
+  // Phase 1: Wörter einführen
+  W.forEach((w, i) => {
+    ex.push({ kind: 'intro', word: w });
+    ex.push(mcExercise(w, i % 2 ? 'hanzi' : 'meaning', pool));
+    if (i % 2 === 1) ex.push(mcExercise(W[i - 1], s.listeningExercises ? 'listen' : 'meaning', pool));
+  });
+
+  // Phase 2: festigen
+  const prevInUnit = unit.lessons.slice(0, index).flatMap((l) => l.words);
+  const matchWords = [...W, ...sample(prevInUnit.length ? prevInUnit : pool.filter((p) => !W.includes(p)).slice(-30), 5)].slice(0, 5);
+  if (matchWords.length >= 3) ex.push({ kind: 'match', words: matchWords });
+
+  const later: Exercise[] = [];
+  W.forEach((w, i) => {
+    const modes: Exercise[] = [];
+    if (s.listeningExercises) modes.push(mcExercise(w, 'listen', pool));
+    modes.push(i % 2 ? { kind: 'tone', word: w } : mcExercise(w, 'pinyin', pool));
+    modes.push(mcExercise(w, i % 2 ? 'meaning' : 'hanzi', pool));
+    later.push(modes[i % modes.length]);
+  });
+  const writeCandidates = W.filter((w) => [...w].length <= 2);
+  sample(writeCandidates, 2).forEach((w) => {
+    const e = writeExercise(w);
+    if (e) later.push(e);
+  });
+
+  // Phase 3: Sätze
+  const allUnitSent = unitSentences(unit);
+  const sents = lesson.sentences.map((i) => unit.sentences[i]);
+  let extra: Sentence[] = [];
+  if (sents.length < 4) {
+    // bekannte Sätze aus früheren Lektionen/Einheiten, bevorzugt mit den neuen Wörtern
+    const known = new Set([...UNITS.slice(0, ui).flatMap((u) => u.words), ...unit.lessons.slice(0, index + 1).flatMap((l) => l.words)]);
+    const cands = UNITS.slice(0, ui + 1)
+      .flatMap((u) => unitSentences(u))
+      .filter((x) => !sents.includes(x) && x.words.length > 0 && x.words.every((w) => known.has(w)));
+    const withNew = cands.filter((x) => x.words.some((w) => W.includes(w)));
+    extra = [...sample(withNew, 4 - sents.length), ...sample(cands, 2)].slice(0, 4 - sents.length);
+  }
+  const chosen = sample([...sents, ...extra], 5);
+  chosen.forEach((sen, i) => {
+    const e = sentenceExercise(sen, allUnitSent, W, pool, i);
+    if (e) later.push(e);
+  });
+  if (s.speakingExercises && chosen.length) later.push({ kind: 'speak', sentence: pick(chosen) });
+
+  return {
+    title: `${unit.title} · Lektion ${index + 1}`,
+    kind: 'lesson',
+    id: lessonId,
+    exercises: [...ex, ...shuffle(later)],
+    introduce: W,
+  };
+}
+
+export function unitTestSession(unitId: string): SessionSpec | null {
+  const unit = getUnit(unitId);
+  if (!unit) return null;
+  const pool = wordsUpTo(getUnitIndex(unitId));
+  const words = sample(unit.words, 10);
+  const ex: Exercise[] = words.map((w, i) => {
+    const modes: McMode[] = settings().listeningExercises ? ['meaning', 'hanzi', 'listen', 'pinyin'] : ['meaning', 'hanzi', 'pinyin'];
+    return mcExercise(w, modes[i % modes.length], pool);
+  });
+  ex.push({ kind: 'match', words: sample(unit.words.filter((w) => !words.includes(w)), 5).concat(words).slice(0, 5) });
+  const all = unitSentences(unit);
+  sample(unit.sentences, 7).forEach((s, i) => {
+    const e = sentenceExercise(s, all, unit.words, pool, i);
+    if (e) ex.push(e);
+  });
+  const typeWord = pick(unit.words);
+  ex.push({ kind: 'type', word: typeWord });
+  return { title: `${unit.title} · Einheitentest`, kind: 'test', id: unitId, exercises: shuffle(ex), passMark: 0.8 };
+}
+
+export function grammarSession(unitId: string): SessionSpec | null {
+  const unit = getUnit(unitId);
+  if (!unit) return null;
+  const pool = wordsUpTo(getUnitIndex(unitId));
+  const examples = unit.grammar.flatMap((g) => g.blocks.flatMap((b) => ('ex' in b ? [b.ex] : [])));
+  const all = unitSentences(unit);
+  const src = sample([...examples, ...sample(unit.sentences, 4)], 9);
+  const ex: Exercise[] = [];
+  src.forEach((s, i) => {
+    const e = sentenceExercise(s, all, unit.words, pool, i * 2);
+    if (e) ex.push(e);
+  });
+  return { title: `${unit.title} · Grammatik`, kind: 'grammar', id: unitId, exercises: ex };
+}
+
+export function dialogueSession(unitId: string): SessionSpec | null {
+  const unit = getUnit(unitId);
+  if (!unit) return null;
+  const pool = wordsUpTo(getUnitIndex(unitId));
+  const lines = unit.dialogues.flatMap((d) => d.lines);
+  const all = unitSentences(unit);
+  const ex: Exercise[] = [];
+  lines.forEach((l, i) => {
+    const order = [
+      () => translateExercise(l, all),
+      () => (settings().listeningExercises && canBuild(l, 'listen') ? buildExercise(l, 'listen', all) : null),
+      () => (canBuild(l, 'zh') ? buildExercise(l, 'zh', all) : null),
+      () => fillExercise(l, unit.words, pool),
+    ];
+    for (let k = 0; k < order.length; k++) {
+      const e = order[(i + k) % order.length]();
+      if (e) {
+        ex.push(e);
+        break;
+      }
+    }
+  });
+  if (settings().speakingExercises && lines.length) ex.push({ kind: 'speak', sentence: pick(lines) });
+  return { title: `${unit.title} · Dialog`, kind: 'dialogue', id: unitId, exercises: ex };
+}
+
+/** Sätze, die ein Wort enthalten */
+function sentencesWith(word: string): Sentence[] {
+  const ex = EXAMPLES[word] || [];
+  return ex.map((e) => ({ ...e, words: e.tokens.filter((t) => WORDS[t]) }));
+}
+
+/** Wiederholung nach SRS-Stand */
+export function reviewSession(words: string[], title = 'Wiederholung'): SessionSpec {
+  const srs = getState().srs;
+  const s = settings();
+  const learned = Object.keys(srs).filter((id) => WORDS[id]);
+  const pool = learned.length >= 12 ? learned : WORD_LIST.slice(0, 200).map((w) => w.id);
+  const ex: Exercise[] = [];
+  words.forEach((w, i) => {
+    const card = srs[w];
+    const lvl = card ? (card.ivl >= 7 ? 2 : card.ivl >= 2 ? 1 : 0) : 0;
+    const options: Array<() => Exercise | null> =
+      lvl === 0
+        ? [() => mcExercise(w, 'meaning', pool), () => mcExercise(w, 'hanzi', pool), () => (s.listeningExercises ? mcExercise(w, 'listen', pool) : null)]
+        : lvl === 1
+          ? [
+              () => (s.listeningExercises ? mcExercise(w, 'listen', pool) : null),
+              () => ({ kind: 'tone', word: w }),
+              () => mcExercise(w, 'hanzi', pool),
+              () => {
+                const ss = sentencesWith(w).filter((x) => x.tokens.length <= 14);
+                return ss.length ? fillExercise(pick(ss), [w], pool) : null;
+              },
+            ]
+          : [
+              () => ({ kind: 'type', word: w }),
+              () => writeExercise(w),
+              () => {
+                const ss = sentencesWith(w).filter((x) => canBuild(x, 'zh'));
+                return ss.length ? buildExercise(pick(ss), 'zh', ss.concat(sentencesWith(pick(learned) || w))) : null;
+              },
+              () => mcExercise(w, 'pinyin', pool),
+            ];
+    for (let k = 0; k < options.length; k++) {
+      const e = options[(i + k) % options.length]();
+      if (e) {
+        ex.push(e);
+        break;
+      }
+    }
+  });
+  return { title, kind: 'review', exercises: shuffle(ex) };
+}
+
+export type PracticeMode = 'listen' | 'write' | 'tones' | 'sentences' | 'speak' | 'pinyin';
+
+export function practiceSession(mode: PracticeMode, words: string[]): SessionSpec {
+  const pool = words.length >= 8 ? words : WORD_LIST.slice(0, 150).map((w) => w.id);
+  const ws = sample(words, 12);
+  const sentPool: Sentence[] = [];
+  const wordSet = new Set(words);
+  for (const u of UNITS) {
+    for (const s of unitSentences(u)) if (s.words.length && s.words.every((w) => wordSet.has(w))) sentPool.push(s);
+  }
+  const ex: Exercise[] = [];
+  const title = { listen: 'Hörtraining', write: 'Schreibtraining', tones: 'Töne üben', sentences: 'Satzbau', speak: 'Sprechen', pinyin: 'Pinyin tippen' }[mode];
+  if (mode === 'listen') {
+    ws.slice(0, 7).forEach((w) => ex.push(mcExercise(w, 'listen', pool)));
+    sample(sentPool, 5).forEach((s) => ex.push(canBuild(s, 'listen') ? buildExercise(s, 'listen', sentPool) : translateExercise(s, sentPool) || buildExercise(s, 'zh', sentPool)));
+  } else if (mode === 'write') {
+    ws.slice(0, 10).forEach((w) => {
+      const chars = [...w].filter((c) => STROKE_MAP[c]);
+      if (chars.length) ex.push({ kind: 'write', word: w, char: pick(chars) });
+    });
+  } else if (mode === 'tones') {
+    ws.forEach((w) => ex.push({ kind: 'tone', word: w }));
+  } else if (mode === 'pinyin') {
+    ws.forEach((w) => ex.push({ kind: 'type', word: w }));
+  } else if (mode === 'speak') {
+    sample(sentPool.length ? sentPool : UNITS[0].sentences, 8).forEach((s) => ex.push({ kind: 'speak', sentence: s }));
+  } else {
+    const src = sample(sentPool.length >= 4 ? sentPool : UNITS.slice(0, 2).flatMap((u) => u.sentences), 10);
+    src.forEach((s, i) => {
+      const e = sentenceExercise(s, sentPool.length >= 4 ? sentPool : src, [], pool, i);
+      if (e) ex.push(e);
+    });
+  }
+  return { title, kind: 'practice', exercises: ex };
+}
+
+/** Einstufungstest: Wörter aller Einheiten vor targetUnit */
+export function placementSession(targetUnitId: string): SessionSpec | null {
+  const ui = getUnitIndex(targetUnitId);
+  if (ui <= 0) return null;
+  const prevUnits = UNITS.slice(0, ui);
+  const words = prevUnits.flatMap((u) => u.words);
+  const pool = words;
+  const ex: Exercise[] = sample(words, 14).map((w, i) => mcExercise(w, (['meaning', 'hanzi', 'pinyin', 'listen'] as McMode[])[i % (settings().listeningExercises ? 4 : 3)], pool));
+  const sents = prevUnits.flatMap((u: Unit) => u.sentences);
+  sample(sents, 6).forEach((s, i) => {
+    const e = sentenceExercise(s, sents, [], pool, i);
+    if (e) ex.push(e);
+  });
+  return { title: `Einstufungstest bis „${UNITS[ui].title}“`, kind: 'placement', id: targetUnitId, exercises: shuffle(ex), passMark: 0.8 };
+}

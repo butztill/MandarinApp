@@ -1,0 +1,1039 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { WORDS, EXAMPLES, lookup, sentenceText, shortGloss, type Sentence } from '../data';
+import { type Exercise, type SessionSpec, exerciseWords, shuffle } from '../lib/exercises';
+import { AudioButton, ChineseText, Icon, Pinyin, ProgressBar, Modal } from '../components/common';
+import { StrokeWriter, type StrokeWriterHandle } from '../components/StrokeWriter';
+import { speak, stopSpeaking, getRecognition, recognizeOnce, ttsSupported } from '../lib/tts';
+import { playSound, vibrate } from '../lib/sound';
+import { recordAnswer, introduceWords } from '../lib/srs';
+import { addXp, markLesson, setState, useSettings, getState } from '../lib/store';
+import { applyPlacement } from '../lib/progress';
+import { evaluateAchievements, type Achievement } from '../lib/achievements';
+import { checkPinyin, stripTones, toneOf, applyTone, TONE_COLORS } from '../lib/pinyin';
+
+export interface Result {
+  correct: boolean;
+  solution?: ReactNode;
+  note?: string;
+  skipFeedback?: boolean;
+  ungraded?: boolean;
+  speakText?: string;
+}
+
+interface ExProps<E extends Exercise = Exercise> {
+  ex: E;
+  locked: boolean;
+  setReady: (b: boolean) => void;
+  registerCheck: (fn: (() => Result) | null) => void;
+  finish: (r: Result) => void;
+}
+
+interface QueueItem {
+  ex: Exercise;
+  retry: boolean;
+  key: number;
+}
+
+// ---------------------------------------------------------------------------
+export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit: () => void; onRestart?: () => void }) {
+  const [queue, setQueue] = useState<QueueItem[]>(() => spec.exercises.map((ex, i) => ({ ex, retry: false, key: i })));
+  const [pos, setPos] = useState(0);
+  const [ready, setReady] = useState(false);
+  const [result, setResult] = useState<Result | null>(null);
+  const [confirmExit, setConfirmExit] = useState(false);
+  const [done, setDone] = useState<null | { xp: number; acc: number; seconds: number; stars: number; passed: boolean; achievements: Achievement[] }>(null);
+  const checkFn = useRef<(() => Result) | null>(null);
+  const stats = useRef({ graded: 0, firstCorrect: 0, answers: 0, correct: 0, combo: 0, maxCombo: 0 });
+  const start = useRef(Date.now());
+  const recorded = useRef(new Set<string>());
+
+  const item = queue[pos];
+  const total = queue.length;
+
+  const registerCheck = useCallback((fn: (() => Result) | null) => {
+    checkFn.current = fn;
+  }, []);
+
+  const finishSession = useCallback(() => {
+    stopSpeaking();
+    const st = stats.current;
+    const acc = st.graded ? st.firstCorrect / st.graded : 1;
+    const seconds = Math.round((Date.now() - start.current) / 1000);
+    const passed = spec.passMark ? acc >= spec.passMark : true;
+    const stars = acc >= 0.95 ? 3 : acc >= 0.8 ? 2 : 1;
+    let xp = 5 + st.firstCorrect;
+    if (spec.kind === 'lesson' || spec.kind === 'test') xp += 5;
+    if (acc === 1 && st.graded >= 5) xp += 5;
+    if (!passed) xp = Math.round(xp / 2);
+    if (spec.introduce && passed) introduceWords(spec.introduce);
+    if (spec.id && passed) {
+      if (spec.kind === 'lesson') markLesson(spec.id, stars);
+      if (spec.kind === 'test') markLesson(`${spec.id}-test`, stars);
+      if (spec.kind === 'grammar') {
+        markLesson(`${spec.id}-grammar`, stars);
+        setState((s) => ({ ...s, seenGrammar: { ...s.seenGrammar, [spec.id!]: Date.now() } }));
+      }
+      if (spec.kind === 'dialogue') {
+        markLesson(`${spec.id}-dialogue`, stars);
+        setState((s) => ({ ...s, readDialogues: { ...s.readDialogues, [spec.id!]: Date.now() } }));
+      }
+      if (spec.kind === 'placement') applyPlacement(spec.id);
+    }
+    addXp(xp, seconds, st.answers, st.correct);
+    const ach = evaluateAchievements();
+    playSound('complete');
+    setDone({ xp, acc, seconds, stars, passed, achievements: ach });
+  }, [spec]);
+
+  const next = useCallback(() => {
+    setResult(null);
+    setReady(false);
+    checkFn.current = null;
+    if (pos + 1 >= queue.length) finishSession();
+    else setPos((p) => p + 1);
+  }, [pos, queue.length, finishSession]);
+
+  const handleResult = useCallback(
+    (r: Result) => {
+      if (!item) return;
+      const st = stats.current;
+      if (!r.ungraded && item.ex.kind !== 'intro') {
+        st.answers++;
+        if (r.correct) st.correct++;
+        if (!item.retry) {
+          st.graded++;
+          if (r.correct) st.firstCorrect++;
+        }
+        st.combo = r.correct ? st.combo + 1 : 0;
+        st.maxCombo = Math.max(st.maxCombo, st.combo);
+        // SRS: nur einmal pro Wort und Sitzung beim ersten Versuch zählen
+        for (const w of exerciseWords(item.ex)) {
+          const key = w;
+          if (item.retry || recorded.current.has(key)) continue;
+          if (spec.kind === 'lesson' && spec.introduce?.includes(w)) continue; // neue Wörter erst nach der Lektion
+          if (!getState().srs[w]) continue;
+          recorded.current.add(key);
+          recordAnswer(w, r.correct, item.ex.kind === 'mc' && item.ex.mode === 'meaning' ? 'weak' : 'normal');
+        }
+        if (!r.correct && !item.retry) {
+          setQueue((q) => [...q, { ex: item.ex, retry: true, key: q.length + 1000 }]);
+        }
+        playSound(r.correct ? 'correct' : 'wrong');
+        if (!r.correct) vibrate(80);
+      }
+      if (r.skipFeedback) {
+        next();
+        return;
+      }
+      setResult(r);
+      if (r.speakText && getState().settings.autoplay) void speak(r.speakText);
+    },
+    [item, next, spec],
+  );
+
+  const onCheck = () => {
+    if (result) return next();
+    if (!checkFn.current) return;
+    handleResult(checkFn.current());
+  };
+
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && !(e.target instanceof HTMLInputElement && !result)) {
+        if (result || ready) {
+          e.preventDefault();
+          onCheck();
+        }
+      }
+    };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  });
+
+  useEffect(() => () => stopSpeaking(), []);
+
+  if (done) return <SessionDone spec={spec} done={done} onExit={onExit} onRestart={onRestart} />;
+  if (!item) return null;
+
+  const progress = pos / total;
+  const ex = item.ex;
+  const selfManaged = ex.kind === 'match' || ex.kind === 'write' || ex.kind === 'speak';
+
+  return (
+    <div className="session">
+      <div className="session-top">
+        <button className="icon-btn" onClick={() => (pos > 0 ? setConfirmExit(true) : onExit())} aria-label="Beenden">
+          <Icon name="close" />
+        </button>
+        <ProgressBar value={progress} />
+        {stats.current.combo >= 3 && <span className="combo">🔥 {stats.current.combo}</span>}
+      </div>
+      {item.retry && <div className="retry-tag">Noch einmal</div>}
+      <div className="session-body" key={item.key}>
+        <ExerciseView ex={ex} locked={!!result} setReady={setReady} registerCheck={registerCheck} finish={handleResult} />
+      </div>
+      <div className={`session-foot ${result ? (result.correct ? 'ok' : 'bad') : ''}`}>
+        {result && (
+          <div className="feedback">
+            <div className="feedback-title">
+              {result.ungraded ? '👍 Weiter so!' : result.correct ? pickPraise() : 'Nicht ganz …'}
+              {result.speakText && <AudioButton text={result.speakText} size="sm" />}
+            </div>
+            {result.solution && <div className="feedback-solution">{result.solution}</div>}
+            {result.note && <div className="feedback-note">{result.note}</div>}
+          </div>
+        )}
+        {(!selfManaged || result) && (
+          <button className={`btn btn-primary btn-block ${result && !result.correct ? 'btn-danger' : ''}`} disabled={!result && !ready} onClick={onCheck}>
+            {result ? 'Weiter' : ex.kind === 'intro' ? 'Verstanden' : 'Prüfen'}
+          </button>
+        )}
+      </div>
+      {confirmExit && (
+        <Modal onClose={() => setConfirmExit(false)}>
+          <h2>Wirklich beenden?</h2>
+          <p className="muted">Dein Fortschritt in dieser Lektion geht verloren.</p>
+          <div className="modal-actions">
+            <button className="btn" onClick={() => setConfirmExit(false)}>
+              Weiterlernen
+            </button>
+            <button className="btn btn-danger" onClick={onExit}>
+              Beenden
+            </button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+const PRAISE = ['Richtig! 🎉', 'Super! ✨', 'Sehr gut! 👏', 'Klasse! 💪', '太好了！', 'Genau! ✅', '对！'];
+const pickPraise = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
+
+function fmtTime(s: number) {
+  const m = Math.floor(s / 60);
+  return `${m}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function SessionDone({ spec, done, onExit, onRestart }: { spec: SessionSpec; done: { xp: number; acc: number; seconds: number; stars: number; passed: boolean; achievements: Achievement[] }; onExit: () => void; onRestart?: () => void }) {
+  const failed = !done.passed;
+  return (
+    <div className="session-done">
+      <div className="done-emoji">{failed ? '💪' : done.stars === 3 ? '🏆' : done.stars === 2 ? '🎉' : '👍'}</div>
+      <h1>{failed ? 'Fast geschafft!' : spec.kind === 'placement' ? 'Test bestanden!' : 'Geschafft!'}</h1>
+      <p className="muted">
+        {failed
+          ? `Du brauchst mindestens ${Math.round((spec.passMark || 0.8) * 100)} % richtige Antworten. Versuch es gleich noch einmal!`
+          : spec.title}
+      </p>
+      {!failed && (spec.kind === 'lesson' || spec.kind === 'test') && (
+        <div className="stars-big">
+          {[1, 2, 3].map((i) => (
+            <span key={i} className={i <= done.stars ? 'on' : ''}>
+              <Icon name="star" size={40} />
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="done-stats">
+        <div className="stat-box xp">
+          <div className="stat-label">XP</div>
+          <div className="stat-value">+{done.xp}</div>
+        </div>
+        <div className="stat-box acc">
+          <div className="stat-label">Treffer</div>
+          <div className="stat-value">{Math.round(done.acc * 100)} %</div>
+        </div>
+        <div className="stat-box time">
+          <div className="stat-label">Zeit</div>
+          <div className="stat-value">{fmtTime(done.seconds)}</div>
+        </div>
+      </div>
+      {spec.introduce && !failed && (
+        <div className="done-words card">
+          <div className="small muted">Neue Wörter</div>
+          <div className="chips">
+            {spec.introduce.map((w) => (
+              <span key={w} className="chip" onClick={() => void speak(w)}>
+                <span className="hz">{w}</span> <span className="small muted">{shortGloss(WORDS[w].g)}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+      {done.achievements.length > 0 && (
+        <div className="done-ach">
+          {done.achievements.map((a) => (
+            <div key={a.id} className="ach-toast">
+              <span className="ach-icon">{a.icon}</span>
+              <div>
+                <strong>Erfolg freigeschaltet: {a.title}</strong>
+                <div className="small muted">{a.desc}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="done-actions">
+        {(failed || spec.kind === 'practice' || spec.kind === 'review') && onRestart && (
+          <button className="btn btn-block" onClick={onRestart}>
+            {failed ? 'Nochmal versuchen' : 'Noch eine Runde'}
+          </button>
+        )}
+        <button className="btn btn-primary btn-block" onClick={onExit} autoFocus>
+          Weiter
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+function ExerciseView(props: ExProps) {
+  const { ex } = props;
+  switch (ex.kind) {
+    case 'intro':
+      return <IntroEx {...(props as ExProps<typeof ex>)} />;
+    case 'mc':
+      return <McEx {...(props as ExProps<typeof ex>)} />;
+    case 'match':
+      return <MatchEx {...(props as ExProps<typeof ex>)} />;
+    case 'build':
+      return <BuildEx {...(props as ExProps<typeof ex>)} />;
+    case 'fill':
+      return <FillEx {...(props as ExProps<typeof ex>)} />;
+    case 'translate':
+      return <TranslateEx {...(props as ExProps<typeof ex>)} />;
+    case 'tone':
+      return <ToneEx {...(props as ExProps<typeof ex>)} />;
+    case 'type':
+      return <TypeEx {...(props as ExProps<typeof ex>)} />;
+    case 'write':
+      return <WriteEx {...(props as ExProps<typeof ex>)} />;
+    case 'speak':
+      return <SpeakEx {...(props as ExProps<typeof ex>)} />;
+  }
+}
+
+function WordSolution({ id }: { id: string }) {
+  const w = WORDS[id];
+  return (
+    <span className="sol-word">
+      <span className="hz">{w.h}</span> <Pinyin p={w.p} /> – {w.g}
+    </span>
+  );
+}
+
+function SentenceSolution({ s }: { s: Sentence }) {
+  return (
+    <div className="sol-sentence">
+      <ChineseText tokens={s.tokens} pinyin={s.pinyin} showPinyin size="sm" />
+      <div className="sol-de">{s.de}</div>
+    </div>
+  );
+}
+
+// ---------- Einführung eines neuen Wortes ----------
+function IntroEx({ ex, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'intro' }>>) {
+  const w = WORDS[ex.word];
+  const settings = useSettings();
+  const writer = useRef<StrokeWriterHandle>(null);
+  const [charIdx, setCharIdx] = useState(0);
+  const chars = [...w.h];
+  const example = EXAMPLES[w.id]?.[0];
+  useEffect(() => {
+    setReady(true);
+    registerCheck(() => ({ correct: true, skipFeedback: true }));
+  }, [setReady, registerCheck]);
+  return (
+    <div className="ex intro">
+      <div className="ex-kicker">Neues Wort</div>
+      <div className="intro-card card">
+        <div className="intro-top">
+          <div className="intro-hz hz" lang="zh-CN">
+            {w.h}
+          </div>
+          <div className="intro-audio">
+            <AudioButton text={w.h} size="lg" autoplay={settings.autoplay} />
+            <AudioButton text={w.h} size="md" slow />
+          </div>
+        </div>
+        <Pinyin p={w.p} className="intro-py" />
+        <div className="intro-gloss">{w.g}</div>
+        {w.t !== w.h && <div className="small muted">Traditionell: <span className="hz">{w.t}</span></div>}
+        <div className="intro-strokes">
+          <StrokeWriter ref={writer} char={chars[charIdx]} size={120} mode="animate" />
+          <div className="intro-stroke-ctrl">
+            <button className="btn btn-sm" onClick={() => writer.current?.animate()}>
+              <Icon name="play" size={14} /> Strichfolge
+            </button>
+            {chars.length > 1 && (
+              <div className="seg">
+                {chars.map((c, i) => (
+                  <button key={i} className={i === charIdx ? 'on' : ''} onClick={() => setCharIdx(i)}>
+                    {c}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+        {example && (
+          <div className="intro-example">
+            <div className="row">
+              <ChineseText tokens={example.tokens} pinyin={example.pinyin} size="sm" highlight={[w.id]} />
+              <AudioButton text={sentenceText(example)} size="sm" />
+            </div>
+            <div className="small muted">{example.de}</div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------- Multiple Choice ----------
+function McEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'mc' }>>) {
+  const settings = useSettings();
+  const w = WORDS[ex.word];
+  const [sel, setSel] = useState<string | null>(null);
+  useEffect(() => {
+    setReady(sel !== null);
+    registerCheck(
+      sel === null
+        ? null
+        : () => ({
+            correct: sel === ex.answer,
+            solution: <WordSolution id={ex.word} />,
+            speakText: ex.mode !== 'listen' ? w.h : undefined,
+          }),
+    );
+  }, [sel, ex, w, setReady, registerCheck]);
+
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (locked) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= ex.options.length) setSel(ex.options[n - 1]);
+    };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [ex, locked]);
+
+  let prompt: ReactNode;
+  let title: string;
+  if (ex.mode === 'meaning') {
+    title = 'Was bedeutet das?';
+    prompt = (
+      <div className="prompt-word">
+        <span className="hz prompt-hz" lang="zh-CN">{w.h}</span>
+        {settings.showPinyin && <Pinyin p={w.p} />}
+        <AudioButton text={w.h} autoplay={settings.autoplay} />
+      </div>
+    );
+  } else if (ex.mode === 'hanzi') {
+    title = 'Wähle das richtige Wort';
+    prompt = <div className="prompt-de">„{w.g}“</div>;
+  } else if (ex.mode === 'listen') {
+    title = 'Was hörst du?';
+    prompt = (
+      <div className="prompt-listen">
+        <AudioButton text={w.h} size="xl" autoplay />
+        <AudioButton text={w.h} size="md" slow />
+      </div>
+    );
+  } else {
+    title = 'Wie spricht man das aus?';
+    prompt = (
+      <div className="prompt-word">
+        <span className="hz prompt-hz" lang="zh-CN">{w.h}</span>
+        <div className="muted">{shortGloss(w.g)}</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="ex">
+      <h2 className="ex-title">{title}</h2>
+      {prompt}
+      <div className={`options ${ex.mode === 'meaning' ? 'options-text' : 'options-grid'}`}>
+        {ex.options.map((o, i) => {
+          const isAns = o === ex.answer;
+          const cls = locked ? (isAns ? 'correct' : o === sel ? 'wrong' : 'dim') : o === sel ? 'selected' : '';
+          let label: ReactNode;
+          if (ex.mode === 'meaning') label = WORDS[o].g;
+          else if (ex.mode === 'pinyin') label = <Pinyin p={o} colored={locked} />;
+          else
+            label = (
+              <>
+                <span className="hz opt-hz" lang="zh-CN">{WORDS[o].h}</span>
+                {settings.showPinyin && ex.mode === 'hanzi' && <span className="opt-py">{WORDS[o].p}</span>}
+                {locked && <span className="opt-py">{shortGloss(WORDS[o].g)}</span>}
+              </>
+            );
+          return (
+            <button
+              key={o + i}
+              className={`option ${cls}`}
+              disabled={locked}
+              onClick={() => {
+                setSel(o);
+                playSound('tap');
+                if (ex.mode === 'hanzi' && settings.autoplay) void speak(WORDS[o].h);
+              }}
+            >
+              <span className="opt-num">{i + 1}</span>
+              <span className="opt-label">{label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ---------- Paare zuordnen ----------
+function MatchEx({ ex, finish }: ExProps<Extract<Exercise, { kind: 'match' }>>) {
+  const settings = useSettings();
+  const left = useMemo(() => shuffle(ex.words), [ex.words]);
+  const right = useMemo(() => shuffle(ex.words), [ex.words]);
+  const [selL, setSelL] = useState<string | null>(null);
+  const [selR, setSelR] = useState<string | null>(null);
+  const [matched, setMatched] = useState<string[]>([]);
+  const [wrong, setWrong] = useState<string | null>(null);
+  const mistakes = useRef(0);
+
+  useEffect(() => {
+    if (selL && selR) {
+      if (selL === selR) {
+        playSound('match');
+        const m = [...matched, selL];
+        setMatched(m);
+        setSelL(null);
+        setSelR(null);
+        if (m.length === ex.words.length) {
+          setTimeout(() => finish({ correct: mistakes.current <= 1, note: mistakes.current ? `${mistakes.current} Fehler beim Zuordnen` : undefined }), 350);
+        }
+      } else {
+        mistakes.current++;
+        playSound('wrong');
+        setWrong(selL + '|' + selR);
+        setTimeout(() => {
+          setWrong(null);
+          setSelL(null);
+          setSelR(null);
+        }, 500);
+      }
+    }
+  }, [selL, selR, matched, ex.words.length, finish]);
+
+  return (
+    <div className="ex">
+      <h2 className="ex-title">Finde die Paare</h2>
+      <div className="match">
+        <div className="match-col">
+          {left.map((w) => (
+            <button
+              key={w}
+              className={`match-item ${matched.includes(w) ? 'done' : ''} ${selL === w ? 'selected' : ''} ${wrong?.startsWith(w + '|') ? 'shake' : ''}`}
+              disabled={matched.includes(w)}
+              onClick={() => {
+                setSelL(w);
+                if (settings.autoplay) void speak(WORDS[w].h);
+              }}
+            >
+              <span className="hz" lang="zh-CN">{WORDS[w].h}</span>
+              {settings.showPinyin && <span className="opt-py">{WORDS[w].p}</span>}
+            </button>
+          ))}
+        </div>
+        <div className="match-col">
+          {right.map((w) => (
+            <button
+              key={w}
+              className={`match-item de ${matched.includes(w) ? 'done' : ''} ${selR === w ? 'selected' : ''} ${wrong?.endsWith('|' + w) ? 'shake' : ''}`}
+              disabled={matched.includes(w)}
+              onClick={() => setSelR(w)}
+            >
+              {shortGloss(WORDS[w].g)}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Satz bauen ----------
+function tokenPinyin(s: Sentence, t: string) {
+  const i = s.tokens.indexOf(t);
+  if (i >= 0) return s.pinyin[i];
+  return lookup(t)?.p || '';
+}
+
+function BuildEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'build' }>>) {
+  const settings = useSettings();
+  const bank = useMemo(() => ex.bank.map((t, i) => ({ t, i })), [ex.bank]);
+  const [chosen, setChosen] = useState<number[]>([]);
+  const s = ex.sentence;
+  const isZh = ex.mode !== 'de';
+  const norm = (x: string) => x.toLowerCase().replace(/[.,!?;:„“"'…]/g, '');
+
+  useEffect(() => {
+    setReady(chosen.length > 0);
+    registerCheck(
+      chosen.length === 0
+        ? null
+        : () => {
+            const given = chosen.map((i) => bank[i].t);
+            const correct = isZh ? given.join('') === ex.answer.join('') : norm(given.join(' ')) === norm(ex.answer.join(' '));
+            return { correct, solution: <SentenceSolution s={s} />, speakText: ex.mode === 'de' ? undefined : sentenceText(s) };
+          },
+    );
+  }, [chosen, bank, ex, s, isZh, setReady, registerCheck]);
+
+  const tap = (i: number) => {
+    if (locked) return;
+    playSound('tap');
+    if (chosen.includes(i)) setChosen(chosen.filter((c) => c !== i));
+    else {
+      setChosen([...chosen, i]);
+      if (isZh && settings.autoplay && ex.mode !== 'listen') void speak(bank[i].t);
+    }
+  };
+
+  const chip = (i: number) => {
+    const t = bank[i].t;
+    return (
+      <span className="chip-inner">
+        <span className={isZh ? 'hz' : ''} lang={isZh ? 'zh-CN' : 'de'}>
+          {t}
+        </span>
+        {isZh && settings.showPinyin && ex.mode !== 'listen' && <span className="chip-py">{tokenPinyin(s, t)}</span>}
+      </span>
+    );
+  };
+
+  return (
+    <div className="ex">
+      <h2 className="ex-title">{ex.mode === 'zh' ? 'Übersetze ins Chinesische' : ex.mode === 'de' ? 'Übersetze ins Deutsche' : 'Schreibe, was du hörst'}</h2>
+      {ex.mode === 'zh' && <div className="prompt-de">„{s.de}“</div>}
+      {ex.mode === 'de' && (
+        <div className="prompt-sentence">
+          <AudioButton text={sentenceText(s)} autoplay={settings.autoplay} />
+          <ChineseText tokens={s.tokens} pinyin={s.pinyin} size="md" />
+        </div>
+      )}
+      {ex.mode === 'listen' && (
+        <div className="prompt-listen">
+          <AudioButton text={sentenceText(s)} size="xl" autoplay />
+          <AudioButton text={sentenceText(s)} size="md" slow />
+        </div>
+      )}
+      <div className="build-answer">
+        {chosen.map((i) => (
+          <button key={i} className="chip chip-btn placed" onClick={() => tap(i)} disabled={locked}>
+            {chip(i)}
+          </button>
+        ))}
+        {!chosen.length && <span className="build-placeholder">Tippe die Wörter in der richtigen Reihenfolge an</span>}
+      </div>
+      <div className="build-bank">
+        {bank.map(({ i }) => (
+          <button key={i} className={`chip chip-btn ${chosen.includes(i) ? 'used' : ''}`} onClick={() => tap(i)} disabled={locked || chosen.includes(i)}>
+            {chip(i)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ---------- Lückentext ----------
+function FillEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'fill' }>>) {
+  const settings = useSettings();
+  const s = ex.sentence;
+  const answer = s.tokens[ex.gap];
+  const [sel, setSel] = useState<string | null>(null);
+  useEffect(() => {
+    setReady(sel !== null);
+    registerCheck(sel === null ? null : () => ({ correct: sel === answer, solution: <SentenceSolution s={s} />, speakText: sentenceText(s) }));
+  }, [sel, answer, s, setReady, registerCheck]);
+  return (
+    <div className="ex">
+      <h2 className="ex-title">Fülle die Lücke</h2>
+      <div className="prompt-sentence">
+        <ChineseText tokens={s.tokens} pinyin={s.pinyin} hideIndex={locked ? undefined : ex.gap} size="lg" highlight={locked ? [answer] : undefined} />
+      </div>
+      <div className="prompt-de small">„{s.de}“</div>
+      <div className="options options-grid">
+        {ex.options.map((o, i) => (
+          <button
+            key={o}
+            className={`option ${locked ? (o === answer ? 'correct' : o === sel ? 'wrong' : 'dim') : o === sel ? 'selected' : ''}`}
+            disabled={locked}
+            onClick={() => {
+              setSel(o);
+              playSound('tap');
+            }}
+          >
+            <span className="opt-num">{i + 1}</span>
+            <span className="opt-label">
+              <span className="hz opt-hz" lang="zh-CN">{o}</span>
+              {settings.showPinyin && <span className="opt-py">{WORDS[o]?.p}</span>}
+              {locked && <span className="opt-py">{WORDS[o] && shortGloss(WORDS[o].g)}</span>}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ---------- Übersetzung wählen ----------
+function TranslateEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'translate' }>>) {
+  const settings = useSettings();
+  const s = ex.sentence;
+  const [sel, setSel] = useState<string | null>(null);
+  useEffect(() => {
+    setReady(sel !== null);
+    registerCheck(sel === null ? null : () => ({ correct: sel === ex.answer, solution: <SentenceSolution s={s} /> }));
+  }, [sel, ex, s, setReady, registerCheck]);
+  return (
+    <div className="ex">
+      <h2 className="ex-title">Was bedeutet der Satz?</h2>
+      <div className="prompt-sentence">
+        <AudioButton text={sentenceText(s)} autoplay={settings.autoplay} />
+        <ChineseText tokens={s.tokens} pinyin={s.pinyin} size="lg" />
+      </div>
+      <div className="options options-text">
+        {ex.options.map((o, i) => (
+          <button
+            key={o}
+            className={`option ${locked ? (o === ex.answer ? 'correct' : o === sel ? 'wrong' : 'dim') : o === sel ? 'selected' : ''}`}
+            disabled={locked}
+            onClick={() => {
+              setSel(o);
+              playSound('tap');
+            }}
+          >
+            <span className="opt-num">{i + 1}</span>
+            <span className="opt-label">{o}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ---------- Töne erkennen ----------
+function ToneEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'tone' }>>) {
+  const w = WORDS[ex.word];
+  const target = w.s.map(toneOf);
+  const [tones, setTones] = useState<(number | null)[]>(() => w.s.map(() => null));
+  useEffect(() => {
+    const complete = tones.every((t) => t !== null);
+    setReady(complete);
+    registerCheck(
+      !complete
+        ? null
+        : () => {
+            const correct = tones.every((t, i) => t === target[i] || (target[i] === 5 && t === 5));
+            return { correct, solution: <WordSolution id={w.id} />, speakText: w.h };
+          },
+    );
+  }, [tones, target, w, setReady, registerCheck]);
+  return (
+    <div className="ex">
+      <h2 className="ex-title">Welche Töne hörst du?</h2>
+      <div className="prompt-word">
+        <span className="hz prompt-hz" lang="zh-CN">{w.h}</span>
+        <div className="muted">{shortGloss(w.g)}</div>
+        <div className="row center">
+          <AudioButton text={w.h} size="lg" autoplay />
+          <AudioButton text={w.h} slow />
+        </div>
+      </div>
+      <div className="tone-rows">
+        {w.s.map((syl, i) => (
+          <div key={i} className="tone-row">
+            <div className="tone-syl">
+              <span className="hz">{[...w.h][i]}</span>
+              <span className="tone-base">{tones[i] ? applyTone(syl, tones[i]!) : stripTones(syl)}</span>
+            </div>
+            <div className="tone-btns">
+              {[1, 2, 3, 4, 5].map((t) => (
+                <button
+                  key={t}
+                  className={`tone-btn ${tones[i] === t ? 'on' : ''} ${locked && target[i] === t ? 'correct' : ''} ${locked && tones[i] === t && target[i] !== t ? 'wrong' : ''}`}
+                  style={{ ['--tc' as string]: TONE_COLORS[t] }}
+                  disabled={locked}
+                  onClick={() => {
+                    playSound('tap');
+                    setTones(tones.map((x, j) => (j === i ? t : x)));
+                  }}
+                  aria-label={`Ton ${t}`}
+                >
+                  <ToneGlyph t={t} />
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function ToneGlyph({ t }: { t: number }) {
+  const paths: Record<number, string> = { 1: 'M4 6h16', 2: 'M4 18 20 6', 3: 'M4 8l8 10 8-12', 4: 'M4 6l16 12', 5: '' };
+  return (
+    <svg width="26" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      {t === 5 ? <circle cx="12" cy="12" r="3" fill="currentColor" /> : <path d={paths[t]} />}
+    </svg>
+  );
+}
+
+// ---------- Pinyin tippen ----------
+function TypeEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'type' }>>) {
+  const settings = useSettings();
+  const w = WORDS[ex.word];
+  const [val, setVal] = useState('');
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    input.current?.focus();
+  }, []);
+  useEffect(() => {
+    setReady(val.trim().length > 0);
+    registerCheck(
+      !val.trim()
+        ? null
+        : () => {
+            const r = checkPinyin(val, w.s);
+            const strict = settings.toneInput === 'marks';
+            if (r === 'exact') return { correct: true, solution: <WordSolution id={w.id} />, speakText: w.h };
+            if (r === 'tones')
+              return {
+                correct: !strict,
+                solution: <WordSolution id={w.id} />,
+                note: strict ? 'Die Silben stimmen, aber die Töne nicht.' : 'Silben richtig – achte noch auf die Töne (z. B. „ni3hao3“).',
+                speakText: w.h,
+              };
+            return { correct: false, solution: <WordSolution id={w.id} />, speakText: w.h };
+          },
+    );
+  }, [val, w, settings.toneInput, setReady, registerCheck]);
+  return (
+    <div className="ex">
+      <h2 className="ex-title">Schreibe das Pinyin</h2>
+      <div className="prompt-word">
+        <span className="hz prompt-hz" lang="zh-CN">{w.h}</span>
+        <div className="muted">{shortGloss(w.g)}</div>
+      </div>
+      <input
+        ref={input}
+        className="text-input"
+        value={val}
+        disabled={locked}
+        onChange={(e) => setVal(e.target.value)}
+        placeholder="z. B. ni3hao3 oder nihao"
+        autoCapitalize="off"
+        autoCorrect="off"
+        autoComplete="off"
+        spellCheck={false}
+        inputMode="text"
+      />
+      <p className="small muted center">Töne mit Zahlen 1–4 nach der Silbe angeben (5 oder nichts = neutral). ü = v</p>
+    </div>
+  );
+}
+
+// ---------- Schreiben ----------
+function WriteEx({ ex, finish, locked }: ExProps<Extract<Exercise, { kind: 'write' }>>) {
+  const w = WORDS[ex.word];
+  const writer = useRef<StrokeWriterHandle>(null);
+  const [mistakes, setMistakes] = useState(0);
+  const [hints, setHints] = useState(0);
+  const size = Math.min(280, window.innerWidth - 80);
+  const idx = [...w.h].indexOf(ex.char);
+  return (
+    <div className="ex">
+      <h2 className="ex-title">Schreibe das Zeichen</h2>
+      <div className="prompt-word">
+        <div className="write-word hz" lang="zh-CN">
+          {[...w.h].map((c, i) => (
+            <span key={i} className={i === idx ? 'target' : ''}>
+              {i === idx ? '？' : c}
+            </span>
+          ))}
+        </div>
+        <Pinyin p={w.p} />
+        <div className="muted">{shortGloss(w.g)}</div>
+      </div>
+      <div className="write-area">
+        <StrokeWriter
+          ref={writer}
+          char={ex.char}
+          size={size}
+          mode="quiz"
+          outline={hints > 0}
+          onStroke={(_left, mistake) => mistake && setMistakes((m) => m + 1)}
+          onQuizComplete={(total) => {
+            void speak(w.h);
+            setTimeout(() => finish({ correct: total + hints * 2 <= 4, solution: <WordSolution id={w.id} />, note: total ? `${total} Fehlstriche` : 'Perfekt geschrieben!' }), 600);
+          }}
+        />
+      </div>
+      {!locked && (
+        <div className="row center gap">
+          <button
+            className="btn btn-sm"
+            onClick={() => {
+              setHints((h) => h + 1);
+              writer.current?.hint();
+              setTimeout(() => writer.current?.quiz(), 2200);
+            }}
+          >
+            <Icon name="eye" size={16} /> Zeigen
+          </button>
+          <button className="btn btn-sm" onClick={() => finish({ correct: true, ungraded: true, skipFeedback: true })}>
+            Überspringen
+          </button>
+        </div>
+      )}
+      {mistakes > 0 && !locked && <p className="small muted center">Fehlstriche: {mistakes} – nach 2 Fehlern erscheint ein Hinweis.</p>}
+    </div>
+  );
+}
+
+// ---------- Sprechen ----------
+function similarity(a: string, b: string) {
+  const x = [...a.replace(/[^㐀-鿿]/g, '')];
+  const y = [...b.replace(/[^㐀-鿿]/g, '')];
+  if (!x.length || !y.length) return 0;
+  const dp = Array.from({ length: x.length + 1 }, () => new Array(y.length + 1).fill(0));
+  for (let i = 1; i <= x.length; i++) for (let j = 1; j <= y.length; j++) dp[i][j] = x[i - 1] === y[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+  return dp[x.length][y.length] / Math.max(x.length, y.length);
+}
+
+function SpeakEx({ ex, finish, locked }: ExProps<Extract<Exercise, { kind: 'speak' }>>) {
+  const s = ex.sentence;
+  const text = sentenceText(s);
+  const [recState, setRecState] = useState<'idle' | 'recording' | 'recorded' | 'listening'>('idle');
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [heard, setHeard] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const recorder = useRef<MediaRecorder | null>(null);
+  const canRecord = typeof window !== 'undefined' && 'MediaRecorder' in window && !!navigator.mediaDevices?.getUserMedia;
+  const canRecognize = !!getRecognition() && navigator.onLine;
+
+  useEffect(() => () => {
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
+  }, [audioUrl]);
+
+  const startRecording = async () => {
+    setErr(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const chunks: Blob[] = [];
+      const mr = new MediaRecorder(stream);
+      mr.ondataavailable = (e) => chunks.push(e.data);
+      mr.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+        setAudioUrl(URL.createObjectURL(blob));
+        setRecState('recorded');
+      };
+      recorder.current = mr;
+      mr.start();
+      setRecState('recording');
+      setTimeout(() => mr.state === 'recording' && mr.stop(), 12000);
+    } catch {
+      setErr('Kein Zugriff auf das Mikrofon. Bitte erlaube den Zugriff in den Browser-Einstellungen.');
+    }
+  };
+
+  const recognize = async () => {
+    setErr(null);
+    setRecState('listening');
+    try {
+      const alts = await recognizeOnce();
+      setRecState('idle');
+      if (!alts.length) {
+        setErr('Ich habe nichts gehört. Versuch es noch einmal.');
+        return;
+      }
+      const best = alts.reduce((a, b) => (similarity(b, text) > similarity(a, text) ? b : a));
+      setHeard(best);
+      const score = similarity(best, text);
+      if (score >= 0.75) finish({ correct: true, note: `Erkannt: ${best}`, solution: <SentenceSolution s={s} /> });
+      else setErr(`Erkannt: „${best}“ (${Math.round(score * 100)} %). Versuch es noch einmal!`);
+    } catch (e) {
+      setRecState('idle');
+      setErr((e as Error).message === 'not-allowed' ? 'Mikrofon nicht erlaubt.' : 'Spracherkennung nicht verfügbar (benötigt meist Internet). Nutze die Aufnahme-Funktion.');
+    }
+  };
+
+  return (
+    <div className="ex">
+      <h2 className="ex-title">Sprich nach</h2>
+      <div className="prompt-sentence">
+        <AudioButton text={text} autoplay />
+        <AudioButton text={text} slow />
+        <ChineseText tokens={s.tokens} pinyin={s.pinyin} size="lg" showPinyin />
+      </div>
+      <div className="prompt-de small">„{s.de}“</div>
+      {!locked && (
+        <div className="speak-ctrl">
+          {canRecognize && (
+            <button className={`btn btn-primary btn-mic ${recState === 'listening' ? 'pulse' : ''}`} onClick={recognize} disabled={recState === 'listening'}>
+              <Icon name="mic" /> {recState === 'listening' ? 'Ich höre zu …' : 'Sprechen & prüfen'}
+            </button>
+          )}
+          {canRecord && (
+            <button
+              className={`btn btn-mic ${recState === 'recording' ? 'pulse rec' : ''}`}
+              onClick={() => (recState === 'recording' ? recorder.current?.stop() : void startRecording())}
+            >
+              <Icon name={recState === 'recording' ? 'stop' : 'mic'} /> {recState === 'recording' ? 'Aufnahme stoppen' : 'Aufnehmen & vergleichen'}
+            </button>
+          )}
+          {audioUrl && (
+            <div className="compare card">
+              <div className="small muted">Vergleiche deine Aussprache mit dem Original:</div>
+              <div className="row center gap">
+                <button className="btn btn-sm" onClick={() => void speak(text)}>
+                  <Icon name="speaker" size={16} /> Original
+                </button>
+                <button
+                  className="btn btn-sm"
+                  onClick={() => {
+                    stopSpeaking();
+                    void new Audio(audioUrl).play();
+                  }}
+                >
+                  <Icon name="play" size={16} /> Ich
+                </button>
+              </div>
+              <div className="row center gap">
+                <button className="btn btn-sm" onClick={() => void startRecording()}>
+                  Nochmal aufnehmen
+                </button>
+                <button className="btn btn-sm btn-primary" onClick={() => finish({ correct: true, ungraded: true, solution: <SentenceSolution s={s} /> })}>
+                  Klingt gut ✓
+                </button>
+              </div>
+            </div>
+          )}
+          {heard && <div className="small muted">Zuletzt erkannt: {heard}</div>}
+          {err && <div className="small warn">{err}</div>}
+          {!ttsSupported && <div className="small warn">Dein Browser unterstützt keine Sprachausgabe.</div>}
+          <button className="link-btn" onClick={() => finish({ correct: true, ungraded: true, skipFeedback: true })}>
+            Gerade nicht sprechen
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+

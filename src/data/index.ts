@@ -1,0 +1,121 @@
+import courseJson from './generated/course.json';
+import wordsJson from './generated/words.json';
+import syllablesJson from './generated/syllables.json';
+import strokeMapJson from './generated/strokemap.json';
+
+export interface Sentence {
+  tokens: string[];
+  pinyin: string[];
+  de: string;
+  words: string[];
+}
+export interface DialogueLine extends Sentence {
+  who: string;
+}
+export interface Dialogue {
+  title: string;
+  names: Record<string, string>;
+  lines: DialogueLine[];
+}
+export type GrammarBlock = { p: string } | { ex: Sentence } | { row: string[] };
+export interface Grammar {
+  title: string;
+  blocks: GrammarBlock[];
+}
+export interface Lesson {
+  id: string;
+  words: string[];
+  sentences: number[];
+}
+export interface Unit {
+  id: string;
+  level: number;
+  title: string;
+  subtitle: string;
+  icon: string;
+  words: string[];
+  sentences: Sentence[];
+  grammar: Grammar[];
+  dialogues: Dialogue[];
+  lessons: Lesson[];
+}
+export interface Level {
+  level: number;
+  title: string;
+  subtitle: string;
+  color: string;
+  units: string[];
+}
+export interface Word {
+  id: string;
+  h: string;
+  t: string;
+  p: string;
+  s: string[];
+  g: string;
+  en: string[];
+  lvl: number;
+  unit: string;
+}
+export interface GlossEntry {
+  h: string;
+  p: string;
+  g: string;
+}
+export interface Example {
+  tokens: string[];
+  pinyin: string[];
+  de: string;
+}
+
+const course = courseJson as unknown as { levels: Level[]; units: Unit[] };
+const wdata = wordsJson as unknown as {
+  words: Record<string, Word>;
+  glossary: Record<string, GlossEntry>;
+  examples: Record<string, Example[]>;
+};
+
+export const LEVELS: Level[] = course.levels;
+export const UNITS: Unit[] = course.units;
+export const WORDS: Record<string, Word> = wdata.words;
+export const WORD_LIST: Word[] = UNITS.flatMap((u) => u.words.map((w) => WORDS[w]));
+export const GLOSSARY: Record<string, GlossEntry> = wdata.glossary;
+export const EXAMPLES: Record<string, Example[]> = wdata.examples;
+export const SYLLABLES: Record<string, Record<string, string>> = syllablesJson as Record<string, Record<string, string>>;
+export const STROKE_MAP: Record<string, number> = strokeMapJson as Record<string, number>;
+
+const unitById = new Map(UNITS.map((u) => [u.id, u]));
+const unitIndex = new Map(UNITS.map((u, i) => [u.id, i]));
+const lessonIndex = new Map<string, { unit: Unit; index: number }>();
+UNITS.forEach((u) => u.lessons.forEach((l, i) => lessonIndex.set(l.id, { unit: u, index: i })));
+
+export const getUnit = (id: string) => unitById.get(id);
+export const getUnitIndex = (id: string) => unitIndex.get(id) ?? -1;
+export const getLessonInfo = (id: string) => lessonIndex.get(id);
+export const levelOf = (lvl: number) => LEVELS.find((l) => l.level === lvl)!;
+
+/** Alle Sätze einer Einheit (Beispielsätze + Dialogzeilen + Grammatikbeispiele) */
+export function unitSentences(u: Unit): Sentence[] {
+  return [
+    ...u.sentences,
+    ...u.dialogues.flatMap((d) => d.lines),
+    ...u.grammar.flatMap((g) => g.blocks.flatMap((b) => ('ex' in b ? [b.ex] : []))),
+  ];
+}
+
+/** Bedeutung eines beliebigen Tokens (Lernwort oder Glossar) */
+export function lookup(token: string): { h: string; p: string; g: string; word?: Word } | null {
+  const w = WORDS[token];
+  if (w) return { h: w.h, p: w.p, g: w.g, word: w };
+  const g = GLOSSARY[token];
+  if (g) return { h: g.h, p: g.p, g: g.g };
+  return null;
+}
+
+export const isPunct = (t: string) => /^[。，、？！：；“”‘’（）《》…—.,?!:;"'()~·\-]+$/u.test(t);
+
+/** Satz als zusammenhängender Text (ohne Leerzeichen) */
+export const sentenceText = (s: { tokens: string[] }) => s.tokens.join('');
+
+/** Kurze Bedeutung (erster Teil der Glosse) */
+export const shortGloss = (g: string) => g.split(/[;；]/)[0].trim();

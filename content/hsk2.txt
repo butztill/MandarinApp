@@ -1,0 +1,559 @@
+@unit h2u1 | Menschen um mich | Geschwister, Partner, sich vorstellen | 👪
+W 哥哥 | älterer Bruder
+W 姐姐 | ältere Schwester
+W 弟弟 | jüngerer Bruder
+W 妹妹 | jüngere Schwester
+W 孩子 | Kind
+W 丈夫 | Ehemann
+W 妻子 [qī zi] | Ehefrau
+W 男人 | Mann
+W 女人 | Frau
+W 大家 | alle (Leute)
+W 介绍 | vorstellen, einführen
+W 欢迎 | willkommen; begrüßen
+W 它 | es (Tier, Sache)
+W 外 | außen, draußen; fremd
+X 外国 [wài guó] | Ausland
+S 我 有 一 个 哥哥 和 两 个 妹妹 。 = Ich habe einen älteren Bruder und zwei jüngere Schwestern.
+S 你 有 姐姐 吗 ？ = Hast du eine ältere Schwester?
+S 我 弟弟 十 五 岁 。 = Mein jüngerer Bruder ist fünfzehn.
+S 他们 有 三 个 孩子 。 = Sie haben drei Kinder.
+S 她 的 丈夫 是 医生 。 = Ihr Mann ist Arzt.
+S 我 妻子 是 中国 人 。 = Meine Frau ist Chinesin.
+S 那 个 男人 是 谁 ？ = Wer ist der Mann dort?
+S 那 个 女人 是 我 的 老师 。 = Die Frau dort ist meine Lehrerin.
+S 大家 好 ！ = Hallo zusammen!
+S 我 来 介绍 一 下 ， 这 是 我 的 朋友 。 = Darf ich vorstellen, das ist mein Freund.
+S 欢迎 你 来 中国 ！ = Willkommen in China!
+S 我 有 一 个 猫 ， 它 很 小 。 = Ich habe eine Katze, sie ist sehr klein.
+S 他 是 外国 人 。 = Er ist Ausländer.
+S 欢迎 ， 欢迎 ！ 请 坐 ！ = Willkommen! Bitte setz dich!
+G Verwandtschaft
+> Im Chinesischen unterscheidet man ältere und jüngere Geschwister: 哥哥 (älterer Bruder), 弟弟 (jüngerer Bruder), 姐姐 (ältere Schwester), 妹妹 (jüngere Schwester).
+> ~ 我 有 一 个 哥哥 和 两 个 妹妹 。 = Ich habe einen älteren Bruder und zwei jüngere Schwestern.
+> Familienmitglieder werden ohne 的 verbunden: 我妻子, 她丈夫.
+G Kurz etwas tun: Verb + 一下
+> **Verb + 一下** macht eine Handlung „kurz, mal eben“ und klingt höflicher.
+> ~ 我 来 介绍 一 下 。 = Darf ich kurz vorstellen.
+> 来 vor einem Verb heißt hier: „Ich übernehme das.“
+D Das ist meine Familie | A=Anna | B=Wang Ming | C=Li Na
+B: 安娜 ， 我 来 介绍 一 下 ， 这 是 我 姐姐 。 = Anna, darf ich vorstellen, das ist meine ältere Schwester.
+A: 你 好 ！ 认识 你 很 高兴 。 = Hallo! Freut mich, dich kennenzulernen.
+C: 你 好 ！ 欢迎 你 来 中国 ！ = Hallo! Willkommen in China!
+A: 谢谢 ！ 你 有 孩子 吗 ？ = Danke! Hast du Kinder?
+C: 有 ， 我 有 一 个 女儿 。 我 丈夫 是 外国 人 。 = Ja, ich habe eine Tochter. Mein Mann ist Ausländer.
+A: 他 是 哪 国 人 ？ = Aus welchem Land kommt er?
+C: 他 也 是 德国 人 ！ = Er ist auch Deutscher!
+X 李娜 [Lǐ Nà] | Li Na (Name)
+X 一下 [yí xià] | mal kurz (nach Verb)
+
+@unit h2u2 | Mein Tag | Tagesablauf und Uhrzeiten | ⏰
+W 早上 | Morgen (früh)
+W 起床 | aufstehen
+W 洗 | waschen
+W 上班 | zur Arbeit gehen
+W 晚上 | Abend
+W 每 | jede(r/s)
+W 小时 | Stunde
+W 时间 | Zeit
+W 已经 | schon, bereits
+W 就 | gleich, schon; dann
+W 完 | fertig, beenden
+W 再 | noch einmal, wieder
+W 准备 | vorbereiten; vorhaben
+W 休息 | sich ausruhen, Pause machen
+W 正在 | gerade dabei sein
+X 半 [bàn] | halb
+X 脸 [liǎn] | Gesicht
+S 我 每 天 早上 六 点 起床 。 = Ich stehe jeden Morgen um sechs Uhr auf.
+S 起床 以后 我 洗 脸 。 = Nach dem Aufstehen wasche ich mein Gesicht.
+S 他 八 点 半 上班 。 = Er geht um halb neun zur Arbeit.
+S 我 每 天 工作 八 个 小时 。 = Ich arbeite jeden Tag acht Stunden.
+S 你 晚上 有 时间 吗 ？ = Hast du heute Abend Zeit?
+S 我 已经 吃 完 了 。 = Ich habe schon fertig gegessen.
+S 现在 已经 十 点 了 。 = Es ist schon zehn Uhr.
+S 他 五 点 就 起床 了 。 = Er ist schon um fünf aufgestanden.
+S 请 再 说 一 次 。 = Bitte sag es noch einmal.
+S 我 正在 准备 早饭 … = Ich bereite gerade das Frühstück vor …
+S 你 累 了 ， 休息 一 下 吧 。 = Du bist müde, ruh dich kurz aus.
+S 我 正在 看 书 。 = Ich lese gerade.
+S 明天 再 见 ！ = Bis morgen!
+S 我们 明天 再 学习 。 = Wir lernen morgen weiter.
+X 以后 [yǐ hòu] | nach, später
+X 早饭 [zǎo fàn] | Frühstück
+X 课 [kè] | Unterricht
+X 次 [cì] | Mal
+X 吧 [ba] | Partikel: Vorschlag
+X 累 [lèi] | müde
+G Tagesablauf: Zeit vor dem Verb
+> Die Uhrzeit steht vor dem Verb: **Subjekt + Zeit + Verb**.
+> ~ 我 每 天 早上 六 点 起床 。 = Ich stehe jeden Morgen um sechs Uhr auf.
+> 半 = halb: 八点半 = 8:30 (nicht wie im Deutschen „halb neun“ = 8:30 – Achtung, im Chinesischen heißt 八点半 wirklich 8:30!).
+G Früh oder spät: 就 und 已经…了
+> **就** betont, dass etwas früher/schneller als erwartet passiert: 他五点就起床了。
+> **已经 … 了** = „schon“: 现在已经十点了。
+> ~ 他 五 点 就 起床 了 。 = Er ist schon um fünf aufgestanden.
+> ~ 我 已经 吃 完 了 。 = Ich habe schon fertig gegessen.
+G Dauer und Verlauf
+> Dauer steht **nach** dem Verb: 工作八个小时 (acht Stunden arbeiten).
+> **正在 + Verb** = gerade dabei sein (wie 在, aber stärker).
+> ~ 我 正在 看 书 。 = Ich lese gerade.
+> **Verb + 完** = etwas zu Ende machen: 吃完, 看完, 写完.
+D Morgens | A=Mama | B=Xiaoming
+A: 小明 ， 七 点 了 ， 起床 ！ = Xiaoming, es ist sieben Uhr, aufstehen!
+B: 妈妈 ， 我 想 再 睡 一会儿 … = Mama, ich möchte noch ein bisschen schlafen …
+A: 不 行 ！ 你 八 点 有 课 。 = Nein! Du hast um acht Unterricht.
+B: 好 吧 。 早饭 准备 好 了 吗 ？ = Na gut. Ist das Frühstück fertig?
+A: 已经 准备 好 了 。 快 洗 脸 ！ = Schon fertig. Schnell, wasch dein Gesicht!
+X 睡 [shuì] | schlafen
+X 一会儿 [yí huìr] | eine Weile
+X 不行 [bù xíng] | geht nicht
+X 行 [xíng] | in Ordnung, geht
+X 快 [kuài] | schnell
+
+@unit h2u3 | Im Restaurant | Bestellen und bezahlen | 🥟
+W 服务员 | Kellner(in), Servicekraft
+W 要 | wollen, bestellen; brauchen
+W 吧 | Partikel: Vorschlag, Vermutung
+W 鸡蛋 | (Hühner-)Ei
+W 羊肉 | Lammfleisch
+W 鱼 | Fisch
+W 牛奶 | Milch
+W 咖啡 | Kaffee
+W 西瓜 | Wassermelone
+W 好吃 | lecker
+W 给 | geben; für
+W 元 | Yuan (Währung)
+W 还 | noch; außerdem
+W 一起 | zusammen
+S 服务员 ， 我们 要 两 杯 茶 。 = Bedienung, wir möchten zwei Tassen Tee.
+S 你 要 什么 ？ = Was möchtest du?
+S 我 要 一 个 鸡蛋 和 一 杯 牛奶 。 = Ich nehme ein Ei und ein Glas Milch.
+S 我们 一起 吃 饭 吧 ！ = Lass uns zusammen essen!
+S 这 个 羊肉 很 好吃 。 = Dieses Lammfleisch ist sehr lecker.
+S 你 喜欢 吃 鱼 吗 ？ = Isst du gern Fisch?
+S 我 不 喝 咖啡 ， 给 我 一 杯 茶 吧 。 = Ich trinke keinen Kaffee, gib mir bitte eine Tasse Tee.
+S 西瓜 多少 钱 一 斤 ？ = Wie viel kostet ein Pfund Wassermelone?
+S 一共 三 十 五 元 。 = Insgesamt 35 Yuan.
+S 你 还 要 什么 ？ = Möchtest du noch etwas?
+S 我 还 想 喝 一 杯 咖啡 。 = Ich möchte noch einen Kaffee trinken.
+S 我 给 你 买 了 一 个 西瓜 。 = Ich habe dir eine Wassermelone gekauft.
+S 他 还 没 吃 饭 。 = Er hat noch nicht gegessen.
+S 中国 菜 真 好吃 ！ = Chinesisches Essen ist wirklich lecker!
+X 饭 [fàn] | Essen, Mahlzeit; Reis
+X 斤 [jīn] | Pfund (500 g)
+X 一共 [yí gòng] | insgesamt
+X 真 [zhēn] | wirklich
+G Bestellen mit 要
+> **要** = „wollen, nehmen“ – direkter als 想. Im Restaurant sagt man einfach: 我要 …
+> ~ 我 要 一 个 鸡蛋 和 一 杯 牛奶 。 = Ich nehme ein Ei und ein Glas Milch.
+G Vorschläge mit 吧
+> 吧 am Satzende macht aus einem Satz einen Vorschlag („Lass uns …“) oder eine weiche Bitte.
+> ~ 我们 一起 吃 饭 吧 ！ = Lass uns zusammen essen!
+G 给 – geben und „für“
+> Als Verb: 给我一杯茶 = Gib mir eine Tasse Tee.
+> Als Präposition vor dem Verb: **给 + Person + Verb** = für jemanden etwas tun.
+> ~ 我 给 你 买 了 一 个 西瓜 。 = Ich habe dir eine Wassermelone gekauft.
+G 还 – noch
+> 还 + Verb = „noch, außerdem“. 还没 + Verb = „noch nicht“.
+> ~ 你 还 要 什么 ？ = Möchtest du noch etwas?
+> ~ 他 还 没 吃 饭 。 = Er hat noch nicht gegessen.
+D Im Restaurant | A=Kellnerin | B=Anna | C=Wang Ming
+A: 你们 好 ！ 你们 要 什么 ？ = Hallo! Was möchten Sie?
+B: 我 要 一 个 鱼 ， 还 要 米饭 。 = Ich nehme einen Fisch und dazu Reis.
+C: 我 要 羊肉 。 = Ich nehme Lammfleisch.
+A: 你们 喝 什么 ？ = Was trinken Sie?
+B: 给 我们 两 杯 茶 吧 。 = Bringen Sie uns bitte zwei Tassen Tee.
+C: 服务员 ， 多少 钱 ？ = Bedienung, wie viel macht das?
+A: 一共 九 十 八 元 。 = Insgesamt 98 Yuan.
+
+@unit h2u4 | Kleidung & Farben | Einkaufen, Größen, Preise | 👕
+W 穿 | anziehen, tragen
+W 件 | Zählwort für Kleidung, Angelegenheiten
+W 颜色 | Farbe
+W 白 | weiß
+W 黑 | schwarz; dunkel
+W 红 | rot
+W 新 | neu
+W 贵 | teuer
+W 便宜 | billig, günstig
+W 卖 | verkaufen
+W 百 | hundert
+W 千 | tausend
+W 长 | lang
+W 张 | Zählwort für flache Dinge (Tisch, Papier)
+S 你 喜欢 什么 颜色 ？ = Welche Farbe magst du?
+S 我 喜欢 红 色 。 = Ich mag Rot.
+S 这 件 衣服 太 贵 了 ！ = Dieses Kleidungsstück ist zu teuer!
+S 那 件 白 的 很 便宜 。 = Das weiße dort ist sehr günstig.
+S 你 今天 穿 的 衣服 真 漂亮 ！ = Die Kleidung, die du heute trägst, ist wirklich hübsch!
+S 我 想 买 一 件 新 衣服 。 = Ich möchte ein neues Kleidungsstück kaufen.
+S 这 件 黑 的 多少 钱 ？ = Wie viel kostet das Schwarze hier?
+S 三 百 块 。 = 300 Yuan.
+S 一 千 块 ？ 太 贵 了 ！ = 1000 Yuan? Viel zu teuer!
+S 这 个 商店 卖 衣服 。 = Dieser Laden verkauft Kleidung.
+S 她 的 头发 很 长 。 = Ihre Haare sind sehr lang.
+S 我 家 有 一 张 大 桌子 。 = Bei uns zu Hause gibt es einen großen Tisch.
+S 这 件 衣服 有 点 长 。 = Dieses Kleidungsstück ist etwas zu lang.
+X 色 [sè] | Farbe (Endung)
+X 头发 [tóu fa] | Haare
+X 有点 [yǒu diǎn] | etwas, ein bisschen (negativ)
+G Auslassen des Nomens mit 的
+> **Adjektiv + 的** kann ein Nomen ersetzen: 白的 = „das Weiße“, 新的 = „das Neue“.
+> ~ 那 件 白 的 很 便宜 。 = Das weiße dort ist sehr günstig.
+G Zählwörter 件 und 张
+> 件 für Kleidung (oben) und Angelegenheiten; 张 für flache Dinge: Tisch, Papier, Ticket, Bett.
+> ~ 我 想 买 一 件 新 衣服 。 = Ich möchte ein neues Kleidungsstück kaufen.
+> ~ 我 家 有 一 张 大 桌子 。 = Bei uns gibt es einen großen Tisch.
+G Große Zahlen
+> | 100 | 一百 yìbǎi |
+> | 250 | 两百五十 liǎngbǎi wǔshí |
+> | 1000 | 一千 yìqiān |
+> | 3800 | 三千八百 sānqiān bābǎi |
+G Ein bisschen zu …: 有点
+> **有点 + Adjektiv** drückt aus, dass etwas (unerwünscht) „etwas zu …“ ist.
+> ~ 这 件 衣服 有 点 长 。 = Dieses Kleidungsstück ist etwas zu lang.
+D Kleiderkauf | A=Verkäufer | B=Anna
+A: 欢迎 ！ 你 想 买 什么 ？ = Willkommen! Was möchten Sie kaufen?
+B: 我 想 买 一 件 衣服 。 这 件 红 的 多少 钱 ？ = Ich möchte ein Kleidungsstück kaufen. Wie viel kostet das rote?
+A: 四 百 五 十 块 。 = 450 Yuan.
+B: 太 贵 了 ！ 有 便宜 的 吗 ？ = Zu teuer! Haben Sie etwas Günstigeres?
+A: 这 件 白 的 两 百 块 。 = Das weiße hier kostet 200.
+B: 好 ， 我 要 白 的 。 = Gut, ich nehme das weiße.
+
+@unit h2u5 | Wege & Verkehr | Richtung, Entfernung, Verkehrsmittel | 🚌
+W 路 | Weg, Straße; Linie (Bus)
+W 走 | gehen, laufen
+W 到 | ankommen; bis
+W 从 | von, ab
+W 离 | entfernt von
+W 远 | weit
+W 近 | nah
+W 左边 | links
+W 右边 | rechts
+W 旁边 | neben, daneben
+W 向 | nach, in Richtung
+W 进 | hineingehen, eintreten
+W 出 | hinausgehen
+W 门 | Tür, Tor
+W 公共汽车 | Bus
+W 自行车 | Fahrrad
+W 船 | Schiff, Boot
+W 机场 | Flughafen
+S 学校 离 我 家 很 近 。 = Die Schule ist nah bei mir zu Hause.
+S 机场 离 这儿 远 吗 ？ = Ist der Flughafen weit von hier?
+S 我 从 德国 来 。 = Ich komme aus Deutschland.
+S 从 我 家 到 学校 要 十 分钟 。 = Von mir zu Hause bis zur Schule braucht man zehn Minuten.
+S 我 每 天 坐 公共汽车 上班 。 = Ich fahre jeden Tag mit dem Bus zur Arbeit.
+S 他 骑 自行车 去 学校 。 = Er fährt mit dem Fahrrad zur Schule.
+S 我们 坐 船 去 吧 ！ = Lass uns mit dem Schiff fahren!
+S 一直 走 ， 然后 向 左 走 。 = Geh geradeaus, dann nach links.
+S 银行 在 商店 旁边 。 = Die Bank ist neben dem Laden.
+S 医院 在 学校 的 右边 。 = Das Krankenhaus ist rechts von der Schule.
+S 请 进 ！ = Herein, bitte!
+S 他 出 门 了 。 = Er ist aus dem Haus gegangen.
+S 你 坐 几 路 公共汽车 ？ = Mit welcher Buslinie fährst du?
+S 我 走 路 去 。 = Ich gehe zu Fuß.
+S 我 到 了 ！ = Ich bin angekommen!
+X 骑 [qí] | reiten, (Rad) fahren
+X 一直 [yì zhí] | geradeaus; immer
+X 然后 [rán hòu] | danach, dann
+X 左 [zuǒ] | links
+X 银行 [yín háng] | Bank
+G Entfernung mit 离
+> **A 离 B + 远/近** = A ist weit von / nah bei B.
+> ~ 学校 离 我 家 很 近 。 = Die Schule ist nah bei mir zu Hause.
+G Von … bis …: 从 … 到 …
+> 从 = von (Startpunkt), 到 = bis (Ziel). Funktioniert für Orte und Zeiten.
+> ~ 从 我 家 到 学校 要 十 分钟 。 = Von mir bis zur Schule braucht man zehn Minuten.
+> ~ 我 从 德国 来 。 = Ich komme aus Deutschland.
+G Wegbeschreibung
+> 一直走 = geradeaus gehen, 向左走 = nach links gehen, 向右走 = nach rechts gehen.
+> ~ 一直 走 ， 然后 向 左 走 。 = Geh geradeaus, dann nach links.
+> Positionen: Ort + 的 + 左边/右边/旁边.
+D Wo ist die Bank? | A=Anna | B=Passant
+A: 请 问 ， 银行 在 哪儿 ？ = Entschuldigung, wo ist die Bank?
+B: 银行 在 火车站 旁边 。 = Die Bank ist neben dem Bahnhof.
+A: 离 这儿 远 吗 ？ = Ist das weit von hier?
+B: 不 远 。 一直 走 ， 然后 向 右 走 。 = Nicht weit. Geh geradeaus und dann nach rechts.
+A: 走 路 要 多 长 时间 ？ = Wie lange braucht man zu Fuß?
+B: 十 分钟 就 到 了 。 = In zehn Minuten bist du da.
+A: 谢谢 ！ = Danke!
+X 请问 [qǐng wèn] | Entschuldigung, darf ich fragen
+X 问 [wèn] | fragen
+X 右 [yòu] | rechts
+
+@unit h2u6 | Gesundheit & Sport | Körper, Krankheit, Bewegung | 🏃
+W 身体 | Körper; Gesundheit
+W 眼睛 | Auge
+W 生病 | krank werden
+W 药 | Medizin, Medikament
+W 累 | müde
+W 运动 | Sport; sich bewegen
+W 跑步 | joggen, laufen
+W 游泳 | schwimmen
+W 打篮球 | Basketball spielen
+W 踢 | treten; (Fußball) spielen
+W 高 | hoch, groß
+W 公斤 | Kilogramm
+W 笑 | lachen
+W 快 | schnell; bald
+W 慢 | langsam
+W 得 [de] | Partikel (Ergänzung: wie gut …)
+X 足球 [zú qiú] | Fußball
+X 米 [mǐ] | Meter
+S 你 身体 怎么样 ？ = Wie geht es dir gesundheitlich?
+S 我 生病 了 ， 要 吃 药 。 = Ich bin krank geworden und muss Medizin nehmen.
+S 她 的 眼睛 很 漂亮 。 = Ihre Augen sind sehr schön.
+S 今天 我 太 累 了 。 = Heute bin ich zu müde.
+S 我 每 天 早上 跑步 。 = Ich jogge jeden Morgen.
+S 你 会 游泳 吗 ？ = Kannst du schwimmen?
+S 他 喜欢 打篮球 。 = Er spielt gern Basketball.
+S 我们 去 踢 足球 吧 ！ = Lass uns Fußball spielen gehen!
+S 我 哥哥 很 高 ， 一 米 九 。 = Mein älterer Bruder ist sehr groß, 1,90 m.
+S 我 六 十 公斤 。 = Ich wiege sechzig Kilo.
+S 他 跑 得 很 快 。 = Er läuft sehr schnell.
+S 她 说 得 太 快 了 ， 我 不 懂 。 = Sie spricht zu schnell, ich verstehe nicht.
+S 请 说 慢 一 点 。 = Bitte sprich etwas langsamer.
+S 孩子 们 都 在 笑 。 = Die Kinder lachen alle.
+S 运动 对 身体 很 好 。 = Sport ist sehr gut für die Gesundheit.
+X 跑 [pǎo] | rennen, laufen
+X 懂 [dǒng] | verstehen
+X 们 [men] | Plural-Endung (Personen)
+X 对 [duì] | für, gegenüber; richtig
+G Wie gut? – Ergänzung mit 得
+> **Verb + 得 + Adjektiv** beschreibt, wie gut/schnell etwas gemacht wird.
+> ~ 他 跑 得 很 快 。 = Er läuft sehr schnell.
+> ~ 她 说 得 太 快 了 。 = Sie spricht zu schnell.
+> Mit Objekt wiederholt man das Verb: 他说汉语说得很好。
+G Etwas mehr: Adjektiv + 一点
+> **Adjektiv + 一点** = „etwas …er“ (bei Bitten und Vergleichen).
+> ~ 请 说 慢 一 点 。 = Bitte sprich etwas langsamer.
+G Krankheit und Veränderung mit 了
+> 生病了 = krank geworden (neue Situation). 吃药 = Medizin „essen“ (einnehmen).
+> ~ 我 生病 了 ， 要 吃 药 。 = Ich bin krank und muss Medizin nehmen.
+D Bist du krank? | A=Wang Ming | B=Anna
+A: 安娜 ， 你 怎么 了 ？ = Anna, was ist los?
+B: 我 生病 了 ， 很 累 。 = Ich bin krank und sehr müde.
+A: 你 吃 药 了 吗 ？ = Hast du Medizin genommen?
+B: 已经 吃 了 。 = Schon genommen.
+A: 你 休息 吧 。 明天 我们 不 去 跑步 了 。 = Ruh dich aus. Morgen gehen wir nicht joggen.
+B: 好 ， 谢谢 你 ！ = Okay, danke dir!
+
+@unit h2u7 | Schule & Lernen | Unterricht, Prüfungen, Fragen | 🎓
+W 教室 | Klassenzimmer
+W 课 | Unterricht, Lektion
+W 开始 | anfangen, beginnen
+W 考试 | Prüfung; eine Prüfung ablegen
+W 题 | Aufgabe, Frage (in Prüfung)
+W 问 | fragen
+W 问题 | Frage; Problem
+W 回答 | antworten; Antwort
+W 懂 | verstehen
+W 知道 | wissen
+W 告诉 [gào su] | mitteilen, sagen
+W 意思 | Bedeutung, Sinn
+W 错 | falsch; Fehler
+W 第一 | erste(r/s)
+W 次 | Mal
+W 帮助 | helfen; Hilfe
+X 对 [duì] | richtig; für, gegenüber
+S 我们 的 教室 很 大 。 = Unser Klassenzimmer ist sehr groß.
+S 汉语 课 几 点 开始 ？ = Wann beginnt der Chinesischunterricht?
+S 明天 有 考试 ， 我 要 准备 。 = Morgen ist eine Prüfung, ich muss mich vorbereiten.
+S 这 个 题 很 难 。 = Diese Aufgabe ist sehr schwer.
+S 我 能 问 你 一 个 问题 吗 ？ = Darf ich dir eine Frage stellen?
+S 请 回答 我 的 问题 。 = Bitte beantworte meine Frage.
+S 你 懂 了 吗 ？ = Hast du es verstanden?
+S 我 听 懂 了 。 = Ich habe es (beim Hören) verstanden.
+S 我 不 知道 他 的 名字 。 = Ich kenne seinen Namen nicht.
+S 请 告诉 我 你 的 手机 号 。 = Bitte sag mir deine Handynummer.
+S 这 个 字 是 什么 意思 ？ = Was bedeutet dieses Zeichen?
+S 对不起 ， 我 写 错 了 。 = Entschuldigung, ich habe es falsch geschrieben.
+S 这 是 我 第一 次 来 中国 。 = Das ist mein erstes Mal in China.
+S 我 去 过 北京 两 次 。 = Ich war zweimal in Peking.
+S 谢谢 你 的 帮助 ！ = Danke für deine Hilfe!
+S 老师 帮助 我们 学习 汉语 。 = Der Lehrer hilft uns, Chinesisch zu lernen.
+X 难 [nán] | schwierig
+X 手机 [shǒu jī] | Handy
+X 过 [guo] | Partikel: Erfahrung (schon einmal)
+G Ergebnis-Ergänzungen: 懂, 错, 完
+> **Verb + Ergebnis** zeigt, was die Handlung bewirkt hat:
+> 听懂 (hören → verstehen), 看懂 (lesen → verstehen), 写错 (falsch schreiben), 吃完 (aufessen).
+> ~ 我 听 懂 了 。 = Ich habe es verstanden.
+> ~ 我 写 错 了 。 = Ich habe es falsch geschrieben.
+> Verneinung mit 没: 我没听懂。 = Ich habe es nicht verstanden.
+G Erfahrung mit 过
+> **Verb + 过** = etwas schon einmal (im Leben) getan haben.
+> ~ 我 去 过 北京 两 次 。 = Ich war zweimal in Peking.
+> Verneinung: 没 + Verb + 过: 我没去过中国。
+G Ordnungszahlen und Häufigkeit
+> **第 + Zahl** = Ordnungszahl: 第一 (erste), 第二 (zweite).
+> **Zahl + 次** = Male: 一次 (einmal), 两次 (zweimal).
+> ~ 这 是 我 第一 次 来 中国 。 = Das ist mein erstes Mal in China.
+D Nach dem Unterricht | A=Anna | B=Lehrerin Li
+A: 李 老师 ， 我 能 问 您 一 个 问题 吗 ？ = Frau Li, darf ich Ihnen eine Frage stellen?
+B: 当然 可以 。 = Natürlich.
+A: 这 个 字 是 什么 意思 ？ = Was bedeutet dieses Zeichen?
+B: 这 是 “ 考试 ” 的 “ 考 ” 。 = Das ist das 考 aus „考试“ (Prüfung).
+A: 我 懂 了 ！ 明天 的 考试 难 吗 ？ = Ich verstehe! Ist die Prüfung morgen schwer?
+B: 不 难 。 你 好好 准备 吧 ！ = Nicht schwer. Bereite dich gut vor!
+X 当然 [dāng rán] | natürlich
+X 可以 [kě yǐ] | können, dürfen
+X 考 [kǎo] | prüfen
+X 好好 [hǎo hāo] | ordentlich, gut
+
+@unit h2u8 | Reisen & Wetter | Urlaub, Hotel, Wetterbericht | 🧳
+W 旅游 | reisen, Tourismus
+W 去年 | letztes Jahr
+W 票 | Ticket, Fahrkarte
+W 房间 | Zimmer
+W 找 | suchen
+W 手机 | Handy
+W 手表 | Armbanduhr
+W 报纸 | Zeitung
+W 公司 | Firma
+W 忙 | beschäftigt
+W 晴 | sonnig, klar
+W 阴 | bewölkt
+W 雪 | Schnee
+X 下雪 [xià xuě] | schneien
+S 我 喜欢 旅游 。 = Ich reise gern.
+S 去年 我 去 中国 旅游 了 。 = Letztes Jahr bin ich nach China gereist.
+S 我 已经 买 了 火车 票 。 = Ich habe schon die Zugfahrkarte gekauft.
+S 你 的 房间 在 几 层 ？ = In welchem Stockwerk ist dein Zimmer?
+S 我 在 找 我 的 手机 。 = Ich suche mein Handy.
+S 这 块 手表 是 我 爸爸 送 我 的 。 = Diese Uhr hat mir mein Vater geschenkt.
+S 我 爷爷 每 天 看 报纸 。 = Mein Opa liest jeden Tag Zeitung.
+S 他 在 一 家 外国 公司 工作 。 = Er arbeitet bei einer ausländischen Firma.
+S 我 最近 很 忙 。 = Ich bin in letzter Zeit sehr beschäftigt.
+S 今天 是 晴 天 。 = Heute ist es sonnig.
+S 明天 阴 天 ， 可能 下雨 。 = Morgen ist es bewölkt, es regnet vielleicht.
+S 北京 下雪 了 ！ = In Peking schneit es!
+X 火车 [huǒ chē] | Zug
+X 层 [céng] | Stockwerk
+X 送 [sòng] | schenken
+X 爷爷 [yé ye] | Opa (väterlicherseits)
+X 最近 [zuì jìn] | in letzter Zeit
+X 可能 [kě néng] | vielleicht, möglich
+G Vergangenheit ohne Zeitform
+> Chinesisch hat keine Zeitformen. Vergangenes erkennt man an Zeitwörtern (昨天, 去年) und an 了.
+> ~ 去年 我 去 中国 旅游 了 。 = Letztes Jahr bin ich nach China gereist.
+G Betonung mit 是 … 的
+> Mit **是 … 的** betont man bei vergangenen Ereignissen das Wann, Wo, Wie oder Wer.
+> ~ 这 块 手表 是 我 爸爸 送 我 的 。 = Diese Uhr hat mir (ausgerechnet) mein Vater geschenkt.
+G Wetter
+> 晴天 = sonniger Tag, 阴天 = bewölkter Tag, 下雨 = regnen, 下雪 = schneien.
+> ~ 明天 阴 天 ， 可能 下雨 。 = Morgen ist es bewölkt, vielleicht regnet es.
+D Im Hotel | A=Rezeption | B=Anna
+A: 您 好 ！ 欢迎 ！ = Guten Tag! Willkommen!
+B: 你 好 ， 我 要 一 个 房间 。 = Hallo, ich brauche ein Zimmer.
+A: 您 住 几 天 ？ = Wie viele Nächte bleiben Sie?
+B: 住 三 天 。 明天 天气 怎么样 ？ = Drei Tage. Wie wird das Wetter morgen?
+A: 明天 是 晴 天 ， 很 好 ！ = Morgen ist es sonnig, sehr schön!
+B: 太 好 了 ！ 我 想 去 长城 。 = Super! Ich möchte zur Großen Mauer.
+X 长城 [Cháng chéng] | Große Mauer
+
+@unit h2u9 | Feste & Freizeit | Geburtstag, Wünsche, Einladungen | 🎉
+W 生日 | Geburtstag
+W 快乐 | fröhlich, glücklich
+W 送 | schenken; bringen
+W 希望 | hoffen; Hoffnung
+W 唱歌 | singen
+W 跳舞 | tanzen
+W 玩 | spielen, Spaß haben
+W 事情 | Angelegenheit, Sache
+W 为 | für; wegen
+W 让 | lassen; jemanden veranlassen
+W 别 | nicht (Verbot), lass das
+W 着 | Partikel: andauernder Zustand
+X 礼物 [lǐ wù] | Geschenk
+X 蛋糕 [dàn gāo] | Kuchen, Torte
+X 门口 [mén kǒu] | Eingang, Tür
+S 生日 快乐 ！ = Alles Gute zum Geburtstag!
+S 今天 是 我 的 生日 。 = Heute ist mein Geburtstag.
+S 我 送 你 一 个 礼物 。 = Ich schenke dir ein Geschenk.
+S 希望 你 每 天 都 快乐 ！ = Ich wünsche dir, dass du jeden Tag glücklich bist!
+S 我们 一起 唱歌 吧 ！ = Lass uns zusammen singen!
+S 她 很 喜欢 跳舞 。 = Sie tanzt sehr gern.
+S 周末 你 想 去 哪儿 玩 ？ = Wohin möchtest du am Wochenende zum Spaß gehen?
+S 我 有 一 件 事情 想 告诉 你 。 = Ich möchte dir etwas erzählen.
+S 妈妈 为 我 做 了 一 个 蛋糕 。 = Mama hat für mich einen Kuchen gemacht.
+S 老师 让 我们 写 汉字 。 = Der Lehrer lässt uns Schriftzeichen schreiben.
+S 别 说话 ！ = Nicht reden!
+S 别 着急 。 = Keine Sorge. / Nur keine Eile.
+S 门 开 着 。 = Die Tür steht offen.
+S 他 笑 着 说 ： “ 欢迎 ！ ” = Er sagte lächelnd: „Willkommen!“
+S 她 在 门口 站 着 。 = Sie steht am Eingang.
+X 周末 [zhōu mò] | Wochenende
+X 着急 [zháo jí] | sich Sorgen machen, eilig
+X 站 [zhàn] | stehen
+G Jemanden etwas tun lassen: 让
+> **A 让 B + Verb** = A lässt/veranlasst B, etwas zu tun.
+> ~ 老师 让 我们 写 汉字 。 = Der Lehrer lässt uns Schriftzeichen schreiben.
+G Verbote mit 别
+> **别 + Verb** = „Tu das nicht!“ (wie 不要).
+> ~ 别 说话 ！ = Nicht reden!
+G Andauernder Zustand mit 着
+> **Verb + 着** beschreibt einen andauernden Zustand oder die Art, wie etwas getan wird.
+> ~ 门 开 着 。 = Die Tür steht offen.
+> ~ 他 笑 着 说 ： “ 欢迎 ！ ” = Er sagte lächelnd: „Willkommen!“
+G Wünsche ausdrücken
+> 祝你生日快乐！ = Alles Gute zum Geburtstag! – 希望 + Satz = „Ich hoffe, dass …“
+> ~ 希望 你 每 天 都 快乐 ！ = Ich hoffe, du bist jeden Tag glücklich!
+D Geburtstagsparty | A=Anna | B=Wang Ming | C=Li Na
+A: 王明 ， 生日 快乐 ！ 这 是 我 送 你 的 礼物 。 = Wang Ming, alles Gute zum Geburtstag! Das ist mein Geschenk für dich.
+B: 谢谢 ！ 你 太 好 了 ！ = Danke! Du bist so lieb!
+C: 我们 为 你 准备 了 一 个 蛋糕 ！ = Wir haben einen Kuchen für dich vorbereitet!
+B: 太 好 了 ！ 我们 一起 吃 吧 ！ = Toll! Lasst ihn uns zusammen essen!
+A: 吃 完 蛋糕 ， 我们 唱歌 、 跳舞 ！ = Nach dem Kuchen singen und tanzen wir!
+B: 好 啊 ！ = Gerne!
+X 啊 [a] | Partikel (Ausruf)
+
+@unit h2u10 | Meinungen & Vergleiche | Gründe, Vergleiche, Einschätzungen | ⚖️
+W 觉得 | finden, meinen; sich fühlen
+W 可能 | vielleicht; möglich
+W 可以 | können, dürfen
+W 因为 | weil
+W 所以 | deshalb, also
+W 但是 | aber
+W 非常 | sehr, äußerst
+W 最 | am meisten (Superlativ)
+W 真 | wirklich, echt
+W 比 | als (Vergleich); vergleichen
+S 我 觉得 汉语 不 太 难 。 = Ich finde Chinesisch nicht so schwer.
+S 你 觉得 这 个 饭馆 怎么样 ？ = Was hältst du von diesem Restaurant?
+S 他 可能 不 来 了 。 = Er kommt vielleicht nicht mehr.
+S 我 可以 坐 这儿 吗 ？ = Darf ich mich hierhin setzen?
+S 因为 下雨 了 ， 所以 我 不 去 了 。 = Weil es regnet, gehe ich nicht mehr.
+S 这 件 衣服 很 漂亮 ， 但是 太 贵 了 。 = Dieses Kleidungsstück ist sehr hübsch, aber zu teuer.
+S 北京 的 冬天 非常 冷 。 = Der Winter in Peking ist sehr kalt.
+S 你 最 喜欢 什么 颜色 ？ = Welche Farbe magst du am liebsten?
+S 这 是 我 最 好 的 朋友 。 = Das ist mein bester Freund.
+S 你 的 汉语 说 得 真 好 ！ = Du sprichst wirklich gut Chinesisch!
+S 哥哥 比 我 高 。 = Mein älterer Bruder ist größer als ich.
+S 今天 比 昨天 冷 。 = Heute ist es kälter als gestern.
+S 我 的 手机 比 你 的 贵 一 点 。 = Mein Handy ist etwas teurer als deins.
+S 火车 比 飞机 慢 多 了 。 = Der Zug ist viel langsamer als das Flugzeug.
+X 冬天 [dōng tiān] | Winter
+X 不太 [bú tài] | nicht so, nicht sehr
+G Vergleiche mit 比
+> **A 比 B + Adjektiv** = A ist …er als B. Vor dem Adjektiv steht **kein** 很!
+> ~ 哥哥 比 我 高 。 = Mein älterer Bruder ist größer als ich.
+> Unterschied angeben: **+ 一点** (etwas) oder **+ 多了** (viel).
+> ~ 我 的 手机 比 你 的 贵 一 点 。 = Mein Handy ist etwas teurer als deins.
+> ~ 火车 比 飞机 慢 多 了 。 = Der Zug ist viel langsamer als das Flugzeug.
+G Superlativ mit 最
+> **最 + Adjektiv/Verb** = am …sten.
+> ~ 你 最 喜欢 什么 颜色 ？ = Welche Farbe magst du am liebsten?
+G Gründe: 因为 … 所以 …
+> Im Chinesischen kommt der Grund meist **zuerst**: 因为 (weil) …, 所以 (deshalb) …
+> ~ 因为 下雨 了 ， 所以 我 不 去 了 。 = Weil es regnet, gehe ich nicht mehr.
+> **但是** = aber.
+D Was ist besser? | A=Anna | B=Wang Ming
+A: 你 觉得 北京 怎么样 ？ = Wie findest du Peking?
+B: 我 觉得 北京 非常 好 ， 但是 冬天 太 冷 了 。 = Ich finde Peking super, aber der Winter ist zu kalt.
+A: 北京 比 德国 冷 吗 ？ = Ist Peking kälter als Deutschland?
+B: 我 觉得 北京 比 德国 冷 一 点 。 = Ich finde, Peking ist etwas kälter als Deutschland.
+A: 你 最 喜欢 北京 的 什么 ？ = Was magst du an Peking am liebsten?
+B: 我 最 喜欢 北京 的 菜 ， 因为 真 好吃 ！ = Am liebsten mag ich das Essen in Peking, weil es so lecker ist!
