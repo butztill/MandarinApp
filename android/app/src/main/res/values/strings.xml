@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hànzì Weg</string>
+    <string name="title_activity_main">Hànzì Weg</string>
+    <string name="package_name">de.hanziweg.app</string>
+    <string name="custom_url_scheme">de.hanziweg.app</string>
+</resources>

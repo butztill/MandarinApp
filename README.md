@@ -36,33 +36,32 @@ Sie läuft als installierbare Web-App (PWA) auf Android, iPhone, Tablet und PC.
 * **Motivation**: XP, Tagesziel, Serie (Streak), 24 Erfolge, Aktivitätskalender, Niveau-Fortschritt
 * **Einstellungen**: Stimme, Geschwindigkeit, Pinyin an/aus, Übungstypen, Dunkelmodus, Sicherung exportieren/importieren
 
-## Installation aufs Handy
+## Installation aufs Handy (Android-App)
 
-1. App im Browser öffnen (siehe „Veröffentlichen“ unten).
-2. **Android (Chrome):** Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
-   **iPhone (Safari):** Teilen-Symbol → „Zum Home-Bildschirm“.
-3. Einmal öffnen, bis die Meldung „Die App ist jetzt offline verfügbar“ erscheint – danach funktioniert alles ohne Internet.
+Bei jedem Push auf `main` baut GitHub Actions automatisch eine Android-App (`.github/workflows/android.yml`) und veröffentlicht sie unter **Releases**.
+
+1. Auf dem Handy bei GitHub anmelden (Browser oder GitHub-App) und im Repository **Releases** öffnen.
+2. Die neueste Datei `HanziWeg-1.x.apk` herunterladen und öffnen.
+3. Android fragt beim ersten Mal, ob die App (Browser/Dateien) „unbekannte Apps installieren“ darf → **erlauben** → **Installieren**.
+4. **Updates:** neue APK einfach über die alte installieren – der Lernfortschritt bleibt erhalten (alle Versionen sind mit demselben Schlüssel signiert).
+
+Die App enthält alle Inhalte und funktioniert komplett offline. Vorlesen nutzt die Android-Sprachausgabe (siehe unten).
+
+### Alternativ: als Web-App
+
+Mit `npm run build` entsteht in `dist/` eine installierbare PWA, die auf jedem statischen Webspace läuft (z. B. GitHub Pages bei öffentlichem Repository – Workflow `deploy.yml` manuell starten).
 
 ### Vorlesen offline
 
 Die App nutzt die eingebaute Sprachausgabe deines Geräts. Damit sie **ohne Internet** funktioniert, muss eine chinesische Stimme installiert sein:
 
-* **Android:** Einstellungen → System → Sprache & Eingabe → Text-in-Sprache-Ausgabe → Google (Zahnrad) → *Sprachdaten installieren* → **Chinesisch (China)**
+* **Android:** In der App unter *Profil → Einstellungen → Sprachausgabe → „Stimme installieren“* – oder: Einstellungen → System → Sprache & Eingabe → Text-in-Sprache-Ausgabe → Google (Zahnrad) → *Sprachdaten installieren* → **Chinesisch (China)**
 * **iPhone/iPad:** Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → **Chinesisch (China)** → Stimme laden
 * **Windows:** Einstellungen → Zeit & Sprache → Sprache → Chinesisch (vereinfacht) hinzufügen (inkl. Sprachausgabe)
 * **macOS:** Systemeinstellungen → Bedienungshilfen → Gesprochene Inhalte → Systemstimme → Chinesisch
 
 In der App unter *Profil → Einstellungen → Sprachausgabe* kannst du die Stimme wählen und testen (Stimmen mit „offline“ funktionieren ohne Netz).
 Die automatische Spracherkennung in Sprechübungen benötigt meist Internet – offline gibt es stattdessen „Aufnehmen & vergleichen“.
-
-## Veröffentlichen (GitHub Pages)
-
-1. Diesen Branch nach `main` mergen.
-2. Im Repository: **Settings → Pages → Build and deployment → Source: „GitHub Actions“**.
-3. Der Workflow `.github/workflows/deploy.yml` baut die App und veröffentlicht sie unter
-   `https://<dein-name>.github.io/MandarinApp/`.
-
-Die App verwendet relative Pfade und Hash-Routing und funktioniert daher auf jedem statischen Webspace.
 
 ## Entwicklung
 
@@ -71,6 +70,7 @@ npm install
 npm run dev       # Entwicklungsserver
 npm run build     # Daten erzeugen + Typprüfung + Produktions-Build nach dist/
 npm run preview   # Build lokal testen
+npx cap sync android && (cd android && ./gradlew assembleRelease)   # Android-APK (Android SDK nötig)
 ```
 
 ### Kursinhalte bearbeiten

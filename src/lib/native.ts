@@ -1,0 +1,38 @@
+import { Capacitor } from '@capacitor/core';
+import { App } from '@capacitor/app';
+import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
+
+export const isNativeApp = Capacitor.isNativePlatform();
+
+/** Android-Zurück-Taste: im Verlauf zurück, auf der Startseite die App schließen */
+export function setupNative() {
+  if (!isNativeApp) return;
+  void App.addListener('backButton', () => {
+    const popover = document.querySelector('.popover-backdrop, .modal-backdrop') as HTMLElement | null;
+    if (popover) {
+      popover.click();
+      return;
+    }
+    const hash = window.location.hash.replace(/^#/, '');
+    if (!hash || hash === '/') void App.exitApp();
+    else if (/^\/(practice|read|dict|profile)$/.test(hash)) window.location.hash = '/';
+    else window.history.back();
+  });
+}
+
+/** Sicherungsdatei speichern: im Browser als Download, in der App über „Teilen“ */
+export async function saveTextFile(name: string, content: string): Promise<string> {
+  if (isNativeApp) {
+    const res = await Filesystem.writeFile({ path: name, data: content, directory: Directory.Cache, encoding: Encoding.UTF8 });
+    await Share.share({ title: name, text: 'Hànzì Weg – Sicherung', url: res.uri, dialogTitle: 'Sicherung speichern oder senden' });
+    return 'Wähle im Teilen-Menü z. B. „In Drive speichern“ oder „Dateien“.';
+  }
+  const blob = new Blob([content], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  return 'Sicherung heruntergeladen.';
+}
