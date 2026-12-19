@@ -89,7 +89,8 @@ export function basicsSession(): SessionSpec {
     { kind: 'tip', tip: 'pinyin' },
     { kind: 'tip', tip: 'tone' },
     ...toneWords.map((w) => ({ kind: 'tone' as const, word: w })),
-    ...['你', '好', '八', '是'].filter((w) => WORDS[w]).map((w) => mcExercise(w, 'pinyin', WORDS_HSK1())),
+    // nur Wörter, die vorher in den Ton-Übungen schon vorkamen
+    ...['好', '八', '是', '他'].filter((w) => WORDS[w]).map((w) => mcExercise(w, 'pinyin', WORDS_HSK1())),
   ];
   return { title: 'Grundlagen: Pinyin & Töne', kind: 'basics', id: 'h1u1', exercises: ex };
 }

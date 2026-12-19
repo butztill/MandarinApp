@@ -10,7 +10,7 @@ import { recordAnswer, introduceWords } from '../lib/srs';
 import { addXp, markLesson, setState, useSettings, getState, markToday, addMistake, resolveMistake, pauseListening, markTipSeen } from '../lib/store';
 import { applyPlacement } from '../lib/progress';
 import { evaluateAchievements, type Achievement } from '../lib/achievements';
-import { checkPinyin, stripTones, toneOf, applyTone, TONE_COLORS } from '../lib/pinyin';
+import { checkPinyin, stripTones, toneOf, applyTone, splitSyllables, TONE_COLORS } from '../lib/pinyin';
 
 export interface Result {
   correct: boolean;
@@ -849,6 +849,11 @@ function McEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise,
         <span className="hz prompt-hz" lang="zh-CN">{w.h}</span>
         {locked && <Pinyin p={w.p} />}
         <div className="muted">{shortGloss(w.g)}</div>
+        <div className="row center">
+          <AudioButton text={w.h} size="lg" autoplay />
+          <AudioButton text={w.h} slow />
+        </div>
+        {!locked && <div className="small muted hint-line">Hör genau hin: Welcher Ton passt? Die Linien unter den Antworten zeigen den Tonverlauf.</div>}
       </div>
     );
   }
@@ -863,7 +868,17 @@ function McEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise,
           const cls = locked ? (isAns ? 'correct' : o === sel ? 'wrong' : 'dim') : o === sel ? 'selected' : '';
           let label: ReactNode;
           if (ex.mode === 'meaning') label = WORDS[o].g;
-          else if (ex.mode === 'pinyin') label = <Pinyin p={o} colored={locked} />;
+          else if (ex.mode === 'pinyin')
+            label = (
+              <>
+                <Pinyin p={o} colored={locked} />
+                <span className="opt-tones" aria-hidden>
+                  {o.split(/\s+/).flatMap(splitSyllables).map((syl, j) => (
+                    <ToneGlyph key={j} t={toneOf(syl)} />
+                  ))}
+                </span>
+              </>
+            );
           else
             label = (
               <>
