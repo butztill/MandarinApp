@@ -1,0 +1,55 @@
+{
+  "name": "hanzi-weg-desktop",
+  "productName": "Hanzi Weg",
+  "version": "1.0.0",
+  "description": "Hànzì Weg – Chinesisch lernen (HSK 1–4)",
+  "author": "Hanzi Weg",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "prepare-app": "rm -rf app && cp -r ../dist app",
+    "start": "npm run prepare-app && electron .",
+    "dist": "npm run prepare-app && electron-builder --linux AppImage --publish never"
+  },
+  "dependencies": {
+    "sherpa-onnx-node": "2.0.4"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "de.hanziweg.app",
+    "productName": "Hanzi Weg",
+    "artifactName": "HanziWeg-${version}-x86_64.${ext}",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "app/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/sherpa-onnx-*/**"
+    ],
+    "extraResources": [
+      {
+        "from": "voice",
+        "to": "voice"
+      }
+    ],
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Education",
+      "icon": "icon.png",
+      "synopsis": "Chinesisch lernen – HSK 1–4, offline"
+    },
+    "publish": null
+  },
+  "homepage": "https://github.com/butztill/MandarinApp"
+}

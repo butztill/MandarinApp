@@ -4,6 +4,7 @@ import { registerSW } from 'virtual:pwa-register';
 import App from './App';
 import './styles.css';
 import { isNativeApp, setupNative } from './lib/native';
+import { initSync } from './lib/sync';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -12,9 +13,10 @@ createRoot(document.getElementById('root')!).render(
 );
 
 setupNative();
+initSync();
 
 // In der Android-App liegen alle Dateien lokal – kein Service Worker nötig
-if ('serviceWorker' in navigator && !isNativeApp) {
+if ('serviceWorker' in navigator && !isNativeApp && !('hanziDesktop' in window)) {
   registerSW({
     immediate: true,
     onOfflineReady() {

@@ -66,6 +66,16 @@ Die App nutzt die eingebaute Sprachausgabe deines Geräts. Damit sie **ohne Inte
 In der App unter *Profil → Einstellungen → Sprachausgabe* kannst du die Stimme wählen und testen (Stimmen mit „offline“ funktionieren ohne Netz).
 Die automatische Spracherkennung in Sprechübungen benötigt meist Internet – offline gibt es stattdessen „Aufnehmen & vergleichen“.
 
+## Linux-App (PC)
+
+Jedes Release enthält zusätzlich `HanziWeg-1.x.0-x86_64.AppImage`: herunterladen, ausführbar machen (`chmod +x`) und starten. Die Desktop-App (`desktop/`, Electron) bringt eine eingebaute Offline-Stimme mit (sherpa-onnx, Matcha-TTS „zh-baker“), da Linux meist keine chinesische Sprachausgabe hat. Spracherkennung (Sprechübungen) gibt es am PC nicht – dort bewertet man sich selbst.
+
+Lokal bauen: `npm run build && desktop/fetch-voice.sh && cd desktop && npm ci && npm run dist`
+
+## Synchronisierung
+
+Einstellungen → Synchronisierung: einen GitHub-Token mit der Berechtigung `gist` eintragen (auf allen Geräten denselben). Der Lernstand wird in einem privaten Gist (`hanzi-weg-sync.json`) gespeichert und per 3-Wege-Merge zusammengeführt (`src/lib/sync.ts`): XP und Statistiken werden addiert, bei Wörtern gewinnt die neueste Wiederholung, Löschungen (Merkliste, erledigte Fehler) bleiben erhalten. Der Token liegt nur im lokalen Speicher und nie in Sicherungsdateien.
+
 ## Entwicklung
 
 ```bash
