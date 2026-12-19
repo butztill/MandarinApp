@@ -2338,3 +2338,7 @@ ul.plain li {
 .char-meaning {
   text-align: center;
 }
+
+.opt-tones { display: flex; justify-content: center; gap: 2px; margin-top: 4px; opacity: .65; }
+.opt-tones svg { width: 18px; height: 16px; }
+.hint-line { margin-top: 8px; text-align: center; max-width: 320px; }
