@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LEVELS } from '../data';
-import { useAppState, dayKey, updateSettings, exportState, importState, resetState, useSettings, type Settings } from '../lib/store';
+import { useAppState, dayKey, updateSettings, exportState, importState, resetState, setState, useSettings, type Settings } from '../lib/store';
 import { wordsLearnedByLevel, unitComplete } from '../lib/progress';
 import { ACHIEVEMENTS } from '../lib/achievements';
 import { navigate, back } from '../lib/router';
@@ -142,6 +142,7 @@ function Toggle({ label, desc, value, onChange }: { label: string; desc?: string
 
 export function SettingsScreen() {
   const st = useSettings();
+  const listenPaused = useAppState((x) => x.listenPausedUntil || 0);
   const [voices, setVoices] = useState(chineseVoices());
   const [confirmReset, setConfirmReset] = useState(false);
   const [msg, setMsg] = useState('');
@@ -232,10 +233,27 @@ export function SettingsScreen() {
         <h3>Lernen</h3>
         <Toggle label="Pinyin anzeigen" desc="Lautschrift über den Schriftzeichen" value={st.showPinyin} onChange={(v) => set({ showPinyin: v })} />
         <Toggle label="Hörübungen" desc="Aufgaben, bei denen du nur hörst" value={st.listeningExercises} onChange={(v) => set({ listeningExercises: v })} />
+        {listenPaused > Date.now() && (
+          <div className="row between small">
+            <span className="muted">Hörübungen pausiert bis {new Date(listenPaused).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</span>
+            <button className="btn btn-sm" onClick={() => setState((x) => ({ ...x, listenPausedUntil: 0 }))}>
+              Fortsetzen
+            </button>
+          </div>
+        )}
         <Toggle label="Schreibübungen" desc="Schriftzeichen mit dem Finger schreiben" value={st.writingExercises} onChange={(v) => set({ writingExercises: v })} />
         <Toggle label="Sprechübungen" desc="Nachsprechen mit Aufnahme/Spracherkennung" value={st.speakingExercises} onChange={(v) => set({ speakingExercises: v })} />
         <Toggle label="Töne beim Pinyin-Tippen verlangen" desc="Aus: Silben ohne Töne zählen als richtig" value={st.toneInput === 'marks'} onChange={(v) => set({ toneInput: v ? 'marks' : 'free' })} />
         <Toggle label="Soundeffekte" value={st.sounds} onChange={(v) => set({ sounds: v })} />
+        <div className="row between small setting">
+          <span>
+            <span className="setting-label">Erklärungen erneut zeigen</span>
+            <span className="tiny muted block">Die „Kurz erklärt“-Karten vor jedem Aufgabentyp</span>
+          </span>
+          <button className="btn btn-sm" onClick={() => { setState((x) => ({ ...x, seenTips: {} })); setMsg('Erklärungen werden wieder angezeigt.'); }}>
+            Zurücksetzen
+          </button>
+        </div>
         <Toggle label="Alle Einheiten freischalten" desc="Frei durch den Kurs springen" value={st.unlockAll} onChange={(v) => set({ unlockAll: v })} />
       </div>
 

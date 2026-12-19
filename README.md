@@ -22,7 +22,10 @@ Sie läuft als installierbare Web-App (PWA) auf Android, iPhone, Tablet und PC.
 
 ## Funktionen
 
-* **Kurs mit Lernpfad**: Lektionen → Grammatik → Dialog → Einheitentest; Einstufungstest zum Überspringen
+* **Kurs mit Lernpfad**: Grundlagen-Lektion (Pinyin & Töne) → Lektionen → Grammatik → Dialog → Einheitentest; Einstufungstest zum Überspringen
+* **„Kurz erklärt“-Karten**: Vor jedem neuen Aufgabentyp erklärt die App, wie er funktioniert
+* **Zeichen-Aufschlüsselung**: Bei jedem Wort steht, was die einzelnen Zeichen bedeuten (z. B. 你们 = 你 du + 们 Mehrzahl)
+* **„Kann gerade nicht hören“** pausiert Hörübungen für 15 Minuten
 * **10 Übungstypen**: neue Wörter, Bedeutung wählen, Zeichen wählen, Hörverständnis, Pinyin/Töne erkennen, Paare zuordnen, Sätze bauen (Chinesisch & Deutsch), Diktat, Lückentext, Übersetzung, Pinyin tippen, **Zeichen mit dem Finger schreiben**, **Sprechen** (Aufnahme & Vergleich, Spracherkennung wenn verfügbar)
 * **Vorlesen** aller Wörter und Sätze (normal & langsam) über die Sprachausgabe des Geräts
 * **Spaced Repetition** (SM‑2): Wiederholungen genau dann, wenn du sie brauchst, plus klassische Karteikarten
@@ -92,7 +95,7 @@ D Dialogtitel | A=Wang Ming | B=Anna
 A: 你 好 ！ = Hallo!
 ```
 
-Geschichten stehen in `content/stories.txt` (`@story id | Stufe | Titel | Icon | Einheit`, dazu `S`-Sätze und `Q Frage | richtig | falsch | falsch`).
+Bedeutungen einzelner Zeichen stehen in `content/chars-de.txt` (`字 = Bedeutung`). Geschichten stehen in `content/stories.txt` (`@story id | Stufe | Titel | Icon | Einheit`, dazu `S`-Sätze und `Q Frage | richtig | falsch | falsch`).
 
 `npm run data` (läuft automatisch bei `dev`/`build`) prüft alle Sätze (unbekannte Wörter, Reihenfolge), erzeugt Pinyin mit Tonsandhi, bildet die Lektionen und bündelt die Strichfolgen-Daten.
 

@@ -1,25 +1,15 @@
 import { useMemo, useRef, useState } from 'react';
-import { CHARS, LEVELS, WORDS, SYLLABLES, wordsWithChar, shortGloss } from '../data';
+import { CHARS, LEVELS, WORDS, wordsWithChar, shortGloss } from '../data';
 import { useAppState } from '../lib/store';
 import { navigate, back } from '../lib/router';
 import { Header, Icon, Pinyin, AudioButton } from '../components/common';
 import { StrokeWriter, type StrokeWriterHandle } from '../components/StrokeWriter';
-import { applyTone } from '../lib/pinyin';
 
 const CHAR_LIST = Object.keys(CHARS).sort((a, b) => CHARS[a].l - CHARS[b].l || (CHARS[a].f || 99999) - (CHARS[b].f || 99999));
 
-/** Aussprachen eines Zeichens aus den Wörtern ableiten */
+/** Aussprachen eines Zeichens (häufigste zuerst) */
 function readings(c: string): string[] {
-  const out = new Set<string>();
-  for (const w of wordsWithChar(c)) {
-    [...w.h].forEach((ch, i) => {
-      if (ch === c && w.s[i]) out.add(w.s[i].toLowerCase());
-    });
-  }
-  if (!out.size) {
-    for (const [base, tones] of Object.entries(SYLLABLES)) for (const [t, ch] of Object.entries(tones)) if (ch === c) out.add(applyTone(base.replace('v', 'ü'), Number(t)));
-  }
-  return [...out].slice(0, 4);
+  return CHARS[c]?.p || [];
 }
 
 export function CharacterList({ level, query }: { level: number; query: string }) {
@@ -38,8 +28,9 @@ export function CharacterList({ level, query }: { level: number; query: string }
       </div>
       <div className="char-grid">
         {list.map((c) => (
-          <button key={c} className={`char-cell hz ${known(c) ? 'known' : ''}`} onClick={() => navigate(`/char/${encodeURIComponent(c)}`)} lang="zh-CN">
-            {c}
+          <button key={c} className={`char-cell ${known(c) ? 'known' : ''}`} onClick={() => navigate(`/char/${encodeURIComponent(c)}`)}>
+            <span className="hz" lang="zh-CN">{c}</span>
+            <Pinyin p={readings(c)[0] || ''} className="char-cell-py" />
           </button>
         ))}
       </div>
@@ -88,6 +79,7 @@ export function CharScreen({ c }: { c: string }) {
           <AudioButton text={c} />
         </div>
         {msg && <p className="center">{msg}</p>}
+        {info.g && <div className="char-meaning">Bedeutung: <strong>{info.g}</strong></div>}
         <div className="char-facts">
           <div>
             <div className="tiny muted">Aussprache</div>

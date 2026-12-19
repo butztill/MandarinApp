@@ -2,7 +2,7 @@ import { UNITS, getUnitIndex, type Unit } from '../data';
 import { getState, setState, type AppState } from './store';
 import { markKnown } from './srs';
 
-export type ItemKind = 'lesson' | 'grammar' | 'dialogue' | 'test';
+export type ItemKind = 'basics' | 'lesson' | 'grammar' | 'dialogue' | 'test';
 export interface UnitItem {
   id: string;
   kind: ItemKind;
@@ -11,7 +11,10 @@ export interface UnitItem {
 }
 
 export function unitItems(u: Unit): UnitItem[] {
-  const items: UnitItem[] = u.lessons.map((l, i) => ({ id: l.id, kind: 'lesson', label: `Lektion ${i + 1}`, index: i }));
+  const items: UnitItem[] = [];
+  // Ganz am Anfang: Grundwissen zu Pinyin und Tönen
+  if (u.id === 'h1u1') items.push({ id: 'h1u1-basics', kind: 'basics', label: 'Grundlagen: Pinyin & Töne', index: 0 });
+  u.lessons.forEach((l, i) => items.push({ id: l.id, kind: 'lesson', label: `Lektion ${i + 1}`, index: items.length }));
   if (u.grammar.length) items.push({ id: `${u.id}-grammar`, kind: 'grammar', label: 'Grammatik', index: items.length });
   if (u.dialogues.length) items.push({ id: `${u.id}-dialogue`, kind: 'dialogue', label: 'Dialog', index: items.length });
   items.push({ id: `${u.id}-test`, kind: 'test', label: 'Einheitentest', index: items.length });

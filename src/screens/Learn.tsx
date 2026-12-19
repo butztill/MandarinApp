@@ -12,7 +12,7 @@ function itemRoute(unitId: string, it: UnitItem) {
   return `/learn/${it.kind}/${unitId}`;
 }
 
-const KIND_ICON: Record<string, string> = { lesson: 'book', grammar: 'puzzle', dialogue: 'chat', test: 'target' };
+const KIND_ICON: Record<string, string> = { basics: 'music', lesson: 'book', grammar: 'puzzle', dialogue: 'chat', test: 'target' };
 
 export function TopStats() {
   const streak = useAppState((s) => s.streak);
@@ -207,7 +207,7 @@ export function UnitScreen({ id }: { id: string }) {
           const open = itemUnlocked(state, unit, it);
           const rec = state.lessons[it.id];
           const done = isDone(state, it.id);
-          const lesson = it.kind === 'lesson' ? unit.lessons[it.index] : null;
+          const lesson = it.kind === 'lesson' ? unit.lessons.find((l) => l.id === it.id) || null : null;
           return (
             <button key={it.id} className={`item card ${open ? '' : 'locked'} ${done ? 'done' : ''}`} disabled={!open} onClick={() => navigate(itemRoute(unit.id, it))}>
               <span className="item-icon" style={{ background: done ? lvl.color : undefined }}>
@@ -216,7 +216,9 @@ export function UnitScreen({ id }: { id: string }) {
               <span className="item-text">
                 <span className="item-title">{it.label}</span>
                 <span className="small muted">
-                  {lesson
+                  {it.kind === 'basics'
+                    ? 'Was ist Pinyin? Wie funktionieren die vier Töne?'
+                    : lesson
                     ? lesson.words.map((w) => WORDS[w].h).join(' · ')
                     : it.kind === 'grammar'
                       ? unit.grammar.map((g) => g.title).join(' · ')

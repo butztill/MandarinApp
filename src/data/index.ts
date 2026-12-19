@@ -79,6 +79,10 @@ export interface CharInfo {
   l: number;
   /** Strichzahl */
   n: number;
+  /** Aussprachen (häufigste zuerst) */
+  p: string[];
+  /** deutsche Bedeutung des Einzelzeichens */
+  g: string;
   /** Radikal */
   r?: string;
   /** Häufigkeitsrang */

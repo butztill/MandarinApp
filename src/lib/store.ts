@@ -54,6 +54,12 @@ export interface AppState {
   mistakes: Record<string, MistakeEntry>;
   exams: Record<string, { best: number; last: number; date: number; passed: boolean }>;
   today: { day: string; review: boolean; lesson: boolean; story: boolean };
+  /** bereits gezeigte Erklärkarten */
+  seenTips: Record<string, number>;
+  /** Hörübungen pausiert bis (ms) */
+  listenPausedUntil: number;
+  /** Datenmigrationen */
+  migrations: Record<string, boolean>;
 }
 
 export interface MistakeEntry {
@@ -101,6 +107,9 @@ function fresh(): AppState {
     mistakes: {},
     exams: {},
     today: { day: '', review: false, lesson: false, story: false },
+    seenTips: {},
+    listenPausedUntil: 0,
+    migrations: { pinyinFix1: true },
   };
 }
 
@@ -110,13 +119,20 @@ function load(): AppState {
     if (!raw) return fresh();
     const parsed = JSON.parse(raw) as Partial<AppState>;
     const base = fresh();
-    return {
+    const st: AppState = {
       ...base,
       ...parsed,
       settings: { ...base.settings, ...(parsed.settings || {}) },
       streak: { ...base.streak, ...(parsed.streak || {}) },
       stats: { ...base.stats, ...(parsed.stats || {}) },
+      migrations: { ...(parsed.migrations || {}) },
     };
+    // Früher schaltete „Pinyin aus“ im Leser das Pinyin auch in allen Übungen ab → einmalig wieder einschalten
+    if (!st.migrations.pinyinFix1) {
+      st.settings = { ...st.settings, showPinyin: true };
+      st.migrations = { ...st.migrations, pinyinFix1: true };
+    }
+    return st;
   } catch {
     return fresh();
   }
@@ -301,4 +317,17 @@ export function resolveMistake(tokens: string[]) {
     delete mistakes[key];
     return { ...st, mistakes };
   });
+}
+
+// ---------- Hörübungen pausieren ----------
+export function listeningEnabled() {
+  return state.settings.listeningExercises && Date.now() > (state.listenPausedUntil || 0);
+}
+
+export function pauseListening(minutes = 15) {
+  setState((s) => ({ ...s, listenPausedUntil: Date.now() + minutes * 60000 }));
+}
+
+export function markTipSeen(id: string) {
+  setState((s) => (s.seenTips?.[id] ? s : { ...s, seenTips: { ...s.seenTips, [id]: Date.now() } }));
 }

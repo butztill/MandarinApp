@@ -20,6 +20,7 @@ import {
   practiceSession,
   placementSession,
   storySession,
+  basicsSession,
   examSession,
   mistakesSession,
   shuffle,
@@ -60,6 +61,8 @@ function buildSession(parts: string[]): { spec: SessionSpec | null; exit: string
     }
     case 'story':
       return { spec: storySession(a), exit: `/story/${a}` };
+    case 'basics':
+      return { spec: basicsSession(), exit: '/unit/h1u1' };
     case 'exam':
       return { spec: examSession(Number(a) || 1), exit: '/practice' };
     case 'mistakes': {

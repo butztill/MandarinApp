@@ -705,7 +705,6 @@ W 遇到 | begegnen, stoßen auf
 W 见面 | sich treffen
 W 接 | abholen; empfangen
 W 借 | leihen, ausleihen
-W 还{huán} [huán] | zurückgeben
 W 信 | Brief; glauben
 W 关 | schließen, ausmachen
 W 坏 | schlecht; kaputt

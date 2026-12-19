@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LEVELS, STORIES, getStory, getUnit, sentenceText } from '../data';
-import { useAppState, useSettings, updateSettings, type AppState } from '../lib/store';
+import { useAppState, useSettings, type AppState } from '../lib/store';
 import { navigate, back } from '../lib/router';
 import { Header, AudioButton, ChineseText, Icon } from '../components/common';
 import { speakSequence, stopSpeaking } from '../lib/tts';
@@ -50,6 +50,8 @@ export function StoryList() {
 export function StoryScreen({ id }: { id: string }) {
   const st = getStory(id);
   const settings = useSettings();
+  // Nur für diese Ansicht – ändert nicht die Einstellung für Übungen
+  const [py, setPy] = useState(settings.showPinyin);
   const [showDe, setShowDe] = useState(false);
   const [playing, setPlaying] = useState(-1);
   const cancel = useRef(false);
@@ -79,8 +81,8 @@ export function StoryScreen({ id }: { id: string }) {
         title={st.title}
         onBack={() => back('/read')}
         right={
-          <button className="btn btn-sm" onClick={() => updateSettings({ showPinyin: !settings.showPinyin })}>
-            {settings.showPinyin ? 'Pinyin aus' : 'Pinyin an'}
+          <button className="btn btn-sm" onClick={() => setPy(!py)}>
+            {py ? 'Pinyin aus' : 'Pinyin an'}
           </button>
         }
       />
@@ -106,7 +108,7 @@ export function StoryScreen({ id }: { id: string }) {
         {st.sentences.map((s, i) => (
           <div key={i} className={`story-line ${playing === i ? 'active' : ''}`}>
             <div className="row">
-              <ChineseText tokens={s.tokens} pinyin={s.pinyin} size="md" />
+              <ChineseText tokens={s.tokens} pinyin={s.pinyin} size="md" showPinyin={py} />
               <AudioButton text={sentenceText(s)} size="sm" />
             </div>
             {showDe && <div className="small muted">{s.de}</div>}
