@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { WORDS, EXAMPLES, lookup, sentenceText, shortGloss, getStory, type Sentence } from '../data';
-import { type Exercise, type SectionedExercise, type SessionSpec, type TipId, exerciseWords, shuffle, withTips } from '../lib/exercises';
+import { type Exercise, type SectionedExercise, type SessionSpec, type TipId, exerciseWords, shuffle, withTips, withNewWords, courseKnown } from '../lib/exercises';
 import { AudioButton, ChineseText, Icon, Pinyin, ProgressBar, Modal } from '../components/common';
 import { StrokeWriter, type StrokeWriterHandle } from '../components/StrokeWriter';
 import { CharBreakdown } from '../components/CharBreakdown';
 import { speak, stopSpeaking, getRecognition, recognizeOnce, ttsSupported } from '../lib/tts';
 import { playSound, vibrate } from '../lib/sound';
 import { recordAnswer, introduceWords } from '../lib/srs';
-import { addXp, markLesson, setState, useSettings, getState, markToday, addMistake, resolveMistake, pauseListening, markTipSeen } from '../lib/store';
+import { addXp, markLesson, setState, useSettings, getState, markToday, addMistake, resolveMistake, pauseListening, markTipSeen, markGlossSeen } from '../lib/store';
 import { applyPlacement } from '../lib/progress';
 import { evaluateAchievements, type Achievement } from '../lib/achievements';
 import { checkPinyin, stripTones, toneOf, applyTone, splitSyllables, TONE_COLORS } from '../lib/pinyin';
@@ -46,10 +46,23 @@ interface QueueItem {
   key: number;
 }
 
+/** Erklärkarten und „Neu in diesem Satz“-Karten einfügen */
+function prepareQueue(spec: SessionSpec): SectionedExercise[] {
+  if (spec.kind === 'basics') return spec.exercises;
+  let list = spec.exercises as SectionedExercise[];
+  // In Prüfungen und Einstufungstests wird nichts vorgesagt
+  if (spec.kind !== 'exam' && spec.kind !== 'placement') {
+    const st = getState();
+    const known = courseKnown(spec);
+    list = withNewWords(list, (t) => (WORDS[t] ? known.has(t) || !!st.srs[t] : !!st.seenGloss?.[t])) as SectionedExercise[];
+  }
+  return withTips(list, getState().seenTips) as SectionedExercise[];
+}
+
 // ---------------------------------------------------------------------------
 export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit: () => void; onRestart?: () => void }) {
   const [queue, setQueue] = useState<QueueItem[]>(() =>
-    (spec.kind === 'basics' ? spec.exercises : (withTips(spec.exercises, getState().seenTips) as SectionedExercise[])).map((ex, i) => ({ ex, retry: false, key: i })),
+    prepareQueue(spec).map((ex, i) => ({ ex, retry: false, key: i })),
   );
   const skipListen = useRef(false);
   const [pos, setPos] = useState(0);
@@ -130,7 +143,7 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
     (r: Result) => {
       if (!item) return;
       const st = stats.current;
-      if (!r.ungraded && item.ex.kind !== 'intro' && item.ex.kind !== 'tip') {
+      if (!r.ungraded && item.ex.kind !== 'intro' && item.ex.kind !== 'tip' && item.ex.kind !== 'newwords') {
         st.answers++;
         if (r.correct) st.correct++;
         if (!item.retry) {
@@ -256,7 +269,7 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
         )}
         {(!selfManaged || result) && (
           <button className={`btn btn-primary btn-block ${result && !result.correct ? 'btn-danger' : ''}`} disabled={!result && !ready} onClick={onCheck}>
-            {result ? 'Weiter' : ex.kind === 'intro' || ex.kind === 'tip' ? 'Verstanden' : 'Prüfen'}
+            {result ? 'Weiter' : ex.kind === 'intro' || ex.kind === 'tip' || ex.kind === 'newwords' ? 'Verstanden' : 'Prüfen'}
           </button>
         )}
       </div>
@@ -419,6 +432,8 @@ function ExerciseView(props: ExProps) {
       return <MeasureEx {...(props as ExProps<typeof ex>)} />;
     case 'tip':
       return <TipEx {...(props as ExProps<typeof ex>)} />;
+    case 'newwords':
+      return <NewWordsEx {...(props as ExProps<typeof ex>)} />;
   }
 }
 
@@ -601,6 +616,38 @@ function TipEx({ ex, setReady, registerCheck }: ExProps<Extract<Exercise, { kind
   );
 }
 
+// ---------- Neue Wörter vor einem Satz ----------
+function NewWordsEx({ ex, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'newwords' }>>) {
+  useEffect(() => {
+    markGlossSeen(ex.words.filter((t) => !WORDS[t]));
+    setReady(true);
+    registerCheck(() => ({ correct: true, skipFeedback: true, ungraded: true }));
+  }, [ex.words, setReady, registerCheck]);
+  return (
+    <div className="ex">
+      <div className="ex-kicker">Neu im nächsten Satz</div>
+      <h2 className="ex-title">{ex.words.length > 1 ? 'Diese Wörter kommen gleich vor' : 'Dieses Wort kommt gleich vor'}</h2>
+      <div className="newwords">
+        {ex.words.map((t) => {
+          const info = lookup(t);
+          if (!info) return null;
+          return (
+            <button key={t} className="card newword" onClick={() => void speak(t)}>
+              <span className="hz newword-hz" lang="zh-CN">{t}</span>
+              <span className="newword-txt">
+                <Pinyin p={info.p} />
+                <span className="newword-g">{info.g.split(/;\s*/).slice(0, 3).join('; ')}</span>
+              </span>
+              <Icon name="speaker" size={18} />
+            </button>
+          );
+        })}
+      </div>
+      <p className="small muted center">Tippe auf ein Wort, um es zu hören. Im Satz kannst du Wörter auch antippen.</p>
+    </div>
+  );
+}
+
 // ---------- Leseverständnis ----------
 function QuestionEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'question' }>>) {
   const story = getStory(ex.story);
@@ -655,6 +702,17 @@ function QuestionEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exe
 /** Aussprache als Zählwort (weicht teils von der Wort-Aussprache ab) */
 const MEASURE_PY: Record<string, string> = { 只: 'zhī', 个: 'gè', 张: 'zhāng', 条: 'tiáo', 把: 'bǎ', 种: 'zhǒng', 场: 'chǎng', 间: 'jiān', 头: 'tóu', 节: 'jié', 段: 'duàn', 家: 'jiā', 门: 'mén', 台: 'tái', 位: 'wèi' };
 
+/** Wofür ein Zählwort verwendet wird – damit man die Aufgabe durch Nachdenken lösen kann */
+const MEASURE_USE: Record<string, string> = {
+  个: 'allgemein, für vieles', 位: 'Personen (höflich)', 名: 'Personen (Beruf, Rang)', 只: 'Tiere; eins von einem Paar', 条: 'lange, schmale Dinge',
+  次: 'Male (Häufigkeit)', 张: 'flache Dinge: Papier, Tisch, Bett', 场: 'Spiele, Filme, Regen', 种: 'Art, Sorte', 份: 'Portion, Exemplar, Job',
+  家: 'Firmen, Geschäfte, Restaurants', 本: 'Bücher, Hefte', 把: 'Dinge mit Griff: Stuhl, Schirm', 门: 'Fächer, Kurse', 块: 'Stück; Geldstück',
+  台: 'Geräte, Maschinen', 座: 'Berge, Gebäude, Brücken', 件: 'Kleidung (oben); Angelegenheiten', 套: 'Set; Wohnung', 双: 'Paar: Schuhe, Stäbchen',
+  杯: 'ein Glas/Becher voll', 段: 'Abschnitt, Zeitspanne', 支: 'Stifte; Lieder; Teams', 篇: 'Texte, Artikel', 头: 'große Tiere: Rind, Schwein',
+  瓶: 'eine Flasche voll', 辆: 'Fahrzeuge', 层: 'Stockwerk, Schicht', 棵: 'Bäume, Pflanzen', 群: 'Gruppe, Menge', 朵: 'Blüten, Wolken',
+  节: 'Unterrichtsstunden', 封: 'Briefe', 页: 'Seiten', 口: 'Familienmitglieder', 碗: 'eine Schüssel voll', 首: 'Lieder, Gedichte', 间: 'Räume, Zimmer',
+};
+
 function MeasureEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'measure' }>>) {
   const settings = useSettings();
   const w = WORDS[ex.word];
@@ -706,6 +764,7 @@ function MeasureEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exer
             <span className="opt-label">
               <span className="hz opt-hz" lang="zh-CN">{o}</span>
               {(settings.showPinyin || locked) && <span className="opt-py">{MEASURE_PY[o] || lookup(o)?.p}</span>}
+              {MEASURE_USE[o] && <span className="opt-use">{MEASURE_USE[o]}</span>}
             </span>
           </button>
         ))}

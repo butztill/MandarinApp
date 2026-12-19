@@ -7,6 +7,7 @@ import {
   getUnitIndex,
   getLessonInfo,
   isPunct,
+  lookup,
   shortGloss,
   unitSentences,
   type Sentence,
@@ -31,7 +32,8 @@ export type Exercise =
   | { kind: 'speak'; sentence: Sentence }
   | { kind: 'question'; q: string; options: string[]; answer: string; story: string; expanded?: boolean }
   | { kind: 'measure'; word: string; options: string[] }
-  | { kind: 'tip'; tip: TipId };
+  | { kind: 'tip'; tip: TipId }
+  | { kind: 'newwords'; words: string[] };
 
 export type TipId = 'welcome' | 'intro' | 'pinyin' | 'tone' | 'listen' | 'match' | 'build' | 'fill' | 'write' | 'speak' | 'type' | 'measure';
 
@@ -76,6 +78,46 @@ export function withTips<E extends Exercise>(exercises: E[], seen: Record<string
     const t = tipFor(ex);
     if (t === 'tone') add('pinyin'); // Töne setzen Pinyin voraus
     if (t) add(t);
+    out.push(ex);
+  }
+  return out;
+}
+
+/** Wörter, die laut Kursreihenfolge zu dieser Sitzung schon beigebracht wurden */
+export function courseKnown(spec: { kind: string; id?: string }): Set<string> {
+  const id = spec.id || '';
+  const li = getLessonInfo(id);
+  if (spec.kind === 'lesson' && li) {
+    const ui = getUnitIndex(li.unit.id);
+    return new Set([...UNITS.slice(0, ui).flatMap((u) => u.words), ...li.unit.lessons.slice(0, li.index + 1).flatMap((l) => l.words)]);
+  }
+  if (['test', 'grammar', 'dialogue'].includes(spec.kind) && getUnit(id)) return new Set(wordsUpTo(getUnitIndex(id)));
+  if (spec.kind === 'story') {
+    const st = STORIES.find((x) => x.id === id);
+    if (st && getUnit(st.after)) return new Set(wordsUpTo(getUnitIndex(st.after)));
+  }
+  return new Set();
+}
+
+const SENTENCE_KINDS = new Set(['build', 'fill', 'translate', 'speak']);
+
+/**
+ * Vor Satzübungen mit noch nicht gelernten Wörtern (oder Namen/Glossarwörtern, die man
+ * noch nie gesehen hat) eine Karte „Neu in diesem Satz“ einfügen.
+ */
+export function withNewWords<E extends Exercise>(exercises: E[], isKnown: (t: string) => boolean): (E | Exercise)[] {
+  const shown = new Set<string>();
+  const out: (E | Exercise)[] = [];
+  for (const ex of exercises) {
+    if (ex.kind === 'intro') shown.add(ex.word);
+    if (SENTENCE_KINDS.has(ex.kind)) {
+      const s = (ex as Extract<Exercise, { sentence: Sentence }>).sentence;
+      const fresh = [...new Set(s.tokens)].filter((t) => !isPunct(t) && /[\u3400-\u9fff]/.test(t) && lookup(t) && !shown.has(t) && !isKnown(t));
+      if (fresh.length) {
+        fresh.forEach((t) => shown.add(t));
+        out.push({ kind: 'newwords', words: fresh });
+      }
+    }
     out.push(ex);
   }
   return out;
@@ -254,6 +296,7 @@ export function exerciseWords(ex: Exercise): string[] {
       return [ex.word];
     case 'question':
     case 'tip':
+    case 'newwords':
       return [];
   }
 }

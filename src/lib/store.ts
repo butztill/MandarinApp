@@ -56,6 +56,8 @@ export interface AppState {
   today: { day: string; review: boolean; lesson: boolean; story: boolean };
   /** bereits gezeigte Erklärkarten */
   seenTips: Record<string, number>;
+  /** Namen/Glossarwörter, die schon auf einer „Neu im Satz“-Karte erklärt wurden */
+  seenGloss?: Record<string, 1>;
   /** Hörübungen pausiert bis (ms) */
   listenPausedUntil: number;
   /** Datenmigrationen */
@@ -330,4 +332,14 @@ export function pauseListening(minutes = 15) {
 
 export function markTipSeen(id: string) {
   setState((s) => (s.seenTips?.[id] ? s : { ...s, seenTips: { ...s.seenTips, [id]: Date.now() } }));
+}
+
+export function markGlossSeen(tokens: string[]) {
+  setState((s) => {
+    const add = tokens.filter((t) => !s.seenGloss?.[t]);
+    if (!add.length) return s;
+    const seenGloss = { ...(s.seenGloss || {}) };
+    add.forEach((t) => (seenGloss[t] = 1));
+    return { ...s, seenGloss };
+  });
 }
