@@ -36,3 +36,9 @@ export async function saveTextFile(name: string, content: string): Promise<strin
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   return 'Sicherung heruntergeladen.';
 }
+
+/** Link im System-Browser öffnen (Android: externer Browser, Desktop: Standardbrowser) */
+export function openExternal(url: string) {
+  if (isNativeApp) window.location.href = url;
+  else window.open(url, '_blank', 'noopener');
+}

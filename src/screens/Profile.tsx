@@ -5,8 +5,10 @@ import { wordsLearnedByLevel, unitComplete } from '../lib/progress';
 import { ACHIEVEMENTS } from '../lib/achievements';
 import { navigate, back } from '../lib/router';
 import { Header, Icon, Ring, ProgressBar, Modal } from '../components/common';
-import { chineseVoices, onVoicesChanged, speak, ttsSupported, isNative, openVoiceInstall, reloadVoices, nativeChineseSupported } from '../lib/tts';
+import { chineseVoices, onVoicesChanged, speak, ttsSupported, isNative, isDesktop, openVoiceInstall, reloadVoices, nativeChineseSupported } from '../lib/tts';
 import { saveTextFile } from '../lib/native';
+import { SyncCard } from '../components/SyncCard';
+import { forgetSyncBase, syncInfo } from '../lib/sync';
 import { getUnit } from '../data';
 
 export function ProfileScreen() {
@@ -199,7 +201,8 @@ export function SettingsScreen() {
             </button>
           </div>
         )}
-        {!isNative && ttsSupported && voices.length === 0 && (
+        {isDesktop && <p className="small muted">Eingebaute Offline-Stimme (Mandarin, Sprecherin „Baker“) – keine Installation nötig.</p>}
+        {!isNative && !isDesktop && ttsSupported && voices.length === 0 && (
           <p className="warn small">
             Keine chinesische Stimme gefunden. Installiere eine chinesische (Mandarin) Sprachausgabe in den Systemeinstellungen deines Geräts – z. B. Android: „Text-in-Sprache → Google → Sprachdaten installieren → Chinesisch (China)“, iPhone: „Bedienungshilfen → Gesprochene Inhalte → Stimmen → Chinesisch“.
           </p>
@@ -217,7 +220,7 @@ export function SettingsScreen() {
             </select>
           </label>
         )}
-        {!isNative && voices.length > 0 && !offlineVoice && <p className="tiny warn">Hinweis: Die gefundenen Stimmen sind evtl. nur online verfügbar. Für Offline-Nutzung eine Stimme im Gerät installieren.</p>}
+        {!isNative && !isDesktop && voices.length > 0 && !offlineVoice && <p className="tiny warn">Hinweis: Die gefundenen Stimmen sind evtl. nur online verfügbar. Für Offline-Nutzung eine Stimme im Gerät installieren.</p>}
         <label className="setting">
           <span className="setting-label">Geschwindigkeit</span>
           <input type="range" min={0.5} max={1.2} step={0.05} value={st.rate} onChange={(e) => set({ rate: Number(e.target.value) })} />
@@ -268,13 +271,15 @@ export function SettingsScreen() {
         </div>
       </div>
 
+      <SyncCard />
+
       <div className="card">
         <h3>Daten & Offline</h3>
         <p className="small muted">
-          Die App funktioniert vollständig offline. Dein Fortschritt wird nur auf diesem Gerät gespeichert.
-          {persisted === false && !isNative && ' Tipp: Installiere die App auf dem Startbildschirm, damit der Browser die Daten dauerhaft behält.'}
+          Die App funktioniert vollständig offline. Dein Fortschritt wird auf diesem Gerät gespeichert{syncInfo().cfg ? ' und mit deinen anderen Geräten synchronisiert' : ''}.
+          {persisted === false && !isNative && !isDesktop && ' Tipp: Installiere die App auf dem Startbildschirm, damit der Browser die Daten dauerhaft behält.'}
         </p>
-        {persisted === false && !isNative && navigator.storage?.persist && (
+        {persisted === false && !isNative && !isDesktop && navigator.storage?.persist && (
           <button className="btn btn-sm" onClick={() => navigator.storage.persist().then((p) => { setPersisted(p); setMsg(p ? 'Speicher ist jetzt dauerhaft.' : 'Der Browser hat abgelehnt – installiere die App.'); })}>
             Dauerhaften Speicher anfordern
           </button>
@@ -296,6 +301,7 @@ export function SettingsScreen() {
               if (!f) return;
               try {
                 importState(await f.text());
+                forgetSyncBase();
                 setMsg('Sicherung erfolgreich geladen ✓');
               } catch (err) {
                 setMsg('Fehler: ' + (err as Error).message);
@@ -321,7 +327,7 @@ export function SettingsScreen() {
       {confirmReset && (
         <Modal onClose={() => setConfirmReset(false)}>
           <h2>Alles zurücksetzen?</h2>
-          <p>Lektionen, Wörter, XP und Erfolge werden gelöscht. Einstellungen bleiben erhalten. Das kann nicht rückgängig gemacht werden.</p>
+          <p>Lektionen, Wörter, XP und Erfolge werden gelöscht. Einstellungen bleiben erhalten. Das kann nicht rückgängig gemacht werden.{syncInfo().cfg ? ' Achtung: Die Synchronisierung ist verbunden – beim nächsten Abgleich wird der Stand deiner anderen Geräte wieder übernommen.' : ''}</p>
           <div className="modal-actions">
             <button className="btn" onClick={() => setConfirmReset(false)}>
               Abbrechen
@@ -330,6 +336,7 @@ export function SettingsScreen() {
               className="btn btn-danger"
               onClick={() => {
                 resetState();
+                forgetSyncBase();
                 setConfirmReset(false);
                 setMsg('Fortschritt wurde zurückgesetzt.');
               }}

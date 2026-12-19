@@ -5,14 +5,43 @@ import { TextToSpeech } from '@capacitor-community/text-to-speech';
 /** Läuft die App als installierte Android-App? */
 export const isNative = Capacitor.isNativePlatform();
 
+/** Desktop-App (Electron) mit eingebauter Offline-Stimme */
+interface DesktopBridge {
+  platform: string;
+  tts(text: string, speed: number): Promise<{ samples: Float32Array; sampleRate: number } | null>;
+  ttsAvailable(): Promise<boolean>;
+}
+export const desktop: DesktopBridge | undefined = typeof window !== 'undefined' ? (window as unknown as { hanziDesktop?: DesktopBridge }).hanziDesktop : undefined;
+export const isDesktop = !!desktop;
+
+let audioCtx: AudioContext | null = null;
+let currentSource: AudioBufferSourceNode | null = null;
+const audioCache = new Map<string, AudioBuffer>();
+
+async function desktopBuffer(text: string, speed: number): Promise<AudioBuffer | null> {
+  const key = `${speed.toFixed(2)}|${text}`;
+  const hit = audioCache.get(key);
+  if (hit) return hit;
+  const r = await desktop!.tts(text, speed);
+  if (!r) return null;
+  audioCtx ||= new AudioContext();
+  const samples = new Float32Array(r.samples);
+  const buf = audioCtx.createBuffer(1, samples.length, r.sampleRate);
+  buf.copyToChannel(samples, 0);
+  if (audioCache.size > 300) audioCache.delete(audioCache.keys().next().value as string);
+  audioCache.set(key, buf);
+  return buf;
+}
+
 let voices: SpeechSynthesisVoice[] = [];
 /** Original-Reihenfolge der nativen Stimmen (Index wird an das Plugin übergeben) */
 let nativeVoices: SpeechSynthesisVoice[] = [];
 const voiceListeners = new Set<() => void>();
 
-export const ttsSupported = isNative || (typeof window !== 'undefined' && 'speechSynthesis' in window);
+export const ttsSupported = isNative || isDesktop || (typeof window !== 'undefined' && 'speechSynthesis' in window);
 
 function refreshVoices() {
+  if (isDesktop) return;
   if (isNative) {
     TextToSpeech.getSupportedVoices()
       .then((r) => {
@@ -107,6 +136,26 @@ export function speak(text: string, opts: { rate?: number; slow?: boolean } = {}
     resolve();
   };
 
+  if (isDesktop) {
+    stopDesktop();
+    return new Promise((resolve) => {
+      speakListeners.forEach((l) => l(true, text));
+      // Matcha-Stimme: speed 1 = normal; die App-Rate (0.85 Standard) entspricht etwas langsamer
+      desktopBuffer(text, rate / 0.85)
+        .then((buf) => {
+          if (!buf || id !== speakingId || !audioCtx) return finish(resolve);
+          void audioCtx.resume();
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          src.connect(audioCtx.destination);
+          src.onended = () => finish(resolve);
+          currentSource = src;
+          src.start();
+        })
+        .catch(() => finish(resolve));
+    });
+  }
+
   if (isNative) {
     return new Promise((resolve) => {
       speakListeners.forEach((l) => l(true, text));
@@ -143,8 +192,18 @@ export function speak(text: string, opts: { rate?: number; slow?: boolean } = {}
   });
 }
 
+function stopDesktop() {
+  try {
+    currentSource?.stop();
+  } catch {
+    /* schon beendet */
+  }
+  currentSource = null;
+}
+
 export function stopSpeaking() {
-  if (isNative) void TextToSpeech.stop().catch(() => undefined);
+  if (isDesktop) stopDesktop();
+  else if (isNative) void TextToSpeech.stop().catch(() => undefined);
   else if (ttsSupported) window.speechSynthesis.cancel();
   speakingId++;
 }
@@ -172,6 +231,8 @@ type RecognitionCtor = new () => {
 };
 
 export function getRecognition(): RecognitionCtor | null {
+  // Electron hat keinen Zugang zum Google-Spracherkennungsdienst
+  if (isDesktop) return null;
   const w = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor };
   return w.SpeechRecognition || w.webkitSpeechRecognition || null;
 }

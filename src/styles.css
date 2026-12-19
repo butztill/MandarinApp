@@ -2349,3 +2349,6 @@ ul.plain li {
 .newword-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .newword-g { color: var(--muted, #888); font-size: .95rem; }
 .opt-use { display: block; font-size: .75rem; line-height: 1.2; color: var(--muted, #888); margin-top: 3px; }
+.sync-input { flex: 1; min-width: 0; font-size: .95rem; padding: 10px 12px; }
+.sync-error { color: var(--red, #d33); }
+.sync-steps { padding-left: 1.2em; margin: 8px 0 12px; display: grid; gap: 6px; }

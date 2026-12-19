@@ -1,4 +1,4 @@
-name: Android-App bauen
+name: Apps bauen (Android + Linux)
 
 on:
   push:
@@ -63,7 +63,52 @@ jobs:
           make_latest: true
           files: out/*.apk
           body: |
-            Android-App „Hànzì Weg“ – Chinesisch lernen (HSK 1–4), komplett offline.
+            „Hànzì Weg“ – Chinesisch lernen (HSK 1–4), komplett offline.
 
-            **Installation:** Die APK-Datei unten auf dem Handy herunterladen und öffnen. Beim ersten Mal fragt Android, ob der Browser/die GitHub-App Apps installieren darf → erlauben.
-            **Update:** Einfach die neue APK über die alte installieren – der Lernfortschritt bleibt erhalten.
+            **Android:** Die `.apk` unten auf dem Handy herunterladen und öffnen. Beim ersten Mal fragt Android, ob der Browser/die GitHub-App Apps installieren darf → erlauben. Update: einfach die neue APK über die alte installieren – der Lernfortschritt bleibt erhalten.
+
+            **Linux (PC):** Die `.AppImage` herunterladen, ausführbar machen (`chmod +x HanziWeg-*.AppImage` oder Rechtsklick → Eigenschaften → „Als Programm ausführen“) und doppelklicken. Eine chinesische Stimme ist eingebaut. Falls sie nicht startet: Paket `libfuse2` installieren (Ubuntu: `sudo apt install libfuse2t64`).
+
+            **Synchronisieren:** In beiden Apps unter Einstellungen → Synchronisierung denselben GitHub-Token eintragen.
+
+  linux:
+    needs: apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+
+      - name: Web-App bauen
+        run: |
+          npm ci
+          npm run build
+
+      - name: Offline-Stimme laden
+        run: desktop/fetch-voice.sh
+
+      - name: AppImage bauen
+        working-directory: desktop
+        run: |
+          npm ci
+          npm run prepare-app
+          npx electron-builder --linux AppImage --publish never -c.extraMetadata.version=1.${{ github.run_number }}.0
+          ls -la release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HanziWeg-Linux
+          path: desktop/release/*.AppImage
+
+      - name: Zum Release hinzufügen
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          files: desktop/release/*.AppImage
