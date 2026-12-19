@@ -115,3 +115,4 @@ Bedeutungen einzelner Zeichen stehen in `content/chars-de.txt` (`字 = Bedeutung
 * Strichfolgen: [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data) / Make Me a Hanzi (Arphic Public License) – siehe `public/strokes/LICENSE-ARPHICPL.txt`
 * Pinyin-Hilfe beim Build: [pinyin-pro](https://github.com/zh-lx/pinyin-pro) (MIT)
 * Deutsche Übersetzungen, Sätze, Dialoge und Grammatik: für dieses Projekt erstellt
+* Stimme der Linux-App und Silben in `public/syl/`: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0), Modell „matcha-icefall-zh-baker“, trainiert auf dem Databaker-Korpus (nur nicht-kommerzielle Nutzung). Die Silben sind daraus erzeugt und per Praat/parselmouth (GPL) im Tonverlauf korrigiert, siehe `scripts/syllables/`.

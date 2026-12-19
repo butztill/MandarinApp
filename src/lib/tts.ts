@@ -1,4 +1,7 @@
 import { getState } from './store';
+import { stripTones, toneOf } from './pinyin';
+import SYL_AUDIO from '../data/syl-audio.json';
+import { WORDS, CHARS } from '../data';
 import { Capacitor } from '@capacitor/core';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 
@@ -136,6 +139,10 @@ export function speak(text: string, opts: { rate?: number; slow?: boolean } = {}
     resolve();
   };
 
+  if (isDesktop && [...text].length === 1) {
+    const syl = singleSyllable(text);
+    if (syl && hasSyllable(syl)) return speakSyllable(syl, { slow: opts.slow, fallbackText: text });
+  }
   if (isDesktop) {
     stopDesktop();
     return new Promise((resolve) => {
@@ -202,6 +209,10 @@ function stopDesktop() {
 }
 
 export function stopSpeaking() {
+  if (currentSyl) {
+    currentSyl.pause();
+    currentSyl = null;
+  }
   if (isDesktop) stopDesktop();
   else if (isNative) void TextToSpeech.stop().catch(() => undefined);
   else if (ttsSupported) window.speechSynthesis.cancel();
@@ -272,4 +283,63 @@ export function recognizeOnce(timeoutMs = 7000): Promise<string[]> {
     };
     r.start();
   });
+}
+
+// ---------- Silben mit Lehrbuch-Tonverlauf ----------
+// Vorab erzeugt (scripts/syllables): Stimme „baker“, Tonhöhe per Praat auf die
+// Standardverläufe gebracht (1 hoch-gleich, 2 steigend, 3 tief mit Anstieg, 4 fallend).
+const SYL_SET = new Set<string>(SYL_AUDIO as string[]);
+const sylAudio = new Map<string, HTMLAudioElement>();
+let currentSyl: HTMLAudioElement | null = null;
+
+/** Schlüssel einer Pinyin-Silbe, z. B. „lǜ“ → „lv4“; null bei neutralem Ton / unbekannt */
+export function syllableKey(syl: string, tone?: number): string | null {
+  const t = tone ?? toneOf(syl);
+  if (t < 1 || t > 4) return null;
+  const base = stripTones(syl.toLowerCase()).replace(/ü/g, 'v').replace(/[^a-z]/g, '');
+  const k = base + t;
+  return SYL_SET.has(k) ? k : null;
+}
+
+export function hasSyllable(syl: string, tone?: number) {
+  return syllableKey(syl, tone) !== null;
+}
+
+/** Eine einzelne Silbe im Lehrbuch-Ton abspielen (fällt sonst auf normales Vorlesen zurück) */
+export function speakSyllable(syl: string, opts: { tone?: number; slow?: boolean; fallbackText?: string } = {}): Promise<void> {
+  const key = syllableKey(syl, opts.tone);
+  if (!key) return opts.fallbackText ? speak(opts.fallbackText, { slow: opts.slow }) : Promise.resolve();
+  stopSpeaking();
+  const id = ++speakingId;
+  const label = opts.fallbackText || syl;
+  let a = sylAudio.get(key);
+  if (!a) {
+    a = new Audio(`syl/${key}.mp3`);
+    a.preload = 'auto';
+    sylAudio.set(key, a);
+  }
+  const audio = a;
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      if (id === speakingId) speakListeners.forEach((l) => l(false, label));
+      resolve();
+    };
+    audio.onended = finish;
+    audio.onerror = finish;
+    audio.playbackRate = opts.slow ? 0.7 : 1;
+    (audio as HTMLAudioElement & { preservesPitch?: boolean }).preservesPitch = true;
+    audio.currentTime = 0;
+    currentSyl = audio;
+    speakListeners.forEach((l) => l(true, label));
+    audio.play().catch(finish);
+    setTimeout(finish, 3000);
+  });
+}
+
+/** Lesung eines einzelnen Zeichens: als Wort, sonst Hauptlesung */
+function singleSyllable(ch: string): string | null {
+  return WORDS[ch]?.s?.[0] || CHARS[ch]?.p?.[0] || null;
 }
