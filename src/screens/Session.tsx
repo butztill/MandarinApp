@@ -4,7 +4,7 @@ import { type Exercise, type SectionedExercise, type SessionSpec, type TipId, ex
 import { AudioButton, ChineseText, Icon, Pinyin, ProgressBar, Modal } from '../components/common';
 import { StrokeWriter, type StrokeWriterHandle } from '../components/StrokeWriter';
 import { CharBreakdown } from '../components/CharBreakdown';
-import { speak, stopSpeaking, getRecognition, recognizeOnce, ttsSupported } from '../lib/tts';
+import { speak, speakSyllable, hasSyllable, onSpeaking, stopSpeaking, getRecognition, recognizeOnce, ttsSupported } from '../lib/tts';
 import { playSound, vibrate } from '../lib/sound';
 import { recordAnswer, introduceWords } from '../lib/srs';
 import { addXp, markLesson, setState, useSettings, getState, markToday, addMistake, resolveMistake, pauseListening, markTipSeen, markGlossSeen } from '../lib/store';
@@ -445,9 +445,9 @@ const MA: [number, string, string][] = [
   [4, '骂', 'schimpfen'],
 ];
 
-function SayBtn({ text, label }: { text: string; label: ReactNode }) {
+function SayBtn({ text, label, syl }: { text: string; label: ReactNode; syl?: string }) {
   return (
-    <button className="tip-say" onClick={() => void speak(text)}>
+    <button className="tip-say" onClick={() => void (syl ? speakSyllable(syl, { fallbackText: text }) : speak(text))}>
       <Icon name="speaker" size={16} /> {label}
     </button>
   );
@@ -488,7 +488,7 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
         </p>
         <div className="tip-tones">
           {MA.map(([t, c, de]) => (
-            <SayBtn key={t} text={c} label={<span><Pinyin p={['', 'mā', 'má', 'mǎ', 'mà'][t]} /> <span className="hz">{c}</span> <span className="tiny muted">{de}</span></span>} />
+            <SayBtn key={t} text={c} syl={['', 'mā', 'má', 'mǎ', 'mà'][t]} label={<span><Pinyin p={['', 'mā', 'má', 'mǎ', 'mà'][t]} /> <span className="hz">{c}</span> <span className="tiny muted">{de}</span></span>} />
           ))}
         </div>
         <p>
@@ -506,7 +506,7 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
         <p>Jede Silbe hat einen von vier Tönen (oder ist neutral). Hör sie dir an:</p>
         <div className="tip-tone-list">
           {MA.map(([t, c]) => (
-            <button key={t} className={`tip-tone t${t}`} onClick={() => void speak(c)}>
+            <button key={t} className={`tip-tone t${t}`} onClick={() => void speakSyllable(['', 'mā', 'má', 'mǎ', 'mà'][t], { fallbackText: c })}>
               <ToneGlyph t={t} />
               <span>
                 <strong>{t}. Ton {['', 'ā', 'á', 'ǎ', 'à'][t]}</strong>
@@ -909,8 +909,17 @@ function McEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise,
         {locked && <Pinyin p={w.p} />}
         <div className="muted">{shortGloss(w.g)}</div>
         <div className="row center">
-          <AudioButton text={w.h} size="lg" autoplay />
-          <AudioButton text={w.h} slow />
+          {w.s.length === 1 && hasSyllable(w.s[0]) ? (
+            <>
+              <SylButton syl={w.s[0]} text={w.h} size="lg" autoplay />
+              <SylButton syl={w.s[0]} text={w.h} slow />
+            </>
+          ) : (
+            <>
+              <AudioButton text={w.h} size="lg" autoplay />
+              <AudioButton text={w.h} slow />
+            </>
+          )}
         </div>
         {!locked && <div className="small muted hint-line">Hör genau hin: Welcher Ton passt? Die Linien unter den Antworten zeigen den Tonverlauf.</div>}
       </div>
@@ -1209,9 +1218,35 @@ function TranslateEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Ex
 }
 
 // ---------- Töne erkennen ----------
+/** Abspielknopf für eine Silbe im Lehrbuch-Ton */
+function SylButton({ syl, text, size = 'md', slow = false, autoplay = false }: { syl: string; text: string; size?: 'md' | 'lg'; slow?: boolean; autoplay?: boolean }) {
+  const [active, setActive] = useState(false);
+  useEffect(() => onSpeaking((on, t) => setActive(on && t === text)), [text]);
+  useEffect(() => {
+    if (!autoplay) return;
+    const t = setTimeout(() => void speakSyllable(syl, { slow, fallbackText: text }), 250);
+    return () => clearTimeout(t);
+  }, [autoplay, syl, text, slow]);
+  return (
+    <button
+      type="button"
+      className={`audio-btn audio-${size} ${active ? 'playing' : ''} ${slow ? 'slow' : ''}`}
+      onClick={() => void speakSyllable(syl, { slow, fallbackText: text })}
+      aria-label={slow ? 'Langsam anhören' : 'Anhören'}
+    >
+      <Icon name={slow ? 'turtle' : 'speaker'} size={size === 'lg' ? 28 : 22} />
+    </button>
+  );
+}
+
 function ToneEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'tone' }>>) {
+  const settings = useSettings();
   const w = WORDS[ex.word];
+  const chars = [...w.h];
   const target = w.s.map(toneOf);
+  const single = w.s.length === 1 && hasSyllable(w.s[0]);
+  // 3. Ton vor 3. Ton wird wie 2. Ton gesprochen
+  const sandhi = target.some((t, i) => t === 3 && target[i + 1] === 3);
   const [tones, setTones] = useState<(number | null)[]>(() => w.s.map(() => null));
   useEffect(() => {
     const complete = tones.every((t) => t !== null);
@@ -1221,10 +1256,18 @@ function ToneEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercis
         ? null
         : () => {
             const correct = tones.every((t, i) => t === target[i] || (target[i] === 5 && t === 5));
-            return { correct, solution: <WordSolution id={w.id} />, speakText: w.h };
+            return {
+              correct,
+              solution: <WordSolution id={w.id} />,
+              speakText: single ? undefined : w.h,
+              note: sandhi ? 'Zwei 3. Töne hintereinander: Der erste wird wie ein 2. Ton gesprochen, geschrieben bleibt er aber 3. Ton.' : undefined,
+            };
           },
     );
-  }, [tones, target, w, setReady, registerCheck]);
+  }, [tones, target, w, setReady, registerCheck, single, sandhi]);
+  useEffect(() => {
+    if (locked && single && settings.autoplay) void speakSyllable(w.s[0], { fallbackText: w.h });
+  }, [locked, single, w, settings.autoplay]);
   return (
     <div className="ex">
       <h2 className="ex-title">Welche Töne hörst du?</h2>
@@ -1232,16 +1275,30 @@ function ToneEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercis
         <span className="hz prompt-hz" lang="zh-CN">{w.h}</span>
         <div className="muted">{shortGloss(w.g)}</div>
         <div className="row center">
-          <AudioButton text={w.h} size="lg" autoplay />
-          <AudioButton text={w.h} slow />
+          {single ? (
+            <>
+              <SylButton syl={w.s[0]} text={w.h} size="lg" autoplay />
+              <SylButton syl={w.s[0]} text={w.h} slow />
+            </>
+          ) : (
+            <>
+              <AudioButton text={w.h} size="lg" autoplay />
+              <AudioButton text={w.h} slow />
+            </>
+          )}
         </div>
       </div>
       <div className="tone-rows">
         {w.s.map((syl, i) => (
           <div key={i} className="tone-row">
             <div className="tone-syl">
-              <span className="hz">{[...w.h][i]}</span>
+              <span className="hz">{chars[i]}</span>
               <span className="tone-base">{tones[i] ? applyTone(syl, tones[i]!) : stripTones(syl)}</span>
+              {!single && locked && target[i] >= 1 && target[i] <= 4 && hasSyllable(syl) && (
+                <button className="tone-syl-play" onClick={() => void speakSyllable(syl, { fallbackText: `${chars[i]}#${i}` })} aria-label="Silbe anhören">
+                  <Icon name="speaker" size={14} />
+                </button>
+              )}
             </div>
             <div className="tone-btns">
               {[1, 2, 3, 4, 5].map((t) => (
@@ -1251,8 +1308,10 @@ function ToneEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercis
                   style={{ ['--tc' as string]: TONE_COLORS[t] }}
                   disabled={locked}
                   onClick={() => {
-                    playSound('tap');
                     setTones(tones.map((x, j) => (j === i ? t : x)));
+                    // Zum Vergleichen: die Silbe in diesem Ton vorspielen
+                    if (t <= 4 && hasSyllable(syl, t)) void speakSyllable(syl, { tone: t, fallbackText: `${chars[i]}~${t}` });
+                    else playSound('tap');
                   }}
                   aria-label={`Ton ${t}`}
                 >
@@ -1263,6 +1322,7 @@ function ToneEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercis
           </div>
         ))}
       </div>
+      {!locked && <p className="small muted center hint-line">Tipp: Tippst du einen Ton an, hörst du die Silbe in diesem Ton – so kannst du vergleichen.</p>}
     </div>
   );
 }

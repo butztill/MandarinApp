@@ -2352,3 +2352,4 @@ ul.plain li {
 .sync-input { flex: 1; min-width: 0; font-size: .95rem; padding: 10px 12px; }
 .sync-error { color: var(--red, #d33); }
 .sync-steps { padding-left: 1.2em; margin: 8px 0 12px; display: grid; gap: 6px; }
+.tone-syl-play { border: 0; background: none; color: inherit; opacity: .7; padding: 2px; cursor: pointer; }
