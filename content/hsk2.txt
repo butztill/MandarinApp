@@ -124,7 +124,7 @@ W 西瓜 | Wassermelone
 W 好吃 | lecker
 W 给 | geben; für
 W 元 | Yuan (Währung)
-W 还 | noch; außerdem
+W 还 | noch; außerdem; (huán) zurückgeben
 W 一起 | zusammen
 S 服务员 ， 我们 要 两 杯 茶 。 = Bedienung, wir möchten zwei Tassen Tee.
 S 你 要 什么 ？ = Was möchtest du?

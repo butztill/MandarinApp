@@ -12,7 +12,7 @@ import {
   type Sentence,
   type Unit,
 } from '../data';
-import { getState } from './store';
+import { getState, listeningEnabled } from './store';
 import { toneVariants } from './pinyin';
 import { STROKE_MAP, STORIES, type Story } from '../data';
 
@@ -30,14 +30,77 @@ export type Exercise =
   | { kind: 'write'; word: string; char: string }
   | { kind: 'speak'; sentence: Sentence }
   | { kind: 'question'; q: string; options: string[]; answer: string; story: string; expanded?: boolean }
-  | { kind: 'measure'; word: string; options: string[] };
+  | { kind: 'measure'; word: string; options: string[] }
+  | { kind: 'tip'; tip: TipId };
+
+export type TipId = 'welcome' | 'intro' | 'pinyin' | 'tone' | 'listen' | 'match' | 'build' | 'fill' | 'write' | 'speak' | 'type' | 'measure';
+
+/** Welche Erklärung braucht eine Übung? */
+export function tipFor(ex: Exercise): TipId | null {
+  switch (ex.kind) {
+    case 'intro':
+      return 'intro';
+    case 'mc':
+      return ex.mode === 'listen' ? 'listen' : ex.mode === 'pinyin' ? 'pinyin' : null;
+    case 'tone':
+      return 'tone';
+    case 'match':
+      return 'match';
+    case 'build':
+      return ex.mode === 'listen' ? 'listen' : 'build';
+    case 'fill':
+      return 'fill';
+    case 'write':
+      return 'write';
+    case 'speak':
+      return 'speak';
+    case 'type':
+      return 'type';
+    case 'measure':
+      return 'measure';
+    default:
+      return null;
+  }
+}
+
+/** Vor der ersten Übung eines Typs eine Erklärkarte einfügen */
+export function withTips<E extends Exercise>(exercises: E[], seen: Record<string, number>): (E | Exercise)[] {
+  const shown = new Set(Object.keys(seen || {}));
+  const out: (E | Exercise)[] = [];
+  const add = (t: TipId) => {
+    if (shown.has(t)) return;
+    shown.add(t);
+    out.push({ kind: 'tip', tip: t });
+  };
+  for (const ex of exercises) {
+    const t = tipFor(ex);
+    if (t === 'tone') add('pinyin'); // Töne setzen Pinyin voraus
+    if (t) add(t);
+    out.push(ex);
+  }
+  return out;
+}
+
+/** Grundlagen-Lektion: Pinyin und Töne */
+export function basicsSession(): SessionSpec {
+  const toneWords = ['八', '茶', '好', '四', '他', '十', '五', '是'].filter((w) => WORDS[w]);
+  const ex: SectionedExercise[] = [
+    { kind: 'tip', tip: 'welcome' },
+    { kind: 'tip', tip: 'pinyin' },
+    { kind: 'tip', tip: 'tone' },
+    ...toneWords.map((w) => ({ kind: 'tone' as const, word: w })),
+    ...['你', '好', '八', '是'].filter((w) => WORDS[w]).map((w) => mcExercise(w, 'pinyin', WORDS_HSK1())),
+  ];
+  return { title: 'Grundlagen: Pinyin & Töne', kind: 'basics', id: 'h1u1', exercises: ex };
+}
+const WORDS_HSK1 = () => UNITS[0].words;
 
 /** Übung mit optionalem Prüfungsteil */
 export type SectionedExercise = Exercise & { section?: string };
 
 export interface SessionSpec {
   title: string;
-  kind: 'lesson' | 'test' | 'grammar' | 'dialogue' | 'review' | 'practice' | 'placement' | 'story' | 'exam' | 'mistakes';
+  kind: 'lesson' | 'test' | 'grammar' | 'dialogue' | 'review' | 'practice' | 'placement' | 'story' | 'exam' | 'mistakes' | 'basics';
   id?: string;
   exercises: SectionedExercise[];
   /** Zeit in Sekunden anzeigen (Prüfung) */
@@ -155,7 +218,7 @@ function writeExercise(word: string): Exercise | null {
 
 /** Eine abwechslungsreiche Satzübung */
 export function sentenceExercise(s: Sentence, others: Sentence[], focus: string[], pool: string[], variant: number): Exercise | null {
-  const listen = settings().listeningExercises;
+  const listen = listeningEnabled();
   const order: Array<() => Exercise | null> = [
     () => (canBuild(s, 'zh') ? buildExercise(s, 'zh', others) : null),
     () => (canBuild(s, 'de') ? buildExercise(s, 'de', others) : null),
@@ -189,6 +252,7 @@ export function exerciseWords(ex: Exercise): string[] {
     case 'measure':
       return [ex.word];
     case 'question':
+    case 'tip':
       return [];
   }
 }
@@ -209,7 +273,7 @@ export function lessonSession(lessonId: string): SessionSpec | null {
   W.forEach((w, i) => {
     ex.push({ kind: 'intro', word: w });
     ex.push(mcExercise(w, i % 2 ? 'hanzi' : 'meaning', pool));
-    if (i % 2 === 1) ex.push(mcExercise(W[i - 1], s.listeningExercises ? 'listen' : 'meaning', pool));
+    if (i % 2 === 1) ex.push(mcExercise(W[i - 1], listeningEnabled() ? 'listen' : 'meaning', pool));
   });
 
   // Phase 2: festigen
@@ -220,7 +284,7 @@ export function lessonSession(lessonId: string): SessionSpec | null {
   const later: Exercise[] = [];
   W.forEach((w, i) => {
     const modes: Exercise[] = [];
-    if (s.listeningExercises) modes.push(mcExercise(w, 'listen', pool));
+    if (listeningEnabled()) modes.push(mcExercise(w, 'listen', pool));
     modes.push(i % 2 ? { kind: 'tone', word: w } : mcExercise(w, 'pinyin', pool));
     modes.push(mcExercise(w, i % 2 ? 'meaning' : 'hanzi', pool));
     later.push(modes[i % modes.length]);
@@ -271,7 +335,7 @@ export function unitTestSession(unitId: string): SessionSpec | null {
   const pool = wordsUpTo(getUnitIndex(unitId));
   const words = sample(unit.words, 10);
   const ex: Exercise[] = words.map((w, i) => {
-    const modes: McMode[] = settings().listeningExercises ? ['meaning', 'hanzi', 'listen', 'pinyin'] : ['meaning', 'hanzi', 'pinyin'];
+    const modes: McMode[] = listeningEnabled() ? ['meaning', 'hanzi', 'listen', 'pinyin'] : ['meaning', 'hanzi', 'pinyin'];
     return mcExercise(w, modes[i % modes.length], pool);
   });
   ex.push({ kind: 'match', words: sample(unit.words.filter((w) => !words.includes(w)), 5).concat(words).slice(0, 5) });
@@ -315,7 +379,7 @@ export function dialogueSession(unitId: string): SessionSpec | null {
   lines.forEach((l, i) => {
     const order = [
       () => translateExercise(l, all),
-      () => (settings().listeningExercises && canBuild(l, 'listen') ? buildExercise(l, 'listen', all) : null),
+      () => (listeningEnabled() && canBuild(l, 'listen') ? buildExercise(l, 'listen', all) : null),
       () => (canBuild(l, 'zh') ? buildExercise(l, 'zh', all) : null),
       () => fillExercise(l, unit.words, pool),
     ];
@@ -340,7 +404,6 @@ function sentencesWith(word: string): Sentence[] {
 /** Wiederholung nach SRS-Stand */
 export function reviewSession(words: string[], title = 'Wiederholung'): SessionSpec {
   const srs = getState().srs;
-  const s = settings();
   const learned = Object.keys(srs).filter((id) => WORDS[id]);
   const pool = learned.length >= 12 ? learned : WORD_LIST.slice(0, 200).map((w) => w.id);
   const ex: Exercise[] = [];
@@ -349,10 +412,10 @@ export function reviewSession(words: string[], title = 'Wiederholung'): SessionS
     const lvl = card ? (card.ivl >= 7 ? 2 : card.ivl >= 2 ? 1 : 0) : 0;
     const options: Array<() => Exercise | null> =
       lvl === 0
-        ? [() => mcExercise(w, 'meaning', pool), () => mcExercise(w, 'hanzi', pool), () => (s.listeningExercises ? mcExercise(w, 'listen', pool) : null)]
+        ? [() => mcExercise(w, 'meaning', pool), () => mcExercise(w, 'hanzi', pool), () => (listeningEnabled() ? mcExercise(w, 'listen', pool) : null)]
         : lvl === 1
           ? [
-              () => (s.listeningExercises ? mcExercise(w, 'listen', pool) : null),
+              () => (listeningEnabled() ? mcExercise(w, 'listen', pool) : null),
               () => ({ kind: 'tone', word: w }),
               () => mcExercise(w, 'hanzi', pool),
               () => {
@@ -430,7 +493,7 @@ export function placementSession(targetUnitId: string): SessionSpec | null {
   const prevUnits = UNITS.slice(0, ui);
   const words = prevUnits.flatMap((u) => u.words);
   const pool = words;
-  const ex: Exercise[] = sample(words, 14).map((w, i) => mcExercise(w, (['meaning', 'hanzi', 'pinyin', 'listen'] as McMode[])[i % (settings().listeningExercises ? 4 : 3)], pool));
+  const ex: Exercise[] = sample(words, 14).map((w, i) => mcExercise(w, (['meaning', 'hanzi', 'pinyin', 'listen'] as McMode[])[i % (listeningEnabled() ? 4 : 3)], pool));
   const sents = prevUnits.flatMap((u: Unit) => u.sentences);
   sample(sents, 6).forEach((s, i) => {
     const e = sentenceExercise(s, sents, [], pool, i);

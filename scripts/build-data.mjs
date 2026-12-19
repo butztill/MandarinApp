@@ -447,12 +447,28 @@ for (const [c, lvl] of charLevel) {
 }
 for (const [lvl, b] of Object.entries(bundles)) fs.writeFileSync(path.join(STROKES_OUT, `strokes-${lvl}.json`), JSON.stringify(b));
 fs.writeFileSync(path.join(OUT, 'strokemap.json'), JSON.stringify(strokeMap));
+const charDe = new Map();
+for (const line of fs.readFileSync(path.join(ROOT, 'content/chars-de.txt'), 'utf8').split('\n')) {
+  const m = line.match(/^(\S)\s*=\s*(.+)$/);
+  if (m) charDe.set(m[1], m[2].trim());
+}
+const charGloss = (c) => (words.has(c) ? words.get(c).g : glossary.get(c)?.g || charDe.get(c) || '');
+const noGloss = [];
 const charInfo = {};
 for (const [c, lvl] of Object.entries(strokeMap)) {
   const b = bundles[lvl][c];
-  charInfo[c] = { l: lvl, n: b.strokes.length, ...(extra.chars[c]?.r && extra.chars[c].r !== c ? { r: extra.chars[c].r } : {}), ...(extra.chars[c]?.f ? { f: extra.chars[c].f } : {}) };
+  // Aussprachen: zuerst aus den Lernwörtern, dann alle Lesarten laut pinyin-pro
+  const fromWords = [];
+  for (const w of words.values()) [...w.h].forEach((ch, i) => { if (ch === c && w.s[i]) { const sy = w.s[i].toLowerCase(); if (syllTone(sy) !== 5 && !fromWords.includes(sy)) fromWords.push(sy); } });
+  const all = pinyin(c, { multiple: true, type: 'array', toneSandhi: false });
+  const main = ({ 了: 'le', 着: 'zhe', 只: 'zhǐ' })[c] || pinyin(c, { toneSandhi: false });
+  const p = [...new Set([main, ...fromWords, ...all])].slice(0, 4);
+  const g = charGloss(c);
+  if (!g && [...words.values()].some((w) => w.h.length > 1 && w.h.includes(c))) noGloss.push(c);
+  charInfo[c] = { l: lvl, n: b.strokes.length, p, g, ...(extra.chars[c]?.r && extra.chars[c].r !== c ? { r: extra.chars[c].r } : {}), ...(extra.chars[c]?.f ? { f: extra.chars[c].f } : {}) };
 }
 fs.writeFileSync(path.join(OUT, 'chars.json'), JSON.stringify(charInfo));
+if (noGloss.length) console.warn(`Zeichen ohne deutsche Bedeutung (${noGloss.length}): ${noGloss.join('')}`);
 fs.copyFileSync(path.join(srcDir, 'ARPHICPL.TXT'), path.join(STROKES_OUT, 'LICENSE-ARPHICPL.txt'));
 
 const sentCount = units.reduce((a, u) => a + u.sentences.length + u.dialogues.reduce((b, d) => b + d.lines.length, 0), 0);

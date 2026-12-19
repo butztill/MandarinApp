@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LEVELS, getUnit, sentenceText, type Grammar } from '../data';
-import { useAppState, setState, useSettings, updateSettings } from '../lib/store';
+import { useAppState, setState, useSettings } from '../lib/store';
 import { navigate, back } from '../lib/router';
 import { Header, AudioButton, ChineseText, Icon, Rich } from '../components/common';
 import { speakSequence, stopSpeaking } from '../lib/tts';
@@ -74,6 +74,8 @@ export function ReadHub() {
 export function ReaderScreen({ unitId }: { unitId: string }) {
   const unit = getUnit(unitId);
   const settings = useSettings();
+  // Nur für diese Ansicht – ändert nicht die Einstellung für Übungen
+  const [py, setPy] = useState(settings.showPinyin);
   const [showDe, setShowDe] = useState(false);
   const [playing, setPlaying] = useState(-1);
   const [playingKey, setPlayingKey] = useState('');
@@ -106,8 +108,8 @@ export function ReaderScreen({ unitId }: { unitId: string }) {
         title={unit.title}
         onBack={() => back('/read')}
         right={
-          <button className="btn btn-sm" onClick={() => updateSettings({ showPinyin: !settings.showPinyin })}>
-            {settings.showPinyin ? 'Pinyin aus' : 'Pinyin an'}
+          <button className="btn btn-sm" onClick={() => setPy(!py)}>
+            {py ? 'Pinyin aus' : 'Pinyin an'}
           </button>
         }
       />
@@ -135,7 +137,7 @@ export function ReaderScreen({ unitId }: { unitId: string }) {
                 <div className="dl-who">{d.names[l.who] || l.who}</div>
                 <div className="dl-bubble">
                   <div className="row">
-                    <ChineseText tokens={l.tokens} pinyin={l.pinyin} />
+                    <ChineseText tokens={l.tokens} pinyin={l.pinyin} showPinyin={py} />
                     <AudioButton text={sentenceText(l)} size="sm" />
                   </div>
                   <DeLine text={l.de} force={showDe} />
@@ -155,7 +157,7 @@ export function ReaderScreen({ unitId }: { unitId: string }) {
         {unit.sentences.map((s, i) => (
           <div key={i} className={`example ${playing === i && playingKey === 's' ? 'active' : ''}`}>
             <div className="row">
-              <ChineseText tokens={s.tokens} pinyin={s.pinyin} />
+              <ChineseText tokens={s.tokens} pinyin={s.pinyin} showPinyin={py} />
               <AudioButton text={sentenceText(s)} size="sm" />
             </div>
             <DeLine text={s.de} force={showDe} />

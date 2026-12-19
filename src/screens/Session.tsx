@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { WORDS, EXAMPLES, lookup, sentenceText, shortGloss, getStory, type Sentence } from '../data';
-import { type Exercise, type SectionedExercise, type SessionSpec, exerciseWords, shuffle } from '../lib/exercises';
+import { type Exercise, type SectionedExercise, type SessionSpec, type TipId, exerciseWords, shuffle, withTips } from '../lib/exercises';
 import { AudioButton, ChineseText, Icon, Pinyin, ProgressBar, Modal } from '../components/common';
 import { StrokeWriter, type StrokeWriterHandle } from '../components/StrokeWriter';
+import { CharBreakdown } from '../components/CharBreakdown';
 import { speak, stopSpeaking, getRecognition, recognizeOnce, ttsSupported } from '../lib/tts';
 import { playSound, vibrate } from '../lib/sound';
 import { recordAnswer, introduceWords } from '../lib/srs';
-import { addXp, markLesson, setState, useSettings, getState, markToday, addMistake, resolveMistake } from '../lib/store';
+import { addXp, markLesson, setState, useSettings, getState, markToday, addMistake, resolveMistake, pauseListening, markTipSeen } from '../lib/store';
 import { applyPlacement } from '../lib/progress';
 import { evaluateAchievements, type Achievement } from '../lib/achievements';
 import { checkPinyin, stripTones, toneOf, applyTone, TONE_COLORS } from '../lib/pinyin';
@@ -47,7 +48,10 @@ interface QueueItem {
 
 // ---------------------------------------------------------------------------
 export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit: () => void; onRestart?: () => void }) {
-  const [queue, setQueue] = useState<QueueItem[]>(() => spec.exercises.map((ex, i) => ({ ex, retry: false, key: i })));
+  const [queue, setQueue] = useState<QueueItem[]>(() =>
+    (spec.kind === 'basics' ? spec.exercises : (withTips(spec.exercises, getState().seenTips) as SectionedExercise[])).map((ex, i) => ({ ex, retry: false, key: i })),
+  );
+  const skipListen = useRef(false);
   const [pos, setPos] = useState(0);
   const [ready, setReady] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
@@ -92,6 +96,7 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
         setState((s) => ({ ...s, readDialogues: { ...s.readDialogues, [spec.id!]: Date.now() } }));
       }
       if (spec.kind === 'placement') applyPlacement(spec.id);
+      if (spec.kind === 'basics') markLesson('h1u1-basics', stars);
       if (spec.kind === 'story') setState((s) => ({ ...s, readStories: { ...s.readStories, [spec.id!]: Date.now() } }));
     }
     if (spec.kind === 'exam' && spec.id) {
@@ -114,15 +119,18 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
     setResult(null);
     setReady(false);
     checkFn.current = null;
-    if (pos + 1 >= queue.length) finishSession();
-    else setPos((p) => p + 1);
+    let n = pos + 1;
+    // nach „Kann gerade nicht hören“ alle weiteren Hör-Aufgaben überspringen
+    while (skipListen.current && n < queue.length && isListening(queue[n].ex)) n++;
+    if (n >= queue.length) finishSession();
+    else setPos(n);
   }, [pos, queue.length, finishSession]);
 
   const handleResult = useCallback(
     (r: Result) => {
       if (!item) return;
       const st = stats.current;
-      if (!r.ungraded && item.ex.kind !== 'intro') {
+      if (!r.ungraded && item.ex.kind !== 'intro' && item.ex.kind !== 'tip') {
         st.answers++;
         if (r.correct) st.correct++;
         if (!item.retry) {
@@ -234,9 +242,21 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
             {result.note && <div className="feedback-note">{result.note}</div>}
           </div>
         )}
+        {!result && isListening(ex) && (
+          <button
+            className="link-btn skip-listen"
+            onClick={() => {
+              skipListen.current = true;
+              pauseListening(15);
+              handleResult({ correct: true, ungraded: true, skipFeedback: true });
+            }}
+          >
+            🔇 Kann gerade nicht hören
+          </button>
+        )}
         {(!selfManaged || result) && (
           <button className={`btn btn-primary btn-block ${result && !result.correct ? 'btn-danger' : ''}`} disabled={!result && !ready} onClick={onCheck}>
-            {result ? 'Weiter' : ex.kind === 'intro' ? 'Verstanden' : 'Prüfen'}
+            {result ? 'Weiter' : ex.kind === 'intro' || ex.kind === 'tip' ? 'Verstanden' : 'Prüfen'}
           </button>
         )}
       </div>
@@ -256,6 +276,11 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
       )}
     </div>
   );
+}
+
+/** Aufgaben, bei denen man hören muss */
+function isListening(ex: Exercise) {
+  return (ex.kind === 'mc' && ex.mode === 'listen') || (ex.kind === 'build' && ex.mode === 'listen') || ex.kind === 'tone' || (ex.kind === 'translate' && !!ex.hideText);
 }
 
 const PRAISE = ['Richtig! 🎉', 'Super! ✨', 'Sehr gut! 👏', 'Klasse! 💪', '太好了！', 'Genau! ✅', '对！'];
@@ -392,7 +417,188 @@ function ExerciseView(props: ExProps) {
       return <QuestionEx {...(props as ExProps<typeof ex>)} />;
     case 'measure':
       return <MeasureEx {...(props as ExProps<typeof ex>)} />;
+    case 'tip':
+      return <TipEx {...(props as ExProps<typeof ex>)} />;
   }
+}
+
+// ---------- Erklärkarten ----------
+const MA: [number, string, string][] = [
+  [1, '妈', 'Mama'],
+  [2, '麻', 'Hanf'],
+  [3, '马', 'Pferd'],
+  [4, '骂', 'schimpfen'],
+];
+
+function SayBtn({ text, label }: { text: string; label: ReactNode }) {
+  return (
+    <button className="tip-say" onClick={() => void speak(text)}>
+      <Icon name="speaker" size={16} /> {label}
+    </button>
+  );
+}
+
+const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }> = {
+  welcome: {
+    icon: '👋',
+    title: 'Willkommen beim Chinesischlernen!',
+    body: () => (
+      <>
+        <p>Drei Dinge musst du über Chinesisch wissen:</p>
+        <ul className="plain">
+          <li><strong>Schriftzeichen (Hànzì):</strong> Jedes Zeichen steht für eine Silbe mit Bedeutung, z. B. <span className="hz">好</span> = gut. Es gibt kein Alphabet.</li>
+          <li><strong>Pinyin:</strong> Die Aussprache wird mit lateinischen Buchstaben geschrieben: <span className="hz">好</span> = <Pinyin p="hǎo" />.</li>
+          <li><strong>Töne:</strong> Jede Silbe hat eine Tonhöhe. Ein anderer Ton ergibt ein anderes Wort.</li>
+        </ul>
+        <p className="small muted">Die gute Nachricht: Verben werden nicht konjugiert, es gibt keine Artikel und keine Fälle!</p>
+      </>
+    ),
+  },
+  intro: {
+    icon: '🆕',
+    title: 'Neue Wörter',
+    body: () => (
+      <p>
+        Neue Wörter zeigen dir das Zeichen, darunter die Aussprache in <strong>Pinyin</strong> und die Bedeutung. Tippe auf <Icon name="speaker" size={14} />, um es zu hören, auf die Schildkröte für langsam. Unten siehst du, wie man das Zeichen schreibt.
+      </p>
+    ),
+  },
+  pinyin: {
+    icon: '🔤',
+    title: 'Pinyin – die Lautschrift',
+    body: () => (
+      <>
+        <p>
+          <strong>Pinyin</strong> schreibt die chinesische Aussprache mit lateinischen Buchstaben. Das Zeichen über dem Vokal zeigt den <strong>Ton</strong>:
+        </p>
+        <div className="tip-tones">
+          {MA.map(([t, c, de]) => (
+            <SayBtn key={t} text={c} label={<span><Pinyin p={['', 'mā', 'má', 'mǎ', 'mà'][t]} /> <span className="hz">{c}</span> <span className="tiny muted">{de}</span></span>} />
+          ))}
+        </div>
+        <p>
+          Gleiche Buchstaben, anderer Ton – ganz anderes Wort! In der App haben die Töne Farben: <span className="t1">1. Ton</span>, <span className="t2">2. Ton</span>, <span className="t3">3. Ton</span>, <span className="t4">4. Ton</span>, <span className="t5">neutral</span>.
+        </p>
+        <p className="small muted">In Aufgaben „Wie spricht man das aus?“ wählst du die Schreibweise mit dem richtigen Tonzeichen.</p>
+      </>
+    ),
+  },
+  tone: {
+    icon: '🎵',
+    title: 'Die vier Töne',
+    body: () => (
+      <>
+        <p>Jede Silbe hat einen von vier Tönen (oder ist neutral). Hör sie dir an:</p>
+        <div className="tip-tone-list">
+          {MA.map(([t, c]) => (
+            <button key={t} className={`tip-tone t${t}`} onClick={() => void speak(c)}>
+              <ToneGlyph t={t} />
+              <span>
+                <strong>{t}. Ton {['', 'ā', 'á', 'ǎ', 'à'][t]}</strong>
+                <span className="tiny block">{['', 'hoch und gleichbleibend – wie ein langes Singen', 'steigend – wie eine erstaunte Frage: „Hä?“', 'tief, fällt und steigt wieder', 'kurz und stark fallend – wie ein Befehl: „Stopp!“'][t]}</span>
+              </span>
+              <Icon name="speaker" size={16} />
+            </button>
+          ))}
+          <div className="tip-tone t5">
+            <ToneGlyph t={5} />
+            <span>
+              <strong>Neutral</strong>
+              <span className="tiny block">kurz und leicht, ohne Betonung (z. B. 吗 ma)</span>
+            </span>
+          </div>
+        </div>
+        <p className="small">
+          <strong>So geht die Aufgabe:</strong> Hör das Wort an und tippe für jede Silbe das passende Ton-Symbol an. Bei Unsicherheit: 🐢 spielt es langsam ab.
+        </p>
+      </>
+    ),
+  },
+  listen: {
+    icon: '🎧',
+    title: 'Hörübungen',
+    body: () => (
+      <p>
+        Hör genau hin und wähle aus, was du hörst. Mit 🐢 hörst du es langsam. Kannst du gerade nichts hören (z. B. unterwegs ohne Kopfhörer)? Tippe auf <strong>„Kann gerade nicht hören“</strong> – dann werden Hörübungen 15 Minuten lang übersprungen.
+      </p>
+    ),
+  },
+  match: {
+    icon: '🧩',
+    title: 'Paare finden',
+    body: () => <p>Tippe links ein chinesisches Wort an und dann rechts die passende Bedeutung. Richtige Paare verschwinden.</p>,
+  },
+  build: {
+    icon: '🧱',
+    title: 'Sätze bauen',
+    body: () => (
+      <>
+        <p>Tippe die Wörter in der richtigen Reihenfolge an. Ein angetipptes Wort kannst du durch erneutes Antippen zurücklegen. Es sind auch ein paar falsche Wörter dabei!</p>
+        <p className="small">
+          <strong>Grundregel der Satzstellung:</strong> Wer – Wann – Wo – Was tun – Was. <span className="hz">我 今天 在 家 吃 米饭。</span> = Ich esse heute zu Hause Reis.
+        </p>
+      </>
+    ),
+  },
+  fill: {
+    icon: '✏️',
+    title: 'Lückentext',
+    body: () => <p>Im Satz fehlt ein Wort. Die deutsche Übersetzung darunter hilft dir. Wähle das Wort, das in die Lücke passt.</p>,
+  },
+  write: {
+    icon: '🖌️',
+    title: 'Schriftzeichen schreiben',
+    body: () => (
+      <>
+        <p>Zeichne jeden Strich mit dem Finger in der richtigen Reihenfolge nach. Nach zwei Fehlern zeigt die App dir den nächsten Strich. „Zeigen“ spielt die ganze Strichfolge ab.</p>
+        <p className="small">
+          <strong>Grundregeln der Strichfolge:</strong> oben vor unten · links vor rechts · waagerecht vor senkrecht · außen vor innen · „Kasten“ zuletzt schließen.
+        </p>
+      </>
+    ),
+  },
+  speak: {
+    icon: '🎤',
+    title: 'Sprechen',
+    body: () => <p>Hör dir den Satz an und sprich ihn nach. Nimm dich auf und vergleiche deine Aussprache mit dem Original. Geht gerade nicht? Tippe auf „Gerade nicht sprechen“.</p>,
+  },
+  type: {
+    icon: '⌨️',
+    title: 'Pinyin tippen',
+    body: () => (
+      <p>
+        Schreibe die Aussprache in Pinyin. Den Ton gibst du als Zahl hinter der Silbe ein: <strong>ni3hao3</strong> = nǐhǎo. Für ü tippst du <strong>v</strong> (nv3 = nǚ).
+      </p>
+    ),
+  },
+  measure: {
+    icon: '🔢',
+    title: 'Zählwörter',
+    body: () => (
+      <p>
+        Zwischen Zahl und Nomen steht im Chinesischen immer ein <strong>Zählwort</strong>: <span className="hz">一本书</span> (ein Buch), <span className="hz">一只猫</span> (eine Katze). <span className="hz">个</span> passt sehr oft, aber viele Nomen haben ein eigenes Zählwort.
+      </p>
+    ),
+  },
+};
+
+function TipEx({ ex, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'tip' }>>) {
+  const tip = TIPS[ex.tip];
+  useEffect(() => {
+    markTipSeen(ex.tip);
+    setReady(true);
+    registerCheck(() => ({ correct: true, skipFeedback: true, ungraded: true }));
+  }, [ex.tip, setReady, registerCheck]);
+  return (
+    <div className="ex">
+      <div className="ex-kicker">Kurz erklärt</div>
+      <div className="card tip-card">
+        <div className="tip-icon">{tip.icon}</div>
+        <h2>{tip.title}</h2>
+        {tip.body()}
+      </div>
+    </div>
+  );
 }
 
 // ---------- Leseverständnis ----------
@@ -446,6 +652,9 @@ function QuestionEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exe
 }
 
 // ---------- Zählwörter ----------
+/** Aussprache als Zählwort (weicht teils von der Wort-Aussprache ab) */
+const MEASURE_PY: Record<string, string> = { 只: 'zhī', 个: 'gè', 张: 'zhāng', 条: 'tiáo', 把: 'bǎ', 种: 'zhǒng', 场: 'chǎng', 间: 'jiān', 头: 'tóu', 节: 'jié', 段: 'duàn', 家: 'jiā', 门: 'mén', 台: 'tái', 位: 'wèi' };
+
 function MeasureEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'measure' }>>) {
   const settings = useSettings();
   const w = WORDS[ex.word];
@@ -496,7 +705,7 @@ function MeasureEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exer
             <span className="opt-num">{i + 1}</span>
             <span className="opt-label">
               <span className="hz opt-hz" lang="zh-CN">{o}</span>
-              {settings.showPinyin && <span className="opt-py">{lookup(o)?.p}</span>}
+              {(settings.showPinyin || locked) && <span className="opt-py">{MEASURE_PY[o] || lookup(o)?.p}</span>}
             </span>
           </button>
         ))}
@@ -551,6 +760,7 @@ function IntroEx({ ex, setReady, registerCheck }: ExProps<Extract<Exercise, { ki
         <Pinyin p={w.p} className="intro-py" />
         <div className="intro-gloss">{w.g}</div>
         {w.t !== w.h && <div className="small muted">Traditionell: <span className="hz">{w.t}</span></div>}
+        <CharBreakdown word={w} />
         <div className="intro-strokes">
           <StrokeWriter ref={writer} char={chars[charIdx]} size={120} mode="animate" />
           <div className="intro-stroke-ctrl">
@@ -637,6 +847,7 @@ function McEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise,
     prompt = (
       <div className="prompt-word">
         <span className="hz prompt-hz" lang="zh-CN">{w.h}</span>
+        {locked && <Pinyin p={w.p} />}
         <div className="muted">{shortGloss(w.g)}</div>
       </div>
     );
@@ -657,7 +868,7 @@ function McEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise,
             label = (
               <>
                 <span className="hz opt-hz" lang="zh-CN">{WORDS[o].h}</span>
-                {settings.showPinyin && ex.mode === 'hanzi' && <span className="opt-py">{WORDS[o].p}</span>}
+                {(settings.showPinyin || locked) && <span className="opt-py">{WORDS[o].p}</span>}
                 {locked && <span className="opt-py">{shortGloss(WORDS[o].g)}</span>}
               </>
             );
@@ -799,7 +1010,7 @@ function BuildEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exerci
         <span className={isZh ? 'hz' : ''} lang={isZh ? 'zh-CN' : 'de'}>
           {t}
         </span>
-        {isZh && settings.showPinyin && ex.mode !== 'listen' && <span className="chip-py">{tokenPinyin(s, t)}</span>}
+        {isZh && settings.showPinyin && <span className="chip-py">{tokenPinyin(s, t)}</span>}
       </span>
     );
   };
