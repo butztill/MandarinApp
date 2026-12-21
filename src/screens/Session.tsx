@@ -11,7 +11,7 @@ import { recordAnswer, introduceWords } from '../lib/srs';
 import { addXp, markLesson, setState, useSettings, getState, markToday, addMistake, resolveMistake, pauseListening, markTipSeen, markGlossSeen, writtenLevel, setWrittenLevel } from '../lib/store';
 import { applyPlacement } from '../lib/progress';
 import { evaluateAchievements, type Achievement } from '../lib/achievements';
-import { checkPinyin, stripTones, toneOf, applyTone, splitSyllables, TONE_COLORS } from '../lib/pinyin';
+import { checkPinyin, stripTones, toneOf, applyTone, splitSyllables, numericToMarks, TONE_COLORS } from '../lib/pinyin';
 
 export interface Result {
   correct: boolean;
@@ -585,7 +585,7 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
     title: 'Pinyin tippen',
     body: () => (
       <p>
-        Schreibe die Aussprache in Pinyin. Den Ton gibst du als Zahl hinter der Silbe ein: <strong>ni3hao3</strong> = nǐhǎo. Für ü tippst du <strong>v</strong> (nv3 = nǚ).
+        Schreibe die Aussprache in Pinyin. Den Ton gibst du als Zahl hinter der Silbe ein: <strong>ni3hao3</strong> = nǐhǎo. Die Zahl ist die Nummer des Tons, also des Tonzeichens über dem Vokal: <strong>1</strong> = ā (hoch, gleich), <strong>2</strong> = á (steigend), <strong>3</strong> = ǎ (tief, fällt und steigt), <strong>4</strong> = à (fallend), <strong>5</strong> oder nichts = neutral. Unter dem Eingabefeld gibt es Ton-Knöpfe, die die Zahl für dich einsetzen, und du siehst sofort, wie dein Pinyin mit Tonzeichen aussieht. Für ü tippst du <strong>v</strong> (nv3 = nǚ).
       </p>
     ),
   },
@@ -1388,8 +1388,88 @@ function TypeEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercis
         spellCheck={false}
         inputMode="text"
       />
-      <p className="small muted center">Töne mit Zahlen 1–4 nach der Silbe angeben (5 oder nichts = neutral). ü = v</p>
+      <TypePreview val={val} />
+      <div className="type-tone-bar" role="group" aria-label="Ton einsetzen">
+        {[1, 2, 3, 4, 5].map((t) => (
+          <button
+            key={t}
+            type="button"
+            className={`type-tone-btn t${t}`}
+            disabled={locked}
+            // Fokus im Eingabefeld behalten (Tastatur bleibt offen)
+            onPointerDown={(e) => e.preventDefault()}
+            onClick={() => insertTone(t)}
+            title={TONE_HELP[t]}
+          >
+            <ToneGlyph t={t} />
+            <span className="type-tone-mark">{t === 5 ? 'a' : ['', 'ā', 'á', 'ǎ', 'à'][t]}</span>
+            <span className="type-tone-num">{t}</span>
+          </button>
+        ))}
+      </div>
+      <details className="type-tone-help">
+        <summary>Was bedeuten die Zahlen 1–5?</summary>
+        <p className="small">Die Zahl hinter einer Silbe ist ihr Ton. Im Pinyin steht der Ton als Zeichen über dem Vokal, beim Tippen schreibst du stattdessen die Zahl. Tippe hier, um den Ton zu hören:</p>
+        <div className="tip-tone-list">
+          {MA.map(([t, c]) => (
+            <button key={t} type="button" className={`tip-tone t${t}`} onClick={() => void speakSyllable(['', 'mā', 'má', 'mǎ', 'mà'][t], { fallbackText: c })}>
+              <ToneGlyph t={t} />
+              <span>
+                <strong>
+                  {t} = {['', 'mā', 'má', 'mǎ', 'mà'][t]}
+                </strong>
+                <span className="tiny block">{TONE_HELP[t]}</span>
+              </span>
+              <Icon name="speaker" size={16} />
+            </button>
+          ))}
+          <div className="tip-tone t5">
+            <ToneGlyph t={5} />
+            <span>
+              <strong>5 (oder nichts) = ma</strong>
+              <span className="tiny block">{TONE_HELP[5]}</span>
+            </span>
+          </div>
+        </div>
+        <p className="small muted">Tipp: In der Lösung siehst du die Töne auch an der Farbe der Silben. Für ü tippst du v (nv3 = nǚ).</p>
+      </details>
     </div>
+  );
+
+  /** Tonzahl an der Cursor-Position einsetzen; steht dort schon eine Zahl, wird sie ersetzt */
+  function insertTone(t: number) {
+    const el = input.current;
+    let start = el?.selectionStart ?? val.length;
+    const end = el?.selectionEnd ?? val.length;
+    if (start === end && start > 0 && /[1-5]/.test(val[start - 1])) start--;
+    const next = val.slice(0, start) + t + val.slice(end);
+    setVal(next);
+    const pos = start + 1;
+    requestAnimationFrame(() => {
+      el?.focus();
+      el?.setSelectionRange(pos, pos);
+    });
+  }
+}
+
+const TONE_HELP = [
+  '',
+  'hoch und gleichbleibend – wie ein langes Singen',
+  'steigend – wie eine erstaunte Frage: „Hä?“',
+  'tief, fällt und steigt wieder',
+  'kurz und stark fallend – wie ein Befehl: „Stopp!“',
+  'neutral: kurz und leicht, ohne Betonung (z. B. 吗 ma)',
+];
+
+/** Zeigt die Eingabe live mit Tonzeichen an (ni3hao3 → nǐhǎo) */
+function TypePreview({ val }: { val: string }) {
+  const marked = numericToMarks(val.trim().toLowerCase()).replace(/u:/g, 'ü').replace(/v/g, 'ü').replace(/[1-5]/g, '');
+  if (!val.trim()) return <p className="small muted center type-preview">Ton als Zahl hinter die Silbe, oder unten antippen</p>;
+  return (
+    <p className="center type-preview">
+      <span className="small muted">Mit Tonzeichen: </span>
+      <Pinyin p={marked} className="type-preview-py" />
+    </p>
   );
 }
 
