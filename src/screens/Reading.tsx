@@ -6,24 +6,20 @@ import { Header, AudioButton, ChineseText, Icon, Rich } from '../components/comm
 import { speakSequence, stopSpeaking } from '../lib/tts';
 import { unitUnlocked } from '../lib/progress';
 import { StoryList } from './Stories';
+import { ReadableList } from './Readable';
 
 export function ReadHub() {
   const state = useAppState((s) => s);
-  const [tab, setTab] = useState<'stories' | 'read' | 'grammar'>('stories');
+  const [tab, setTab] = useState<'readable' | 'stories' | 'read' | 'grammar'>('readable');
   return (
     <div className="screen">
       <header className="home-head">
         <h1 className="screen-title">Lesen & Grammatik</h1>
       </header>
-      <button className="list-item card" onClick={() => navigate('/lens')}>
-        <span className="list-icon">🔍</span>
-        <span className="list-text">
-          <span className="list-title">Text-Lupe</span>
-          <span className="small muted">Eigenen chinesischen Text einfügen und sehen, was du schon verstehst</span>
-        </span>
-        <Icon name="chev" size={18} />
-      </button>
       <div className="seg seg-wide">
+        <button className={tab === 'readable' ? 'on' : ''} onClick={() => setTab('readable')}>
+          Lesbar
+        </button>
         <button className={tab === 'stories' ? 'on' : ''} onClick={() => setTab('stories')}>
           Geschichten
         </button>
@@ -34,8 +30,9 @@ export function ReadHub() {
           Grammatik
         </button>
       </div>
+      {tab === 'readable' && <ReadableList />}
       {tab === 'stories' && <StoryList />}
-      {tab !== 'stories' && LEVELS.map((l) => (
+      {(tab === 'read' || tab === 'grammar') && LEVELS.map((l) => (
         <section key={l.level}>
           <h3 className="section-title" style={{ color: l.color }}>
             {l.title} <span className="small muted">{l.subtitle}</span>
