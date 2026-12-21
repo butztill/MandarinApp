@@ -1,0 +1,28 @@
+[package]
+name = "hanzi-weg"
+version = "1.0.0"
+description = "Hànzì Weg – Chinesisch lernen (HSK 1–4)"
+license = "MIT"
+edition = "2021"
+rust-version = "1.77"
+
+[[bin]]
+name = "hanzi-weg"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-opener = "2"
+# Offline-Stimme; die statische Bibliothek wird beim Bauen von den sherpa-onnx-Releases geladen
+sherpa-onnx = { version = "2.0.4", default-features = false, features = ["static"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

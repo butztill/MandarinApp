@@ -9,3 +9,11 @@ graphify-out/
 # Signierschlüssel nie einchecken
 *.keystore
 *.jks
+
+# Desktop (Tauri)
+desktop/node_modules
+desktop/voice
+desktop/src-tauri/target
+desktop/src-tauri/gen
+desktop/app
+desktop/release

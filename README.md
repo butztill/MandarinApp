@@ -101,11 +101,26 @@ Die App nutzt die eingebaute Sprachausgabe deines Geräts. Damit sie **ohne Inte
 In der App unter *Profil → Einstellungen → Sprachausgabe* kannst du die Stimme wählen und testen (Stimmen mit „offline“ funktionieren ohne Netz).
 Die automatische Spracherkennung in Sprechübungen benötigt meist Internet – offline gibt es stattdessen „Aufnehmen & vergleichen“.
 
-## Linux-App (PC)
+## Desktop-App (Linux, Windows)
 
-Jedes Release enthält zusätzlich `HanziWeg-1.x.0-x86_64.AppImage`: herunterladen, ausführbar machen (`chmod +x`) und starten. Die Desktop-App (`desktop/`, Electron) bringt eine eingebaute Offline-Stimme mit (sherpa-onnx, Matcha-TTS „zh-baker“), da Linux meist keine chinesische Sprachausgabe hat. Spracherkennung (Sprechübungen) gibt es am PC nicht – dort bewertet man sich selbst.
+Die Desktop-App (`desktop/`) ist eine schlanke [Tauri](https://tauri.app)-Hülle um dieselbe Web-App: Sie nutzt das Web-Fenster des Systems (WebKitGTK unter Linux, WebView2 unter Windows) statt eines mitgelieferten Chromium und braucht deshalb deutlich weniger Arbeitsspeicher als die frühere Electron-Version. Eine Offline-Stimme ist eingebaut (sherpa-onnx, Matcha-TTS „zh-baker“), da Linux meist keine chinesische Sprachausgabe hat. Spracherkennung (Sprechübungen) gibt es am PC nicht – dort bewertet man sich selbst. Den größten Teil des Downloads macht die Stimme aus (rund 140 MB).
 
-Lokal bauen: `npm run build && desktop/fetch-voice.sh && cd desktop && npm ci && npm run dist`
+Jedes Release enthält:
+
+- **Arch Linux:** `hanzi-weg-1.x.0-1-x86_64.pkg.tar.zst`, installieren mit `sudo pacman -U hanzi-weg-*.pkg.tar.zst`
+- **andere Linux-Systeme:** `HanziWeg-1.x-x86_64.AppImage`, ausführbar machen (`chmod +x`) und starten
+- **Windows:** `HanziWeg-Setup-1.x.exe` oder die portable ZIP
+
+Lokal bauen (Rust, Node und unter Linux `webkit2gtk-4.1` nötig):
+
+```sh
+npm ci && npm run build && desktop/fetch-voice.sh
+cd desktop && npm ci && npx tauri build --bundles appimage   # oder unter Windows: --bundles nsis
+```
+
+Arch-Paket aus dem Repository bauen: `cd desktop/arch && makepkg -si`
+
+Der Lernstand der früheren Electron-Version wird nicht automatisch übernommen: vorher unter *Profil → Einstellungen* synchronisieren oder eine Sicherung herunterladen und in der neuen App laden.
 
 ## Synchronisierung
 

@@ -1,0 +1,208 @@
+// Hànzì Weg – Desktop-Hülle (Tauri) mit eingebauter Offline-Stimme.
+// Die Oberfläche ist dieselbe Web-App wie im Browser und auf Android; die Hülle liefert nur
+// das Fenster und `window.hanziDesktop` (Sprachausgabe über sherpa-onnx, Matcha-TTS).
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
+
+use sherpa_onnx::{GenerationConfig, OfflineTts, OfflineTtsConfig, OfflineTtsMatchaModelConfig, OfflineTtsModelConfig};
+use tauri::ipc::Response;
+use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri_plugin_opener::OpenerExt;
+
+/// Brücke für die Web-App, wie sie früher Electron bereitgestellt hat (siehe src/lib/tts.ts)
+const BRIDGE: &str = r#"
+(() => {
+  const invoke = (cmd, args) => window.__TAURI_INTERNALS__.invoke(cmd, args);
+  window.hanziDesktop = {
+    platform: navigator.userAgent.includes('Windows') ? 'win32' : 'linux',
+    ttsAvailable: () => invoke('tts_available'),
+    saveFile: (name, content) => invoke('save_file', { name, content }),
+    openUrl: (url) => invoke('open_url', { url }),
+    tts: async (text, speed) => {
+      const buf = await invoke('tts', { text, speed });
+      if (!buf || buf.byteLength < 8) return null;
+      const sampleRate = new DataView(buf).getUint32(0, true);
+      return { sampleRate, samples: new Float32Array(buf.slice(4)) };
+    },
+  };
+})();
+"#;
+
+static TTS: OnceLock<Option<OfflineTts>> = OnceLock::new();
+
+/// Ordner mit der Stimme: im Paket bei den Ressourcen, beim Arch-Paket unter /usr/share
+fn voice_dir(app: &AppHandle) -> Option<PathBuf> {
+    let mut cands: Vec<PathBuf> = Vec::new();
+    if let Ok(p) = std::env::var("HANZI_WEG_VOICE") {
+        cands.push(PathBuf::from(p));
+    }
+    if let Ok(r) = app.path().resource_dir() {
+        cands.push(r.join("voice"));
+    }
+    cands.push(PathBuf::from("/usr/share/hanzi-weg/voice"));
+    cands.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../voice"));
+    cands.into_iter().find(|d| d.join("model-steps-3.onnx").is_file())
+}
+
+fn voice(app: &AppHandle) -> Option<&'static OfflineTts> {
+    TTS.get_or_init(|| load_voice(&voice_dir(app)?)).as_ref()
+}
+
+fn load_voice(dir: &Path) -> Option<OfflineTts> {
+    let v = |f: &str| Some(dir.join(f).to_string_lossy().into_owned());
+    let fsts: Vec<String> = ["phone.fst", "date.fst", "number.fst"]
+        .iter()
+        .map(|f| dir.join(f))
+        .filter(|p| p.is_file())
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect();
+    let config = OfflineTtsConfig {
+        model: OfflineTtsModelConfig {
+            matcha: OfflineTtsMatchaModelConfig {
+                acoustic_model: v("model-steps-3.onnx"),
+                vocoder: v("vocos-22khz-univ.onnx"),
+                lexicon: v("lexicon.txt"),
+                tokens: v("tokens.txt"),
+                dict_dir: v("dict"),
+                ..Default::default()
+            },
+            num_threads: 2,
+            ..Default::default()
+        },
+        rule_fsts: if fsts.is_empty() { None } else { Some(fsts.join(",")) },
+        max_num_sentences: 1,
+        ..Default::default()
+    };
+    let t = OfflineTts::create(&config);
+    if t.is_none() {
+        eprintln!("Offline-Stimme konnte nicht geladen werden ({})", dir.display());
+    }
+    t
+}
+
+/// Text sprechen: 4 Byte Abtastrate, danach die Samples als f32 (little endian)
+fn synth(t: &OfflineTts, text: &str, speed: f32) -> Option<Vec<u8>> {
+    let text: String = text.replace('\0', "").chars().take(500).collect();
+    if text.trim().is_empty() {
+        return None;
+    }
+    let speed = if speed.is_finite() { speed.clamp(0.3, 2.0) } else { 1.0 };
+    let cfg = GenerationConfig { speed, sid: 0, ..Default::default() };
+    let audio = t.generate_with_config(&text, &cfg, None::<fn(&[f32], f32) -> bool>)?;
+    let samples = audio.samples();
+    let mut bytes = Vec::with_capacity(4 + samples.len() * 4);
+    bytes.extend_from_slice(&(audio.sample_rate() as u32).to_le_bytes());
+    for s in samples {
+        bytes.extend_from_slice(&s.to_le_bytes());
+    }
+    Some(bytes)
+}
+
+#[tauri::command]
+async fn tts_available(app: AppHandle) -> bool {
+    tauri::async_runtime::spawn_blocking(move || voice(&app).is_some()).await.unwrap_or(false)
+}
+
+/// Antwort als Bytes statt JSON (viel kleiner und schneller)
+#[tauri::command]
+async fn tts(app: AppHandle, text: String, speed: f32) -> Response {
+    let out = tauri::async_runtime::spawn_blocking(move || synth(voice(&app)?, &text, speed))
+    .await
+    .ok()
+    .flatten();
+    Response::new(out.unwrap_or_default())
+}
+
+/** Sicherungsdatei in den Download-Ordner schreiben; vorhandene Dateien werden nicht überschrieben */
+#[tauri::command]
+fn save_file(app: AppHandle, name: String, content: String) -> Result<String, String> {
+    let safe: String = name.chars().filter(|c| c.is_alphanumeric() || matches!(c, '-' | '_' | '.')).collect();
+    let safe = if safe.is_empty() || safe.starts_with('.') { "hanzi-weg-sicherung.json".to_string() } else { safe };
+    let dir = app.path().download_dir().or_else(|_| app.path().home_dir()).map_err(|e| e.to_string())?;
+    let (stem, ext) = match safe.rsplit_once('.') {
+        Some((a, b)) => (a.to_string(), format!(".{b}")),
+        None => (safe.clone(), String::new()),
+    };
+    let mut path = dir.join(&safe);
+    let mut n = 1;
+    while path.exists() {
+        path = dir.join(format!("{stem}-{n}{ext}"));
+        n += 1;
+    }
+    std::fs::write(&path, content).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
+/** Nur Web-Links im Standardbrowser öffnen */
+#[tauri::command]
+fn open_url(app: AppHandle, url: String) -> Result<(), String> {
+    if !(url.starts_with("https://") || url.starts_with("http://")) {
+        return Err("nur http(s)".into());
+    }
+    app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
+}
+
+fn main() {
+    // WebKitGTK zeigt mit manchen Grafiktreibern (z. B. NVIDIA unter Wayland) sonst nur ein leeres Fenster
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+    }
+
+    tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.unminimize();
+                let _ = w.set_focus();
+            }
+        }))
+        .plugin(tauri_plugin_opener::init())
+        .invoke_handler(tauri::generate_handler![tts, tts_available, save_file, open_url])
+        .setup(|app| {
+            let handle = app.handle().clone();
+            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+                .title("Hànzì Weg")
+                .inner_size(1100.0, 820.0)
+                .min_inner_size(360.0, 500.0)
+                .initialization_script(BRIDGE)
+                // Links nach außen (z. B. GitHub-Token erstellen) im Standardbrowser öffnen
+                .on_navigation(move |url| {
+                    let internal = matches!(url.scheme(), "tauri" | "asset")
+                        || url.host_str() == Some("tauri.localhost")
+                        || (cfg!(debug_assertions) && url.host_str() == Some("localhost"));
+                    if !internal && matches!(url.scheme(), "http" | "https") {
+                        let _ = handle.opener().open_url(url.as_str(), None::<&str>);
+                        return false;
+                    }
+                    internal
+                })
+                .build()?;
+            // Stimme im Hintergrund vorladen, damit das erste Wort sofort kommt
+            let h = app.handle().clone();
+            std::thread::spawn(move || {
+                voice(&h);
+            });
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("Hànzì Weg konnte nicht starten");
+}
+
+#[cfg(test)]
+mod tests {
+    /// `cargo test -- --ignored` mit geladener Stimme (desktop/fetch-voice.sh)
+    #[test]
+    #[ignore]
+    fn spricht() {
+        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../voice");
+        let t = super::load_voice(&dir).expect("Stimme");
+        let b = super::synth(&t, "你好，我们去吃饭吧。", 1.0).expect("Audio");
+        let rate = u32::from_le_bytes([b[0], b[1], b[2], b[3]]);
+        let secs = (b.len() - 4) as f32 / 4.0 / rate as f32;
+        println!("Abtastrate {rate}, {secs:.2} s");
+        assert!(rate > 8000 && secs > 0.5 && secs < 10.0);
+        assert!(super::synth(&t, "\0 ", 1.0).is_none());
+    }
+}

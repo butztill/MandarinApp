@@ -82,17 +82,21 @@ jobs:
 
             **Android:** Die `.apk` unten auf dem Handy herunterladen und öffnen. Beim ersten Mal fragt Android, ob der Browser/die GitHub-App Apps installieren darf → erlauben. Update: einfach die neue APK über die alte installieren – der Lernfortschritt bleibt erhalten. (Ausnahme: Wer eine Version bis 1.15 hat, muss wegen des neuen Signierschlüssels einmal deinstallieren und neu installieren – vorher in den Einstellungen synchronisieren oder eine Sicherung exportieren.)
 
-            **Linux (PC):** Die `.AppImage` herunterladen, ausführbar machen (`chmod +x HanziWeg-*.AppImage` oder Rechtsklick → Eigenschaften → „Als Programm ausführen“) und doppelklicken. Eine chinesische Stimme ist eingebaut. Falls sie nicht startet: Paket `libfuse2` installieren (Ubuntu: `sudo apt install libfuse2t64`).
+            **Arch Linux:** `hanzi-weg-*.pkg.tar.zst` herunterladen und mit `sudo pacman -U hanzi-weg-*.pkg.tar.zst` installieren. Danach steht „Hànzì Weg“ im Startmenü. Eine chinesische Stimme ist eingebaut.
+
+            **Linux (andere, PC):** Die `.AppImage` herunterladen, ausführbar machen (`chmod +x HanziWeg-*.AppImage` oder Rechtsklick → Eigenschaften → „Als Programm ausführen“) und doppelklicken. Eine chinesische Stimme ist eingebaut. Falls sie nicht startet: Paket `libfuse2` installieren (Ubuntu: `sudo apt install libfuse2t64`).
 
             **Windows (PC):** `HanziWeg-Setup-*.exe` herunterladen und ausführen. Da das Programm nicht signiert ist, warnt Windows („Der Computer wurde durch Windows geschützt“) → „Weitere Informationen“ → „Trotzdem ausführen“. Die Installation läuft ohne weitere Fragen durch (nur für den aktuellen Benutzer, keine Admin-Rechte nötig) und startet die App danach. Eine chinesische Stimme ist eingebaut.
 
-            **Windows ohne Installation:** `HanziWeg-*-Windows-portable.zip` herunterladen, mit Rechtsklick → „Alle extrahieren“ entpacken (nicht direkt aus der ZIP starten!) und im entpackten Ordner `Hanzi Weg.exe` doppelklicken.
+            **Windows ohne Installation:** `HanziWeg-*-Windows-portable.zip` herunterladen, mit Rechtsklick → „Alle extrahieren“ entpacken (nicht direkt aus der ZIP starten!) und im entpackten Ordner `hanzi-weg.exe` doppelklicken.
 
             **Synchronisieren:** In beiden Apps unter Einstellungen → Synchronisierung denselben GitHub-Token eintragen.
 
+  # Desktop-Apps: Tauri-Hülle (Rust) um dieselbe Web-App, Offline-Stimme über sherpa-onnx
   linux:
     needs: apk
-    runs-on: ubuntu-latest
+    # älteres Ubuntu, damit das AppImage auch auf älteren Systemen läuft (glibc)
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
 
@@ -103,6 +107,18 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             desktop/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Systempakete
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf libfuse2 \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
 
       - name: Web-App bauen
         run: |
@@ -116,8 +132,9 @@ jobs:
         working-directory: desktop
         run: |
           npm ci
-          npm run prepare-app
-          npx electron-builder --linux AppImage --publish never -c.extraMetadata.version=1.${{ github.run_number }}.0
+          npx tauri build --bundles appimage --config '{"version":"1.${{ github.run_number }}.0"}'
+          mkdir -p release
+          cp src-tauri/target/release/bundle/appimage/*.AppImage "release/HanziWeg-1.${{ github.run_number }}-x86_64.AppImage"
           ls -la release
 
       - uses: actions/upload-artifact@v4
@@ -132,6 +149,37 @@ jobs:
           tag_name: v1.${{ github.run_number }}
           files: desktop/release/*.AppImage
 
+  arch:
+    needs: apk
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Systempakete
+        run: pacman -Syu --noconfirm --needed git nodejs npm rust webkit2gtk-4.1 gtk3 gst-plugins-base gst-plugins-good hicolor-icon-theme curl
+
+      - uses: actions/checkout@v4
+
+      - name: Arch-Paket bauen
+        run: |
+          useradd -m builder
+          chown -R builder "$GITHUB_WORKSPACE"
+          cd desktop/arch
+          sed -i "s/^pkgver=.*/pkgver=1.${{ github.run_number }}.0/" PKGBUILD
+          sudo -u builder makepkg -f --noconfirm
+          ls -la *.pkg.tar.zst
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HanziWeg-Arch
+          path: desktop/arch/*.pkg.tar.zst
+
+      - name: Zum Release hinzufügen
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          files: desktop/arch/*.pkg.tar.zst
+
   windows:
     needs: apk
     runs-on: windows-latest
@@ -145,6 +193,12 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             desktop/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
 
       - name: Web-App bauen
         shell: bash
@@ -161,8 +215,12 @@ jobs:
         working-directory: desktop
         run: |
           npm ci
-          npm run prepare-app
-          npx electron-builder --win nsis zip --x64 --publish never -c.extraMetadata.version=1.${{ github.run_number }}.0
+          npx tauri build --bundles nsis --config '{"version":"1.${{ github.run_number }}.0"}'
+          mkdir -p release portable/HanziWeg
+          cp src-tauri/target/release/bundle/nsis/*.exe "release/HanziWeg-Setup-1.${{ github.run_number }}.exe"
+          cp src-tauri/target/release/hanzi-weg.exe portable/HanziWeg/
+          cp -r voice portable/HanziWeg/voice
+          (cd portable && 7z a -tzip "../release/HanziWeg-1.${{ github.run_number }}-Windows-portable.zip" HanziWeg)
           ls -la release
 
       - uses: actions/upload-artifact@v4
