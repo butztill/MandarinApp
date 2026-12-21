@@ -2353,3 +2353,87 @@ ul.plain li {
 .sync-error { color: var(--red, #d33); }
 .sync-steps { padding-left: 1.2em; margin: 8px 0 12px; display: grid; gap: 6px; }
 .tone-syl-play { border: 0; background: none; color: inherit; opacity: .7; padding: 2px; cursor: pointer; }
+
+.stroke-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+.stroke-step {
+  position: relative;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.stroke-step.active {
+  border-color: var(--accent);
+}
+.stroke-step svg {
+  display: block;
+}
+.stroke-step path.old {
+  fill: var(--muted);
+  opacity: 0.55;
+}
+.stroke-step path.new {
+  fill: var(--accent);
+}
+.stroke-step circle.start {
+  fill: var(--tone4, #2563eb);
+}
+.stroke-num {
+  position: absolute;
+  top: 1px;
+  left: 4px;
+  font-size: 0.62rem;
+  color: var(--muted);
+  line-height: 1;
+}
+.write-steps {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.write-steps span {
+  font-size: 0.75rem;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--line);
+  color: var(--muted);
+}
+.write-steps span.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.rule-card h3 {
+  margin: 0 0 4px;
+}
+.rule-card p {
+  margin: 0 0 8px;
+}
+.rule-demo {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.rule-demo-side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rule-card .stroke-strip {
+  justify-content: flex-start;
+}
+.write-rule {
+  text-align: center;
+  font-size: 0.9rem;
+  margin: 8px auto 0;
+  max-width: 320px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
