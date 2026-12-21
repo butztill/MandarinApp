@@ -244,7 +244,16 @@ export function SettingsScreen() {
             </button>
           </div>
         )}
-        <Toggle label="Schreibübungen" desc="Schriftzeichen mit dem Finger schreiben" value={st.writingExercises} onChange={(v) => set({ writingExercises: v })} />
+        <Toggle label="Bausteine & Merkhilfen" desc="Bei neuen Wörtern zeigen, aus welchen Teilen die Zeichen bestehen" value={st.charHints} onChange={(v) => set({ charHints: v })} />
+        <Toggle label="Schreibübungen" desc="Schriftzeichen mit dem Finger nachschreiben" value={st.writingExercises} onChange={(v) => set({ writingExercises: v })} />
+        {st.writingExercises && (
+          <Toggle
+            label="Aus dem Kopf schreiben"
+            desc="Aus: immer mit Vorlage nachschreiben, der Fokus liegt aufs Wiedererkennen"
+            value={st.writeFromMemory}
+            onChange={(v) => set({ writeFromMemory: v })}
+          />
+        )}
         <Toggle label="Sprechübungen" desc="Nachsprechen mit Aufnahme/Spracherkennung" value={st.speakingExercises} onChange={(v) => set({ speakingExercises: v })} />
         <Toggle label="Töne beim Pinyin-Tippen verlangen" desc="Aus: Silben ohne Töne zählen als richtig" value={st.toneInput === 'marks'} onChange={(v) => set({ toneInput: v ? 'marks' : 'free' })} />
         <Toggle label="Soundeffekte" value={st.sounds} onChange={(v) => set({ sounds: v })} />

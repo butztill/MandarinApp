@@ -468,6 +468,88 @@ for (const [c, lvl] of Object.entries(strokeMap)) {
   if (!g && [...words.values()].some((w) => w.h.length > 1 && w.h.includes(c))) noGloss.push(c);
   charInfo[c] = { l: lvl, n: b.strokes.length, p, g, ...(extra.chars[c]?.r && extra.chars[c].r !== c ? { r: extra.chars[c].r } : {}), ...(extra.chars[c]?.f ? { f: extra.chars[c].f } : {}) };
 }
+
+// ---------- Zeichen-Bausteine und Merkhilfen ----------
+// Zerlegungen: vendor/cjk-decomp.txt (cjk-decomp, MIT, siehe vendor/LICENSE-cjk-decomp)
+// Namen, Gruppen und Merkhilfen: content/bausteine.txt, content/teile-de.txt, content/merkhilfen.txt
+const readLines = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#') || l.startsWith('## '));
+const decomp = new Map();
+for (const l of readLines('vendor/cjk-decomp.txt')) {
+  const m = l.match(/^([^:]+):([^(]+)\((.*)\)$/);
+  if (m) decomp.set(m[1], { t: m[2], p: m[3] ? m[3].split(',') : [] });
+}
+const isStroke = (c) => /^[\u31c0-\u31ef]$/u.test(c);
+const bausteinGroups = [];
+const teilName = new Map(); // Teil -> deutscher Name
+const bausteinOf = new Map(); // Form -> Grundform
+for (const l of readLines('content/bausteine.txt')) {
+  if (l.startsWith('## ')) { bausteinGroups.push([]); continue; }
+  const [formsS, name, text, exS] = l.split('|').map((x) => x.trim());
+  const forms = formsS.split(/\s+/);
+  forms.forEach((f) => { teilName.set(f, name); bausteinOf.set(f, forms[0]); });
+  bausteinGroups[bausteinGroups.length - 1].push({ forms, name, text, ex: [...(exS || '').replace(/\s/g, '')] });
+}
+for (const l of readLines('content/teile-de.txt')) {
+  const m = l.match(/^(\S+)\s*=\s*(.+)$/);
+  if (m && !teilName.has(m[1])) teilName.set(m[1], m[2].trim());
+}
+const shortDe = (g) => g.split(/[;；]/)[0].split(',').slice(0, 2).join(',').replace(/\(.*?\)/g, '').trim();
+const nameOf = (c) => teilName.get(c) || (charInfo[c]?.g ? shortDe(charInfo[c].g) : '');
+// Alle Teile eines Zeichens (rekursiv), um Beispiele zu prüfen
+const containsPart = (c, x, d = 0) => d < 6 && (decomp.get(c)?.p || []).some((p) => p === x || containsPart(p, x, d + 1));
+// Erste Zerlegungsebene; Teile ohne Namen, die nur Hilfsteile sind (Nummern), eine Ebene tiefer auflösen
+function autoParts(c) {
+  if (bausteinOf.has(c)) return null; // Bausteine selbst nicht weiter zerlegen
+  const d = decomp.get(c);
+  if (!d || d.p.length < 2) return null;
+  const parts = d.p.flatMap((x) => (!nameOf(x) && (/^\d/.test(x) || !isHan(x)) && decomp.get(x)?.p.length ? decomp.get(x).p : [x]));
+  if (parts.some((x) => isStroke(x) || /^\d/.test(x) || !isHan(x) && !teilName.has(x))) return null;
+  if (!parts.some((x) => nameOf(x))) return null;
+  if (parts.some((x) => !nameOf(x) && !(charInfo[x] || /^[\u4e00-\u9fff]$/u.test(x)))) return null;
+  return parts;
+}
+const merk = new Map();
+for (const l of readLines('content/merkhilfen.txt')) {
+  const m = l.match(/^(\S)\s*(?:=\s*([^|]+))?\|\s*(.+)$/);
+  if (!m) { console.warn(`merkhilfen.txt: Zeile nicht verstanden: ${l}`); continue; }
+  merk.set(m[1], { parts: m[2] ? m[2].split('+').map((x) => x.trim()).filter(Boolean) : null, story: m[3].trim() });
+}
+const plainSyl = (s) => syllBase(s || '').replace(/[^a-z]/g, '');
+const teile = {};
+const unnamed = new Map();
+let withParts = 0;
+for (const c of Object.keys(charInfo)) {
+  const mh = merk.get(c);
+  const parts = mh?.parts ? (mh.parts[0] === '–' ? null : mh.parts) : autoParts(c);
+  if (mh) charInfo[c].m = mh.story; // auch für Bildzeichen ohne Zerlegung
+  if (!parts) continue;
+  withParts++;
+  charInfo[c].z = parts;
+  const own = charInfo[c].p.map(plainSyl);
+  for (const x of parts) {
+    if (!teile[x]) {
+      const p = charInfo[x]?.p?.[0] || (isHan(x) ? pinyin(x, { toneSandhi: false }) : '');
+      teile[x] = { g: nameOf(x), ...(p && /[a-zü]/i.test(p) ? { p } : {}), ...(bausteinOf.has(x) ? { b: bausteinOf.get(x) } : {}) };
+      if (!teile[x].g) unnamed.set(x, 0);
+    }
+    if (!teile[x].g) unnamed.set(x, unnamed.get(x) + 1);
+  }
+  // Klang-Hinweis: Teil, der genauso klingt wie das Zeichen
+  const k = parts.find((x) => teile[x].p && own.includes(plainSyl(teile[x].p)) && x !== c);
+  if (k) charInfo[c].k = k;
+}
+for (const [c, mh] of merk) if (!charInfo[c]) console.warn(`merkhilfen.txt: ${c} kommt im Kurs nicht vor`);
+for (const g of bausteinGroups)
+  for (const b of g) {
+    const bad = b.ex.filter((x) => !charInfo[x] || !b.forms.some((f) => containsPart(x, f) || charInfo[x].z?.includes(f)));
+    if (bad.length) console.warn(`bausteine.txt: ${b.forms[0]}: Beispiele ohne diesen Baustein oder nicht im Kurs: ${bad.join('')}`);
+    b.ex = b.ex.filter((x) => !bad.includes(x));
+    for (const f of b.forms) if (!teile[f]) teile[f] = { g: b.name, b: b.forms[0], ...(isHan(f) ? { p: pinyin(f, { toneSandhi: false }) } : {}) };
+  }
+fs.writeFileSync(path.join(OUT, 'bausteine.json'), JSON.stringify({ groups: bausteinGroups, teile }));
+const topUnnamed = [...unnamed].sort((a, b) => b[1] - a[1]);
+if (process.argv.includes('--teile')) console.log(`Teile ohne Namen: ${topUnnamed.map(([k, v]) => k + v).join(' ')}`);
+console.log(`Zeichen mit Bausteinen: ${withParts}/${Object.keys(charInfo).length}, Merkhilfen: ${merk.size}, Teile ohne Namen: ${topUnnamed.length}`);
 fs.writeFileSync(path.join(OUT, 'chars.json'), JSON.stringify(charInfo));
 if (noGloss.length) console.warn(`Zeichen ohne deutsche Bedeutung (${noGloss.length}): ${noGloss.join('')}`);
 fs.copyFileSync(path.join(srcDir, 'ARPHICPL.TXT'), path.join(STROKES_OUT, 'LICENSE-ARPHICPL.txt'));

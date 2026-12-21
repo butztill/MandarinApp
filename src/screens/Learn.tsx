@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LEVELS, UNITS, WORDS, getUnit, getUnitIndex, levelOf, shortGloss } from '../data';
+import { LEVELS, UNITS, WORDS, BAUSTEIN_GROUPS, getUnit, getUnitIndex, levelOf, shortGloss } from '../data';
 import { useAppState, dayKey, type AppState } from '../lib/store';
 import { STORIES } from '../data';
 import { unitItems, unitUnlocked, itemUnlocked, isDone, unitProgress, nextItem, unitComplete, type UnitItem } from '../lib/progress';
@@ -12,7 +12,7 @@ function itemRoute(unitId: string, it: UnitItem) {
   return `/learn/${it.kind}/${unitId}`;
 }
 
-const KIND_ICON: Record<string, string> = { basics: 'music', lesson: 'book', grammar: 'puzzle', dialogue: 'chat', test: 'target' };
+const KIND_ICON: Record<string, string> = { basics: 'music', bausteine: 'cards', lesson: 'book', grammar: 'puzzle', dialogue: 'chat', test: 'target' };
 
 export function TopStats() {
   const streak = useAppState((s) => s.streak);
@@ -76,6 +76,16 @@ export function LearnScreen() {
           <Icon name="refresh" />
           <span>
             <strong>{due} Wörter</strong> sind zur Wiederholung fällig
+          </span>
+          <Icon name="chev" />
+        </button>
+      )}
+
+      {started && !isDone(state, 'h1u1-bausteine') && !state.seenTips?.bausteine && (
+        <button className="banner card banner-alt" onClick={() => navigate('/bausteine')}>
+          <span className="banner-emoji">🧩</span>
+          <span>
+            <strong>Neu: Zeichen-Bausteine.</strong> 40 Grundteile, mit denen du dir Zeichen leichter merkst.
           </span>
           <Icon name="chev" />
         </button>
@@ -218,6 +228,8 @@ export function UnitScreen({ id }: { id: string }) {
                 <span className="small muted">
                   {it.kind === 'basics'
                     ? 'Was ist Pinyin? Wie funktionieren die vier Töne?'
+                    : it.kind === 'bausteine'
+                    ? (BAUSTEIN_GROUPS[Number(it.label.replace(/\D/g, '')) - 1] || []).map((b) => b.forms[0]).join(' · ')
                     : lesson
                     ? lesson.words.map((w) => WORDS[w].h).join(' · ')
                     : it.kind === 'grammar'

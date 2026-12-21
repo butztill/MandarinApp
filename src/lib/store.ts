@@ -20,6 +20,10 @@ export interface Settings {
   rate: number;
   showPinyin: boolean;
   writingExercises: boolean;
+  /** Schreibübungen: bekannte Zeichen aus dem Kopf schreiben (sonst immer mit Vorlage) */
+  writeFromMemory: boolean;
+  /** Bausteine und Merkhilfe bei neuen Wörtern zeigen */
+  charHints: boolean;
   listeningExercises: boolean;
   speakingExercises: boolean;
   sounds: boolean;
@@ -60,6 +64,8 @@ export interface AppState {
   seenGloss?: Record<string, 1>;
   /** Schriftzeichen: wie oft schon gut aus dem Kopf geschrieben (0 = noch geführt üben) */
   written?: Record<string, number>;
+  /** Zeichen, deren Bausteine schon bei einem neuen Wort gezeigt wurden */
+  seenChars?: Record<string, 1>;
   /** Hörübungen pausiert bis (ms) */
   listenPausedUntil: number;
   /** Datenmigrationen */
@@ -81,6 +87,8 @@ export const DEFAULT_SETTINGS: Settings = {
   rate: 0.85,
   showPinyin: true,
   writingExercises: true,
+  writeFromMemory: false,
+  charHints: true,
   listeningExercises: true,
   speakingExercises: true,
   sounds: true,
@@ -343,6 +351,16 @@ export function markGlossSeen(tokens: string[]) {
     const seenGloss = { ...(s.seenGloss || {}) };
     add.forEach((t) => (seenGloss[t] = 1));
     return { ...s, seenGloss };
+  });
+}
+
+export function markCharsSeen(chars: string[]) {
+  setState((s) => {
+    const add = chars.filter((c) => !s.seenChars?.[c]);
+    if (!add.length) return s;
+    const seenChars = { ...(s.seenChars || {}) };
+    add.forEach((c) => (seenChars[c] = 1));
+    return { ...s, seenChars };
   });
 }
 

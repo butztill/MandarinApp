@@ -8,6 +8,7 @@ import { DictionaryScreen, WordScreen } from './screens/Dictionary';
 import { ReadHub, ReaderScreen, GrammarScreen } from './screens/Reading';
 import { PinyinScreen } from './screens/PinyinCourse';
 import { StrokeRulesScreen } from './screens/StrokeRules';
+import { BausteineScreen } from './screens/Bausteine';
 import { StoryScreen } from './screens/Stories';
 import { CharScreen } from './screens/Characters';
 import { ProfileScreen, SettingsScreen } from './screens/Profile';
@@ -22,6 +23,7 @@ import {
   placementSession,
   storySession,
   basicsSession,
+  bausteineSession,
   examSession,
   mistakesSession,
   shuffle,
@@ -34,7 +36,7 @@ import { getState } from './lib/store';
 
 const TABS = [
   { path: '/', match: ['', 'unit'], icon: 'home', label: 'Lernen' },
-  { path: '/practice', match: ['practice', 'flashcards', 'strokes'], icon: 'dumbbell', label: 'Üben' },
+  { path: '/practice', match: ['practice', 'flashcards', 'strokes', 'bausteine'], icon: 'dumbbell', label: 'Üben' },
   { path: '/read', match: ['read', 'grammar', 'story'], icon: 'book', label: 'Lesen' },
   { path: '/dict', match: ['dict', 'word', 'char'], icon: 'search', label: 'Wörter' },
   { path: '/profile', match: ['profile', 'settings'], icon: 'user', label: 'Profil' },
@@ -64,6 +66,8 @@ function buildSession(parts: string[]): { spec: SessionSpec | null; exit: string
       return { spec: storySession(a), exit: `/story/${a}` };
     case 'basics':
       return { spec: basicsSession(), exit: '/unit/h1u1' };
+    case 'bausteine':
+      return { spec: bausteineSession(a), exit: b === 'ov' ? '/bausteine' : `/unit/${a}` };
     case 'exam':
       return { spec: examSession(Number(a) || 1), exit: '/practice' };
     case 'mistakes': {
@@ -175,6 +179,9 @@ export default function App() {
       break;
     case 'strokes':
       screen = <StrokeRulesScreen />;
+      break;
+    case 'bausteine':
+      screen = <BausteineScreen focus={p1} />;
       break;
     case 'story':
       screen = <StoryScreen id={p1} />;

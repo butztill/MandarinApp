@@ -1,0 +1,55 @@
+# Zeichen-Bausteine (Radikale und häufige Teile)
+# Selbst geschrieben für dieses Projekt.
+#
+# Format:   Formen | Name | Erklärung | Beispielzeichen
+#   Formen: das Grundzeichen, danach Varianten (wie der Baustein als Teil eines Zeichens aussieht)
+#   Beispielzeichen: Zeichen aus dem Kurs, in denen der Baustein vorkommt
+# "## n" beginnt Gruppe n (Lektion „Zeichen-Bausteine n“)
+
+## 1
+人 亻 | Mensch | Ein Mensch mit zwei Beinen. Links im Zeichen wird er schmal und steht aufrecht: 亻. | 你 他 们 休 住 做
+口 | Mund | Ein offener Mund. Steht oft bei Wörtern, die man spricht oder isst. | 吃 喝 叫 吗 呢 哪
+女 | Frau | Eine Frau, die mit gekreuzten Armen kniet. | 好 她 妈 姐 姓
+子 | Kind | Ein Wickelkind mit ausgebreiteten Armen. | 好 字 学 孩
+木 | Baum, Holz | Ein Baum mit Stamm, Ästen und Wurzeln. | 休 树 桌 椅 果 本
+日 | Sonne, Tag | Die Sonne, früher ein Kreis mit Punkt. | 明 早 时 是 星 昨
+月 ⺼ | Mond; Körper | Die Mondsichel. Links im Zeichen steht sie oft für Fleisch und Körperteile. | 明 朋 有 脑 脸 服
+心 忄 | Herz, Gefühl | Ein Herz. Links im Zeichen wird es zu drei Strichen: 忄. | 想 您 意 忙 快 情
+水 氵 | Wasser | Fließendes Wasser. Links im Zeichen: drei Tropfen 氵. | 没 汉 河 洗 游 海
+手 扌 龵 | Hand | Eine Hand mit Fingern. Links im Zeichen: 扌. | 打 找 把 拿 看 报
+
+## 2
+言 讠 | Wort, sprechen | Worte, die aus dem Mund kommen. Links im Zeichen: 讠. | 说 话 请 谢 认 识 语 读
+土 | Erde | Ein Erdhügel auf dem Boden. | 在 地 坐 块 场
+大 | groß | Ein Mensch mit weit ausgebreiteten Armen. | 太 天 美 头
+小 ⺌ ⺍ | klein | Drei kleine Striche, wie Krümel. Oben im Zeichen: ⺌. | 少 学 觉 当
+门 | Tür | Eine Tür mit zwei Flügeln. | 们 问 间 闻
+田 | Feld | Ein Reisfeld, von oben gesehen. | 男 思 累 画
+力 | Kraft | Ein Arm mit angespanntem Muskel, oder ein Pflug. | 男 动 助 加 办
+目 | Auge | Ein Auge, hochkant gestellt. | 看 睡 眼 相 真
+火 灬 | Feuer | Lodernde Flammen. Unten im Zeichen: vier Punkte 灬. | 热 点 照 炒 灯
+宀 | Dach | Das Dach eines Hauses. | 家 字 客 室 安 定
+
+## 3
+辶 | gehen, Weg | Ein Weg mit Fußspuren. Steht links und zieht sich unter das Zeichen. | 这 还 近 远 送 进 道
+足 ⻊ | Fuß | Ein Fuß mit Bein. Links im Zeichen: ⻊. | 跑 跳 路 跟
+走 | laufen | Ein Mensch, der mit großen Schritten läuft. | 起 超 趣
+金 钅 | Metall, Gold | Metall in der Erde. Links im Zeichen: 钅. | 钱 钟 铅 银 错
+糸 纟 | Seide, Faden | Ein gedrehter Seidenfaden. Links im Zeichen: 纟. | 给 红 绿 经 级 结
+贝 | Muschel, Geld | Eine Muschel. Früher waren Muscheln Geld. | 贵 员 费 货 资
+食 饣 | Essen | Eine Schale mit Essen und Deckel. Links im Zeichen: 饣. | 饭 饿 馆 饱 饮
+艹 卄 | Gras, Pflanze | Zwei Grashalme. Oben im Zeichen. | 菜 茶 苹 草 花 英
+竹 ⺮ | Bambus | Zwei Bambuszweige. Oben im Zeichen: ⺮. | 笔 第 等 答 笑 筷
+禾 | Getreide | Eine Getreidepflanze mit hängender Ähre. | 和 种 秋 租 科 香
+
+## 4
+刀 刂 | Messer | Ein Messer. Rechts im Zeichen: zwei Striche 刂. | 到 别 刚 分 前 刻
+又 | Hand; wieder | Eine rechte Hand, die zugreift. | 对 友 双 难 发 欢
+寸 | Daumen, Maß | Eine Hand mit einem Punkt am Puls. | 对 时 得 过 谢
+阝 | Hügel; Stadt | Links im Zeichen ein Hügel, rechts eine Stadt. | 院 阳 那 都 邮 附
+王 玉 | König; Jade | Drei Ebenen (Himmel, Mensch, Erde), verbunden. Als Teil oft für Jade. | 玩 现 班 球 国
+车 | Wagen | Ein Wagen von oben: Achse und zwei Räder. | 辆 较 轻 连
+马 | Pferd | Ein Pferd mit Mähne und Beinen. Gibt oft den Klang „ma“. | 妈 吗 骑 码
+衣 衤 | Kleidung | Ein Gewand mit Kragen. Links im Zeichen: 衤. | 袜 裤 衬 被
+示 礻 | Altar; zeigen | Ein Altar. Links im Zeichen: 礻. Steht für Götter und Feiern. | 礼 祝 视 福
+囗 | Umrandung | Eine Mauer rundherum. | 国 回 图 园 四 因

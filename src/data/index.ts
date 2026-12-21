@@ -3,6 +3,7 @@ import wordsJson from './generated/words.json';
 import syllablesJson from './generated/syllables.json';
 import strokeMapJson from './generated/strokemap.json';
 import charsJson from './generated/chars.json';
+import bausteineJson from './generated/bausteine.json';
 
 export interface Sentence {
   tokens: string[];
@@ -87,6 +88,28 @@ export interface CharInfo {
   r?: string;
   /** Häufigkeitsrang */
   f?: number;
+  /** Bausteine (Teile), aus denen das Zeichen besteht */
+  z?: string[];
+  /** Merkhilfe (kleine Geschichte) */
+  m?: string;
+  /** Teil, der den Klang gibt */
+  k?: string;
+}
+export interface Teil {
+  /** deutscher Name ('' = unbekannt) */
+  g: string;
+  /** Aussprache */
+  p?: string;
+  /** Grundform, wenn der Teil ein Lektion-Baustein ist */
+  b?: string;
+}
+export interface Baustein {
+  /** Grundform zuerst, dann Varianten */
+  forms: string[];
+  name: string;
+  text: string;
+  /** Beispielzeichen */
+  ex: string[];
 }
 export interface GlossEntry {
   h: string;
@@ -110,6 +133,10 @@ export const LEVELS: Level[] = course.levels;
 export const UNITS: Unit[] = course.units;
 export const STORIES: Story[] = course.stories;
 export const CHARS: Record<string, CharInfo> = charsJson as Record<string, CharInfo>;
+const bdata = bausteineJson as unknown as { groups: Baustein[][]; teile: Record<string, Teil> };
+/** Zeichen-Bausteine in Lektionsgruppen */
+export const BAUSTEIN_GROUPS: Baustein[][] = bdata.groups;
+export const TEILE: Record<string, Teil> = bdata.teile;
 export const getStory = (id: string) => STORIES.find((s) => s.id === id);
 export const WORDS: Record<string, Word> = wdata.words;
 export const WORD_LIST: Word[] = UNITS.flatMap((u) => u.words.map((w) => WORDS[w]));
