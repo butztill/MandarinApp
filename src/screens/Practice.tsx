@@ -142,6 +142,13 @@ export function PracticeScreen() {
           <span className="mode-title">Pinyin-Kurs</span>
           <span className="small muted">Töne, Laute, Silbentabelle</span>
         </button>
+        <button className="mode card" onClick={() => navigate('/strokes')}>
+          <span className="mode-icon">
+            <Icon name="pen" size={26} />
+          </span>
+          <span className="mode-title">Strichfolge-Regeln</span>
+          <span className="small muted">In welcher Reihenfolge man schreibt</span>
+        </button>
       </div>
     </div>
   );

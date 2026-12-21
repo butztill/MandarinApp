@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { WORDS, EXAMPLES, lookup, sentenceText, shortGloss, getStory, type Sentence } from '../data';
 import { type Exercise, type SectionedExercise, type SessionSpec, type TipId, exerciseWords, shuffle, withTips, withNewWords, courseKnown } from '../lib/exercises';
 import { AudioButton, ChineseText, Icon, Pinyin, ProgressBar, Modal } from '../components/common';
-import { StrokeWriter, StrokeOrderStrip, type StrokeWriterHandle } from '../components/StrokeWriter';
+import { StrokeWriter, StrokeOrderStrip, loadChar, type StrokeWriterHandle } from '../components/StrokeWriter';
+import { ruleHint, ruleForStroke, STROKE_RULES } from '../lib/strokeRules';
 import { CharBreakdown } from '../components/CharBreakdown';
 import { speak, speakSyllable, hasSyllable, onSpeaking, stopSpeaking, getRecognition, recognizeOnce, ttsSupported } from '../lib/tts';
 import { playSound, vibrate } from '../lib/sound';
@@ -566,6 +567,7 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
     body: () => (
       <>
         <p>Bei einem neuen Zeichen siehst du zuerst die Strichfolge als Animation und Bildreihe. Danach schreibst du es mit Vorlage nach, der nächste Strich leuchtet jeweils auf. Kannst du es, schreibst du es beim nächsten Mal aus dem Kopf.</p>
+        <p>Unter dem Schreibfeld steht, welche Strichfolge-Regel beim aktuellen Strich gilt. Alle Regeln mit Beispielen findest du unter Üben → Strichfolge-Regeln.</p>
         <p>„Strich zeigen“ lässt nur den Strich aufleuchten, der dran ist, „Alles zeigen“ spielt die ganze Folge ab und du machst danach an derselben Stelle weiter. Nach zwei Fehlern hilft die App von selbst.</p>
         <p className="small">
           <strong>Grundregeln der Strichfolge:</strong> oben vor unten · links vor rechts · waagerecht vor senkrecht · außen vor innen · „Kasten“ zuletzt schließen.
@@ -1404,6 +1406,25 @@ function WriteEx({ ex, finish, locked }: ExProps<Extract<Exercise, { kind: 'writ
   const size = Math.min(280, window.innerWidth - 80);
   const idx = [...w.h].indexOf(ex.char);
   const isNew = level === 0;
+  const [medians, setMedians] = useState<[number, number][][] | null>(null);
+  const [missedAt, setMissedAt] = useState(-1);
+  useEffect(() => {
+    let live = true;
+    loadChar(ex.char)
+      .then((d) => live && setMedians(d.medians as [number, number][][]))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [ex.char]);
+  // Regel zum aktuellen Strich: beim Nachschreiben immer, aus dem Kopf erst nach einem Fehler an diesem Strich
+  const showRule = medians && step < medians.length && (phase === 'guided' || (phase === 'free' && missedAt === step));
+  const rule = showRule ? ruleHint(medians, step) : null;
+  const charRules = useMemo(() => {
+    if (!medians) return [];
+    const ids = new Set(medians.map((_, k) => ruleForStroke(medians, k)));
+    return STROKE_RULES.filter((r) => ids.has(r.id)).map((r) => r.title);
+  }, [medians]);
 
   const complete = () => {
     void speak(w.h);
@@ -1458,16 +1479,28 @@ function WriteEx({ ex, finish, locked }: ExProps<Extract<Exercise, { kind: 'writ
             guided={phase === 'guided'}
             outline={phase === 'guided' || hints > 0}
             onStroke={(_left, mistake) => {
-              if (mistake) setMistakes((m) => m + 1);
-              else setStep((n) => n + 1);
+              if (mistake) {
+                setMistakes((m) => m + 1);
+                setMissedAt(step);
+              } else setStep((n) => n + 1);
             }}
             onQuizComplete={complete}
           />
         )}
       </div>
+      {rule && !locked && (
+        <p className="write-rule">
+          <strong>Strich {step + 1}:</strong> {rule}
+        </p>
+      )}
       {(phase !== 'free' || hints > 0) && <StrokeOrderStrip char={ex.char} active={phase === 'watch' ? undefined : step} />}
       {phase === 'watch' && (
         <>
+          {charRules.length > 0 && (
+            <p className="write-rule">
+              <strong>Regeln in diesem Zeichen:</strong> {charRules.join(' · ')}
+            </p>
+          )}
           <p className="small muted center">Jedes Kästchen zeigt einen Strich mehr. Der blaue Punkt markiert, wo der neue Strich beginnt.</p>
           <div className="row center gap">
             <button className="btn btn-sm" onClick={() => writer.current?.animate()}>

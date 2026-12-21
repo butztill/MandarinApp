@@ -1,6 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, forwardRef } from 'react';
 import HanziWriter from 'hanzi-writer';
 import { STROKE_MAP } from '../data';
+import { ruleForStroke, type RuleId } from '../lib/strokeRules';
 
 type CharData = { strokes: string[]; medians: number[][][] };
 const bundleCache = new Map<number, Promise<Record<string, CharData>>>();
@@ -204,7 +205,7 @@ export const StrokeWriter = forwardRef<StrokeWriterHandle, Props>(function Strok
 });
 
 /** Strichfolge als Bildreihe: Kästchen n zeigt die Striche 1…n, der neue Strich ist farbig und nummeriert. */
-export function StrokeOrderStrip({ char, size = 46, active }: { char: string; size?: number; active?: number }) {
+export function StrokeOrderStrip({ char, size = 46, active, markRule }: { char: string; size?: number; active?: number; markRule?: RuleId }) {
   const [data, setData] = useState<CharData | null>(null);
   useEffect(() => {
     let live = true;
@@ -218,6 +219,10 @@ export function StrokeOrderStrip({ char, size = 46, active }: { char: string; si
   }, [char]);
   if (!data) return null;
   const n = data.strokes.length;
+  if (markRule && active === undefined) {
+    const k = data.medians.findIndex((_, i) => ruleForStroke(data.medians as [number, number][][], i) === markRule);
+    if (k >= 0) active = k;
+  }
   return (
     <div className="stroke-strip" aria-label={`Strichfolge: ${n} Striche`}>
       {data.strokes.map((_, k) => {

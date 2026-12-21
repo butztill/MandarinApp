@@ -2408,3 +2408,32 @@ ul.plain li {
   background: var(--accent);
   color: var(--accent-ink);
 }
+.rule-card h3 {
+  margin: 0 0 4px;
+}
+.rule-card p {
+  margin: 0 0 8px;
+}
+.rule-demo {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.rule-demo-side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rule-card .stroke-strip {
+  justify-content: flex-start;
+}
+.write-rule {
+  text-align: center;
+  font-size: 0.9rem;
+  margin: 8px auto 0;
+  max-width: 320px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
