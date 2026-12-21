@@ -5,6 +5,7 @@ import { STORIES } from '../data';
 import { unitItems, unitUnlocked, itemUnlocked, isDone, unitProgress, nextItem, unitComplete, type UnitItem } from '../lib/progress';
 import { navigate } from '../lib/router';
 import { Icon, Ring, Header, ProgressBar, AudioButton, Pinyin, Modal } from '../components/common';
+import { checkWords } from '../lib/experiment';
 import { dueWords, eveningNow, morningWords } from '../lib/srs';
 
 function itemRoute(unitId: string, it: UnitItem) {
@@ -45,6 +46,7 @@ export function LearnScreen() {
   const nxt = nextItem(state);
   const due = dueWords().length;
   const morning = morningWords().length;
+  const checks = checkWords().length;
   const started = Object.keys(state.lessons).length > 0;
   return (
     <div className="screen">
@@ -75,6 +77,16 @@ export function LearnScreen() {
           <span className="banner-emoji">🌅</span>
           <span>
             <strong>Morgen-Auffrischung:</strong> {morning === 1 ? '1 Wort' : `${morning} Wörter`} von gestern Abend. Nach dem Schlafen kurz abfragen, dann sitzen sie besser.
+          </span>
+          <Icon name="chev" />
+        </button>
+      )}
+
+      {checks > 0 && (
+        <button className="banner card banner-alt" onClick={() => navigate('/learn/check')}>
+          <span className="banner-emoji">🔬</span>
+          <span>
+            <strong>30-Tage-Check:</strong> {checks === 1 ? '1 Wort' : `${checks} Wörter`} für deinen Vergleich abfragen.
           </span>
           <Icon name="chev" />
         </button>

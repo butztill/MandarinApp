@@ -91,6 +91,19 @@ export function recordAnswer(wordId: string, correct: boolean) {
   });
 }
 
+/**
+ * Vergessenes Wort in derselben Sitzung doch noch gewusst: erst am nächsten Morgen wieder abfragen
+ * statt schon in 10 Minuten. Über mehrere Tage verteilt bringt es mehr.
+ */
+export function settleWord(wordId: string) {
+  setState((s) => {
+    const cur = s.srs[wordId];
+    const morning = dayStart(Date.now(), 1);
+    if (!cur || cur.reps > 0 || !cur.lapses || cur.due >= morning) return s;
+    return { ...s, srs: { ...s.srs, [wordId]: { ...cur, due: morning } } };
+  });
+}
+
 export function gradeCard(wordId: string, grade: Grade) {
   setState((s) => {
     const cur = s.srs[wordId] || newCard();
@@ -99,11 +112,11 @@ export function gradeCard(wordId: string, grade: Grade) {
 }
 
 /** Wörter nach einer Lektion ins SRS aufnehmen */
-export function introduceWords(ids: string[]) {
+export function introduceWords(ids: string[], arms: Record<string, SrsCard['x']> = {}) {
   setState((s) => {
     const srs = { ...s.srs };
     const now = Date.now();
-    for (const id of ids) if (!srs[id]) srs[id] = newCard(now);
+    for (const id of ids) if (!srs[id]) srs[id] = arms[id] ? { ...newCard(now), x: arms[id] } : newCard(now);
     return { ...s, srs };
   });
 }

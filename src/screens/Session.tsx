@@ -9,7 +9,8 @@ import { CharBreakdown } from '../components/CharBreakdown';
 import { CharParts, hasParts } from '../components/CharParts';
 import { speak, speakSyllable, hasSyllable, onSpeaking, stopSpeaking, getRecognition, recognizeOnce, ttsSupported } from '../lib/tts';
 import { playSound, vibrate } from '../lib/sound';
-import { recordAnswer, introduceWords } from '../lib/srs';
+import { recordCheck } from '../lib/experiment';
+import { recordAnswer, introduceWords, settleWord } from '../lib/srs';
 import { addXp, markLesson, setState, useSettings, getState, markToday, addMistake, resolveMistake, pauseListening, pauseSpeaking, markTipSeen, markGlossSeen, markCharsSeen, writtenLevel, setWrittenLevel } from '../lib/store';
 import { applyPlacement } from '../lib/progress';
 import { evaluateAchievements, type Achievement } from '../lib/achievements';
@@ -47,9 +48,13 @@ interface DoneInfo {
 
 interface QueueItem {
   ex: SectionedExercise;
+  /** Wiederholung nach einem Fehler */
   retry: boolean;
+  tries: number;
   key: number;
 }
+
+const MAX_RETRIES = 6;
 
 /** Erklärkarten und „Neu in diesem Satz“-Karten einfügen */
 function prepareQueue(spec: SessionSpec): SectionedExercise[] {
@@ -67,7 +72,7 @@ function prepareQueue(spec: SessionSpec): SectionedExercise[] {
 // ---------------------------------------------------------------------------
 export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit: () => void; onRestart?: () => void }) {
   const [queue, setQueue] = useState<QueueItem[]>(() =>
-    prepareQueue(spec).map((ex, i) => ({ ex, retry: false, key: i })),
+    prepareQueue(spec).map((ex, i) => ({ ex, retry: false, tries: 0, key: i })),
   );
   const skipListen = useRef(false);
   const [pos, setPos] = useState(0);
@@ -101,7 +106,12 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
     if (spec.kind === 'lesson' || spec.kind === 'test') xp += 5;
     if (acc === 1 && st.graded >= 5) xp += 5;
     if (!passed) xp = Math.round(xp / 2);
-    if (spec.introduce && passed) introduceWords(spec.introduce);
+    if (spec.introduce && passed) {
+      // Wer unterwegs nicht sprechen konnte, dessen Lektion zählt für „Laut nachsprechen“ nicht
+      const noSpeak = (getState().speakPausedUntil || 0) > start.current;
+      const arms = Object.fromEntries(Object.entries(spec.arms || {}).map(([w, x]) => [w, noSpeak ? { ...x, say: undefined } : x]));
+      introduceWords(spec.introduce, arms);
+    }
     if (spec.id && passed) {
       if (spec.kind === 'lesson') markLesson(spec.id, stars);
       if (spec.kind === 'test') markLesson(`${spec.id}-test`, stars);
@@ -165,6 +175,7 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
           if (spec.kind === 'lesson' && spec.introduce?.includes(w)) continue; // neue Wörter erst nach der Lektion
           if (!getState().srs[w]) continue;
           recorded.current.add(key);
+          if (spec.kind === 'check') recordCheck(w, r.correct);
           recordAnswer(w, r.correct);
         }
         const exam = spec.kind === 'exam';
@@ -179,9 +190,11 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
           if (!r.correct) addMistake(exk.sentence);
           else if (spec.kind === 'mistakes') resolveMistake(exk.sentence.tokens);
         }
-        if (!r.correct && !item.retry && !exam) {
-          setQueue((q) => [...q, { ex: item.ex, retry: true, key: q.length + 1000 }]);
+        // Abfragen, bis es einmal richtig war (mit Obergrenze, damit niemand festhängt)
+        if (!r.correct && item.tries < MAX_RETRIES && !exam) {
+          setQueue((q) => [...q, { ex: item.ex, retry: true, tries: item.tries + 1, key: q.length + 1000 }]);
         }
+        if (r.correct && item.retry) exerciseWords(item.ex).forEach(settleWord);
         playSound(r.correct ? 'correct' : 'wrong');
         if (!r.correct) vibrate(80);
       }
@@ -1012,7 +1025,7 @@ function IntroEx({ ex, setReady, registerCheck }: ExProps<Extract<Exercise, { ki
     return [...new Set(chars)].filter((c) => hasParts(c) && !seen[c]);
   });
   const [showParts, setShowParts] = useState(false);
-  const [sayIt, setSayIt] = useState(() => settings.sayAloud && Date.now() > (getState().speakPausedUntil || 0));
+  const [sayIt, setSayIt] = useState(() => !ex.quiet && settings.sayAloud && Date.now() > (getState().speakPausedUntil || 0));
   useEffect(() => {
     setReady(true);
     registerCheck(() => ({ correct: true, skipFeedback: true }));

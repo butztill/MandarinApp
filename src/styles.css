@@ -2714,3 +2714,14 @@ ul.plain li {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
+
+/* Vergleichstest */
+.exp-method h3 {
+  margin: 0 0 2px;
+}
+.exp-method p {
+  margin: 0 0 10px;
+}
+.exp-arm {
+  margin-bottom: 10px;
+}

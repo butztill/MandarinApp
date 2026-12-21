@@ -22,6 +22,10 @@ export interface SrsCard {
   fi?: number;
   /** wann das Wort neu gelernt wurde (ms) */
   intro?: number;
+  /** Vergleichstest: mit (1) oder ohne (0) Methode eingeführt */
+  x?: { guess?: 0 | 1; say?: 0 | 1 };
+  /** Vergleichstest: Ergebnis des 30-Tage-Checks (1 = sitzt) */
+  chk?: 0 | 1;
 }
 
 export interface Settings {
@@ -47,6 +51,9 @@ export interface Settings {
   sayAloud: boolean;
   /** Wiederholplan: angestrebte Behaltensquote */
   retention: number;
+  /** Vergleichstest: neue Wörter zufällig mit oder ohne Methode einführen */
+  experiment: boolean;
+  expSeed: string;
 }
 
 export interface LessonRecord {
@@ -117,6 +124,8 @@ export const DEFAULT_SETTINGS: Settings = {
   guessFirst: true,
   sayAloud: true,
   retention: 0.9,
+  experiment: false,
+  expSeed: '',
 };
 
 const KEY = 'hanzi-weg-state-v1';

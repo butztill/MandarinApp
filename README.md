@@ -34,6 +34,8 @@ Sie läuft als installierbare Web-App (PWA) auf Android, iPhone, Tablet und PC.
 * **Abend/Morgen-Plan**: neue Wörter kommen am nächsten Morgen zum ersten Mal wieder; was du abends gelernt hast, steht dann als kurze Auffrischung auf der Startseite
 * **Erst raten**: bei passenden neuen Wörtern erschließt du die Bedeutung aus den Teilen, bevor die Auflösung kommt
 * **Töne zeichnen**: beim Pinyin-Tippen und in Ton-Übungen wischst du den Tonverlauf (waagerecht, hoch, runter-hoch, runter, kurzer Tipp = neutral); Zahlen wie ni3hao3 gehen weiterhin
+* **Abfragen bis zum Treffer**: Falsch beantwortete Aufgaben und Karteikarten kommen in derselben Runde wieder, bis sie einmal richtig waren, und am nächsten Morgen noch einmal
+* **30-Tage-Vergleich** (Üben → Was wirkt bei dir?): führt neue Wörter zufällig mit oder ohne eine Methode ein und zeigt nach 30 Tagen, was besser sitzt (abschaltbar, Standard: aus)
 * **Laut nachsprechen**: Erinnerung bei neuen Wörtern (abschaltbar)
 * **Trainingsmodi**: Hören, Satzbau, Töne, Schreiben, Pinyin, Sprechen, Zählwörter, schwache Wörter
 * **HSK-Prüfungssimulation** für jede Stufe: Hören, Lesen, Schreiben mit Zeitmessung, Auswertung pro Prüfungsteil und Liste der Fehler
