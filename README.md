@@ -103,11 +103,11 @@ Die automatische Spracherkennung in Sprechübungen benötigt meist Internet – 
 
 ## Desktop-App (Linux, Windows)
 
-Die Desktop-App (`desktop/`) ist eine schlanke [Tauri](https://tauri.app)-Hülle um dieselbe Web-App: Sie nutzt das Web-Fenster des Systems (WebKitGTK unter Linux, WebView2 unter Windows) statt eines mitgelieferten Chromium und braucht deshalb deutlich weniger Arbeitsspeicher als die frühere Electron-Version. Eine Offline-Stimme ist eingebaut (sherpa-onnx, Matcha-TTS „zh-baker“), da Linux meist keine chinesische Sprachausgabe hat. Spracherkennung (Sprechübungen) gibt es am PC nicht – dort bewertet man sich selbst. Den größten Teil des Downloads macht die Stimme aus (rund 140 MB).
+Die Desktop-App (`desktop/`) ist eine schlanke [Tauri](https://tauri.app)-Hülle um dieselbe Web-App: Sie nutzt das Web-Fenster des Systems (WebKitGTK unter Linux, WebView2 unter Windows) statt eines mitgelieferten Chromium und braucht deshalb deutlich weniger Arbeitsspeicher als die frühere Electron-Version. Eine Offline-Stimme ist eingebaut (sherpa-onnx, Matcha-TTS „zh-baker“), da Linux meist keine chinesische Sprachausgabe hat. Spracherkennung (Sprechübungen) gibt es am PC nicht – dort bewertet man sich selbst. Den größten Teil des Downloads macht die Stimme aus. Deshalb gibt es jede PC-Version zweimal: normal mit der besten Stimme (rund 140 MB) und „kompakt“ (rund 55 MB, Modell auf 8 Bit verkleinert und kleinerer Vocoder, klingt etwas rauer).
 
 Jedes Release enthält:
 
-- **Arch Linux:** `hanzi-weg-1.x.0-1-x86_64.pkg.tar.zst`, installieren mit `sudo pacman -U hanzi-weg-*.pkg.tar.zst`
+- **Arch Linux:** `hanzi-weg-1.x.0-1-x86_64.pkg.tar.zst` oder `hanzi-weg-kompakt-…`, installieren mit `sudo pacman -U <datei>`
 - **andere Linux-Systeme:** `HanziWeg-1.x-x86_64.AppImage`, ausführbar machen (`chmod +x`) und starten
 - **Windows:** `HanziWeg-Setup-1.x.exe` oder die portable ZIP
 
@@ -116,9 +116,10 @@ Lokal bauen (Rust, Node und unter Linux `webkit2gtk-4.1` nötig):
 ```sh
 npm ci && npm run build && desktop/fetch-voice.sh
 cd desktop && npm ci && npx tauri build --bundles appimage   # oder unter Windows: --bundles nsis
+# kompakte Stimme statt der vollen: desktop/fetch-voice.sh kompakt (braucht Python 3)
 ```
 
-Arch-Paket aus dem Repository bauen: `cd desktop/arch && makepkg -si`
+Arch-Pakete aus dem Repository bauen: `cd desktop/arch && makepkg -s`, dann eines der beiden Pakete mit `sudo pacman -U` installieren
 
 Der Lernstand der früheren Electron-Version wird nicht automatisch übernommen: vorher unter *Profil → Einstellungen* synchronisieren oder eine Sicherung herunterladen und in der neuen App laden.
 

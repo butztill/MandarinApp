@@ -43,7 +43,15 @@ fn voice_dir(app: &AppHandle) -> Option<PathBuf> {
     }
     cands.push(PathBuf::from("/usr/share/hanzi-weg/voice"));
     cands.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../voice"));
-    cands.into_iter().find(|d| d.join("model-steps-3.onnx").is_file())
+    cands.into_iter().find(|d| first_file(d, ACOUSTIC).is_some())
+}
+
+/// Volle Qualität oder kompakt (desktop/fetch-voice.sh kompakt): erkannt an den Dateinamen
+const ACOUSTIC: &[&str] = &["model-steps-3.onnx", "model-steps-3.int8.onnx"];
+const VOCODER: &[&str] = &["vocos-22khz-univ.onnx", "hifigan_v2.onnx"];
+
+fn first_file(dir: &Path, names: &[&str]) -> Option<String> {
+    names.iter().map(|n| dir.join(n)).find(|p| p.is_file()).map(|p| p.to_string_lossy().into_owned())
 }
 
 fn voice(app: &AppHandle) -> Option<&'static OfflineTts> {
@@ -61,8 +69,8 @@ fn load_voice(dir: &Path) -> Option<OfflineTts> {
     let config = OfflineTtsConfig {
         model: OfflineTtsModelConfig {
             matcha: OfflineTtsMatchaModelConfig {
-                acoustic_model: v("model-steps-3.onnx"),
-                vocoder: v("vocos-22khz-univ.onnx"),
+                acoustic_model: first_file(dir, ACOUSTIC),
+                vocoder: first_file(dir, VOCODER),
                 lexicon: v("lexicon.txt"),
                 tokens: v("tokens.txt"),
                 dict_dir: v("dict"),
@@ -192,11 +200,13 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    /// `cargo test -- --ignored` mit geladener Stimme (desktop/fetch-voice.sh)
+    /// `cargo test -- --ignored` mit geladener Stimme (desktop/fetch-voice.sh; andere Variante über HANZI_WEG_VOICE)
     #[test]
     #[ignore]
     fn spricht() {
-        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../voice");
+        let dir = std::env::var("HANZI_WEG_VOICE")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|_| std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../voice"));
         let t = super::load_voice(&dir).expect("Stimme");
         let b = super::synth(&t, "你好，我们去吃饭吧。", 1.0).expect("Audio");
         let rate = u32::from_le_bytes([b[0], b[1], b[2], b[3]]);
