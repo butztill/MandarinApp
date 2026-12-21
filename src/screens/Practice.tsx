@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { LEVELS, UNITS, WORDS, EXAMPLES, sentenceText } from '../data';
 import { useAppState } from '../lib/store';
-import { dueWords, learnedWords, weakWords, gradeCard, type Grade } from '../lib/srs';
+import { dueWords, learnedWords, weakWords, gradeCard, settleWord, type Grade } from '../lib/srs';
 import { navigate } from '../lib/router';
 import { Icon, Header, AudioButton, Pinyin, ProgressBar, ChineseText } from '../components/common';
 import { TopStats } from './Learn';
@@ -156,6 +156,13 @@ export function PracticeScreen() {
           <span className="mode-title">Zeichen-Bausteine</span>
           <span className="small muted">40 Grundteile, aus denen Zeichen bestehen</span>
         </button>
+        <button className="mode card" onClick={() => navigate('/experiment')}>
+          <span className="mode-icon">
+            <Icon name="target" size={26} />
+          </span>
+          <span className="mode-title">Was wirkt bei dir?</span>
+          <span className="small muted">Lernmethoden im 30-Tage-Vergleich</span>
+        </button>
       </div>
     </div>
   );
@@ -164,7 +171,7 @@ export function PracticeScreen() {
 // ---------- Karteikarten (selbst bewerten) ----------
 export function FlashcardsScreen({ source }: { source: string }) {
   const srs = useAppState((s) => s.srs);
-  const deck = useMemo(() => {
+  const cards = useMemo(() => {
     let ids: string[];
     if (source === 'due') {
       ids = dueWords();
@@ -175,6 +182,9 @@ export function FlashcardsScreen({ source }: { source: string }) {
     return ids.slice(0, 20);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [source]);
+  // Nicht gewusste Karten kommen wieder, bis sie einmal sitzen
+  const [again, setAgain] = useState<string[]>([]);
+  const deck = [...cards, ...again];
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [dir, setDir] = useState<'zh' | 'de'>('zh');
@@ -196,7 +206,7 @@ export function FlashcardsScreen({ source }: { source: string }) {
         <div className="done-emoji">🃏</div>
         <h1>Stapel durch!</h1>
         <p className="muted">
-          {count.good} gewusst · {count.again} nochmal
+          {count.good} sofort gewusst{count.again > 0 && ` · ${count.again} erst nach Wiederholung`}
         </p>
         <button className="btn btn-primary btn-block" onClick={() => navigate('/practice', true)}>
           Weiter
@@ -208,13 +218,17 @@ export function FlashcardsScreen({ source }: { source: string }) {
   const w = WORDS[deck[i]];
   const ex = EXAMPLES[w.id]?.[0];
   const rate = (g: Grade) => {
-    if (srs[w.id]) gradeCard(w.id, g);
+    const first = i < cards.length;
+    if (first && srs[w.id]) gradeCard(w.id, g);
+    if (!first && g > 0) settleWord(w.id);
+    if (g === 0) setAgain([...again, w.id]);
     playSound(g === 0 ? 'wrong' : 'correct');
-    const c = { good: count.good + (g > 0 ? 1 : 0), again: count.again + (g === 0 ? 1 : 0) };
+    // gezählt wird nur der erste Versuch
+    const c = first ? { good: count.good + (g > 0 ? 1 : 0), again: count.again + (g === 0 ? 1 : 0) } : count;
     setCount(c);
     setFlipped(false);
-    if (i + 1 >= deck.length) {
-      addXp(Math.max(3, c.good), Math.round((Date.now() - start) / 1000), deck.length, c.good);
+    if (g > 0 && i + 1 >= deck.length) {
+      addXp(Math.max(3, c.good), Math.round((Date.now() - start) / 1000), cards.length, c.good);
       evaluateAchievements();
       playSound('complete');
       setFinished(true);

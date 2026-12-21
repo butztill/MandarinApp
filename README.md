@@ -30,7 +30,13 @@ Sie läuft als installierbare Web-App (PWA) auf Android, iPhone, Tablet und PC.
 * **„Kann gerade nicht hören“** pausiert Hörübungen für 15 Minuten
 * **10 Übungstypen**: neue Wörter, Bedeutung wählen, Zeichen wählen, Hörverständnis, Pinyin/Töne erkennen, Paare zuordnen, Sätze bauen (Chinesisch & Deutsch), Diktat, Lückentext, Übersetzung, Pinyin tippen, **Zeichen mit dem Finger schreiben**, **Sprechen** (Aufnahme & Vergleich, Spracherkennung wenn verfügbar)
 * **Vorlesen** aller Wörter und Sätze (normal & langsam) über die Sprachausgabe des Geräts
-* **Spaced Repetition** (SM‑2): Wiederholungen genau dann, wenn du sie brauchst, plus klassische Karteikarten
+* **Spaced Repetition** (FSRS, über [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs)): Wiederholungen genau dann, wenn du sie brauchst, mit wählbarer Behaltensquote (85/90/95 %), plus klassische Karteikarten
+* **Abend/Morgen-Plan**: neue Wörter kommen am nächsten Morgen zum ersten Mal wieder; was du abends gelernt hast, steht dann als kurze Auffrischung auf der Startseite
+* **Erst raten**: bei passenden neuen Wörtern erschließt du die Bedeutung aus den Teilen, bevor die Auflösung kommt
+* **Töne zeichnen**: beim Pinyin-Tippen und in Ton-Übungen wischst du den Tonverlauf (waagerecht, hoch, runter-hoch, runter, kurzer Tipp = neutral); Zahlen wie ni3hao3 gehen weiterhin
+* **Abfragen bis zum Treffer**: Falsch beantwortete Aufgaben und Karteikarten kommen in derselben Runde wieder, bis sie einmal richtig waren, und am nächsten Morgen noch einmal
+* **30-Tage-Vergleich** (Üben → Was wirkt bei dir?): führt neue Wörter zufällig mit oder ohne eine Methode ein und zeigt nach 30 Tagen, was besser sitzt (abschaltbar, Standard: aus)
+* **Laut nachsprechen**: Erinnerung bei neuen Wörtern (abschaltbar)
 * **Trainingsmodi**: Hören, Satzbau, Töne, Schreiben, Pinyin, Sprechen, Zählwörter, schwache Wörter
 * **HSK-Prüfungssimulation** für jede Stufe: Hören, Lesen, Schreiben mit Zeitmessung, Auswertung pro Prüfungsteil und Liste der Fehler
 * **Merkliste** (★) für eigene Wörter und **Fehlerheft**, das falsch beantwortete Sätze automatisch sammelt

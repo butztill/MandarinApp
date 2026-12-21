@@ -1,3 +1,4 @@
+import { createEmptyCard, fsrs, Rating, State, type Card as FsrsCard, type FSRS, type Grade as RatingGrade } from 'ts-fsrs';
 import { getState, setState, type SrsCard } from './store';
 import { WORDS } from '../data';
 
@@ -5,39 +6,77 @@ const DAY = 86400000;
 
 export type Grade = 0 | 1 | 2 | 3; // 0 = nochmal, 1 = schwer, 2 = gut, 3 = leicht
 
-export function newCard(now = Date.now()): SrsCard {
-  return { due: now + DAY * 0.5, ivl: 0, ease: 2.5, reps: 0, lapses: 0, seen: 0, correct: 0, wrong: 0, last: now };
+/** Der Lerntag beginnt um 4 Uhr, damit spätes Lernen noch zum Vortag zählt */
+const DAY_START = 4;
+
+function dayStart(now: number, plusDays = 0): number {
+  const d = new Date(now);
+  if (d.getHours() < DAY_START) d.setDate(d.getDate() - 1);
+  d.setDate(d.getDate() + plusDays);
+  d.setHours(DAY_START, 0, 0, 0);
+  return d.getTime();
 }
 
-/** SM-2-Variante */
+/** Neues Wort: Die erste Wiederholung kommt am nächsten Morgen, also nach einmal Schlafen */
+export function newCard(now = Date.now()): SrsCard {
+  return { due: dayStart(now, 1), ivl: 0, ease: 2.5, reps: 0, lapses: 0, seen: 0, correct: 0, wrong: 0, last: now, intro: now };
+}
+
+const RATING: Record<Grade, RatingGrade> = { 0: Rating.Again, 1: Rating.Hard, 2: Rating.Good, 3: Rating.Easy };
+
+let scheduler: { retention: number; f: FSRS } | null = null;
+function getScheduler(): FSRS {
+  const retention = Math.min(0.97, Math.max(0.7, getState().settings.retention || 0.9));
+  if (scheduler?.retention !== retention)
+    scheduler = { retention, f: fsrs({ request_retention: retention, maximum_interval: 365, enable_fuzz: true, learning_steps: [], relearning_steps: [] }) };
+  return scheduler.f;
+}
+
+/** Gedächtniszustand einer Karte; Karten aus dem früheren SM-2-Plan werden umgerechnet */
+function memoryOf(card: SrsCard, now: number): FsrsCard {
+  const empty = createEmptyCard(new Date(now));
+  if (!card.reps && !card.lapses) return empty;
+  let { s, d, rev } = card;
+  if (s === undefined || d === undefined || rev === undefined || card.fi !== card.ivl) {
+    // SM-2 zielte auf rund 90 %: Das Intervall entspricht dann der Stabilität
+    s = Math.max(0.5, card.ivl);
+    d = Math.min(10, Math.max(1, 5 + (2.5 - card.ease) * 4));
+    rev = card.ivl > 0 ? card.due - card.ivl * DAY : card.last;
+  }
+  rev = Math.min(rev, now);
+  return {
+    ...empty,
+    stability: s,
+    difficulty: d,
+    reps: Math.max(1, card.reps + card.lapses),
+    lapses: card.lapses,
+    state: State.Review,
+    last_review: new Date(rev),
+  };
+}
+
+/** Nächste Wiederholung nach FSRS */
 export function schedule(card: SrsCard, grade: Grade, now = Date.now()): SrsCard {
-  const c = { ...card, last: now, seen: card.seen + 1 };
+  const next = getScheduler().next(memoryOf(card, now), new Date(now), RATING[grade]).card;
+  const c: SrsCard = { ...card, last: now, rev: now, seen: card.seen + 1, s: next.stability, d: next.difficulty };
   if (grade === 0) {
     c.lapses += 1;
+    c.wrong += 1;
     c.reps = 0;
     c.ivl = 0;
-    c.ease = Math.max(1.3, c.ease - 0.2);
     c.due = now + 10 * 60 * 1000; // 10 Minuten
-    c.wrong += 1;
-    return c;
+  } else {
+    c.correct += 1;
+    c.reps += 1;
+    c.ivl = Math.max(1, next.scheduled_days);
+    c.due = now + c.ivl * DAY;
   }
-  c.correct += 1;
-  c.reps += 1;
-  if (grade === 1) c.ease = Math.max(1.3, c.ease - 0.15);
-  if (grade === 3) c.ease = Math.min(3.2, c.ease + 0.15);
-  let ivl: number;
-  if (c.reps === 1) ivl = grade === 3 ? 3 : 1;
-  else if (c.reps === 2) ivl = grade === 1 ? 2 : grade === 3 ? 7 : 4;
-  else ivl = Math.max(c.ivl + 1, c.ivl * c.ease * (grade === 1 ? 0.7 : grade === 3 ? 1.3 : 1));
-  c.ivl = Math.min(365, Math.round(ivl * 10) / 10);
-  // kleine Streuung, damit nicht alles am selben Tag fällig wird
-  const fuzz = 1 + (Math.random() * 0.1 - 0.05);
-  c.due = now + c.ivl * DAY * fuzz;
+  c.fi = c.ivl;
   return c;
 }
 
 /** Ergebnis einer Übung für ein Wort verbuchen */
-export function recordAnswer(wordId: string, correct: boolean, strength: 'weak' | 'normal' = 'normal') {
+export function recordAnswer(wordId: string, correct: boolean) {
   if (!WORDS[wordId]) return;
   setState((s) => {
     const cur = s.srs[wordId] || newCard();
@@ -47,8 +86,21 @@ export function recordAnswer(wordId: string, correct: boolean, strength: 'weak' 
     else if (cur.due > now && cur.reps > 0) {
       // nicht fällig: nur Statistik, kein Intervallsprung
       next = { ...cur, seen: cur.seen + 1, correct: cur.correct + 1, last: now };
-    } else next = schedule(cur, strength === 'weak' ? 1 : 2, now);
+    } else next = schedule(cur, 2, now);
     return { ...s, srs: { ...s.srs, [wordId]: next } };
+  });
+}
+
+/**
+ * Vergessenes Wort in derselben Sitzung doch noch gewusst: erst am nächsten Morgen wieder abfragen
+ * statt schon in 10 Minuten. Über mehrere Tage verteilt bringt es mehr.
+ */
+export function settleWord(wordId: string) {
+  setState((s) => {
+    const cur = s.srs[wordId];
+    const morning = dayStart(Date.now(), 1);
+    if (!cur || cur.reps > 0 || !cur.lapses || cur.due >= morning) return s;
+    return { ...s, srs: { ...s.srs, [wordId]: { ...cur, due: morning } } };
   });
 }
 
@@ -60,11 +112,11 @@ export function gradeCard(wordId: string, grade: Grade) {
 }
 
 /** Wörter nach einer Lektion ins SRS aufnehmen */
-export function introduceWords(ids: string[]) {
+export function introduceWords(ids: string[], arms: Record<string, SrsCard['x']> = {}) {
   setState((s) => {
     const srs = { ...s.srs };
     const now = Date.now();
-    for (const id of ids) if (!srs[id]) srs[id] = { ...newCard(now), due: now + DAY * 0.8 };
+    for (const id of ids) if (!srs[id]) srs[id] = arms[id] ? { ...newCard(now), x: arms[id] } : newCard(now);
     return { ...s, srs };
   });
 }
@@ -75,7 +127,7 @@ export function markKnown(ids: string[]) {
     const srs = { ...s.srs };
     const now = Date.now();
     for (const id of ids)
-      if (!srs[id]) srs[id] = { ...newCard(now), reps: 2, ivl: 6, due: now + DAY * (3 + Math.random() * 6) };
+      if (!srs[id]) srs[id] = { ...newCard(now), reps: 2, ivl: 6, due: now + DAY * (3 + Math.random() * 6), intro: undefined };
     return { ...s, srs };
   });
 }
@@ -85,6 +137,24 @@ export function dueWords(now = Date.now()): string[] {
   return Object.keys(srs)
     .filter((id) => WORDS[id] && srs[id].due <= now)
     .sort((a, b) => srs[a].due - srs[b].due);
+}
+
+const isEvening = (now: number) => new Date(now).getHours() >= 17 || new Date(now).getHours() < DAY_START;
+
+/** Lernabend: ab 17 Uhr sind neue Wörter besonders gut aufgehoben */
+export const eveningNow = (now = Date.now()) => isEvening(now);
+
+/** Am Vorabend gelernte Wörter, die am Morgen (4–12 Uhr) noch nicht aufgefrischt wurden */
+export function morningWords(now = Date.now()): string[] {
+  const h = new Date(now).getHours();
+  if (h < DAY_START || h >= 12) return [];
+  const srs = getState().srs;
+  const from = dayStart(now, -1);
+  const to = dayStart(now);
+  return dueWords(now).filter((id) => {
+    const c = srs[id];
+    return c.reps === 0 && c.lapses === 0 && !!c.intro && c.intro >= from && c.intro < to && isEvening(c.intro);
+  });
 }
 
 export function learnedWords(): string[] {

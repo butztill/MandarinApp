@@ -25,7 +25,7 @@ export interface SyncConfig {
 }
 
 /** Synchronisierte Daten: alles außer gerätespezifischen Einstellungen */
-type SyncData = Omit<AppState, 'settings' | 'listenPausedUntil'>;
+type SyncData = Omit<AppState, 'settings' | 'listenPausedUntil' | 'speakPausedUntil'>;
 
 // ---------------------------------------------------------------------------
 // Konfiguration (bewusst NICHT im AppState, damit der Token nie in Sicherungsdateien landet)
@@ -205,7 +205,7 @@ const maxNum = (x: number, y: number) => Math.max(x, y);
 
 export function toSyncData(s: AppState): SyncData {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { settings, listenPausedUntil, ...rest } = s;
+  const { settings, listenPausedUntil, speakPausedUntil, ...rest } = s;
   return rest;
 }
 

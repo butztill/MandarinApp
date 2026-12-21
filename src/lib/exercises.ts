@@ -14,13 +14,16 @@ import {
   type Unit,
 } from '../data';
 import { getState, listeningEnabled } from './store';
+import { armOf, type Arms } from './experiment';
+import { GUESS_WORDS } from './guessWords';
 import { toneVariants } from './pinyin';
 import { STROKE_MAP, STORIES, BAUSTEIN_GROUPS, CHARS, type Story, type Baustein } from '../data';
 
 export type McMode = 'meaning' | 'hanzi' | 'listen' | 'pinyin';
 
 export type Exercise =
-  | { kind: 'intro'; word: string }
+  | { kind: 'intro'; word: string; /** Vergleichstest: ohne Erinnerung ans laute Sagen */ quiet?: boolean }
+  | { kind: 'guess'; word: string; options: string[] }
   | { kind: 'mc'; mode: McMode; word: string; options: string[]; answer: string }
   | { kind: 'match'; words: string[] }
   | { kind: 'build'; mode: 'zh' | 'de' | 'listen'; sentence: Sentence; bank: string[]; answer: string[] }
@@ -189,13 +192,15 @@ export type SectionedExercise = Exercise & { section?: string };
 
 export interface SessionSpec {
   title: string;
-  kind: 'lesson' | 'test' | 'grammar' | 'dialogue' | 'review' | 'practice' | 'placement' | 'story' | 'exam' | 'mistakes' | 'basics' | 'bausteine';
+  kind: 'lesson' | 'test' | 'grammar' | 'dialogue' | 'review' | 'practice' | 'placement' | 'story' | 'exam' | 'mistakes' | 'basics' | 'bausteine' | 'check';
   id?: string;
   exercises: SectionedExercise[];
   /** Zeit in Sekunden anzeigen (Prüfung) */
   timed?: boolean;
   /** Wörter, die nach der Sitzung ins SRS aufgenommen werden */
   introduce?: string[];
+  /** Vergleichstest: Gruppe je neuem Wort */
+  arms?: Record<string, Arms>;
   passMark?: number;
 }
 
@@ -248,6 +253,12 @@ export function mcExercise(word: string, mode: McMode, pool: string[]): Exercise
   const ids = shuffle([word, ...ds]);
   if (mode === 'meaning') return { kind: 'mc', mode, word, options: ids, answer: word };
   return { kind: 'mc', mode, word, options: ids, answer: word };
+}
+
+/** „Erst raten“: Bedeutung eines noch unbekannten Wortes aus seinen Teilen erschließen */
+function guessExercise(word: string, pool: string[]): Exercise | null {
+  if (!GUESS_WORDS.has(word) || getState().srs[word]) return null;
+  return { kind: 'guess', word, options: shuffle([word, ...distractorWords(word, pool, 2)]) };
 }
 
 function germanWords(de: string): string[] {
@@ -341,6 +352,7 @@ export function exerciseWords(ex: Exercise): string[] {
     case 'measure':
       return [ex.word];
     case 'question':
+    case 'guess':
     case 'tip':
     case 'newwords':
     case 'baustein':
@@ -362,8 +374,22 @@ export function lessonSession(lessonId: string): SessionSpec | null {
   const ex: Exercise[] = [];
 
   // Phase 1: Wörter einführen
+  let guesses = 0;
+  const arms: Record<string, Arms> = {};
   W.forEach((w, i) => {
-    ex.push({ kind: 'intro', word: w });
+    // Raten direkt vor der Auflösung, höchstens zweimal pro Lektion
+    const guess = s.guessFirst && guesses < 2 ? guessExercise(w, pool) : null;
+    const arm: Arms = {};
+    if (s.experiment && !getState().srs[w]) {
+      if (guess) arm.guess = armOf(s.expSeed, 'guess', w);
+      if (s.sayAloud && Date.now() > (getState().speakPausedUntil || 0)) arm.say = armOf(s.expSeed, 'say', w);
+      if (Object.keys(arm).length) arms[w] = arm;
+    }
+    if (guess) {
+      guesses++; // auch ohne Rate-Aufgabe zählen, sonst wären die Gruppen nicht vergleichbar
+      if (arm.guess !== 0) ex.push(guess);
+    }
+    ex.push({ kind: 'intro', word: w, quiet: arm.say === 0 });
     ex.push(mcExercise(w, i % 2 ? 'hanzi' : 'meaning', pool));
     if (i % 2 === 1) ex.push(mcExercise(W[i - 1], listeningEnabled() ? 'listen' : 'meaning', pool));
   });
@@ -418,6 +444,7 @@ export function lessonSession(lessonId: string): SessionSpec | null {
     id: lessonId,
     exercises: [...ex, ...shuffle(later)],
     introduce: W,
+    arms,
   };
 }
 
@@ -533,6 +560,13 @@ export function reviewSession(words: string[], title = 'Wiederholung'): SessionS
     }
   });
   return { title, kind: 'review', exercises: shuffle(ex) };
+}
+
+/** 30-Tage-Check: für alle Wörter dieselbe Aufgabe, damit die Gruppen vergleichbar bleiben */
+export function checkSession(words: string[]): SessionSpec {
+  const learned = Object.keys(getState().srs).filter((id) => WORDS[id]);
+  const pool = learned.length >= 12 ? learned : WORD_LIST.slice(0, 200).map((w) => w.id);
+  return { title: '30-Tage-Check', kind: 'check', exercises: shuffle(words).map((w) => mcExercise(w, 'meaning', pool)) };
 }
 
 export type PracticeMode = 'listen' | 'write' | 'tones' | 'sentences' | 'speak' | 'pinyin' | 'measure';

@@ -5,7 +5,8 @@ import { STORIES } from '../data';
 import { unitItems, unitUnlocked, itemUnlocked, isDone, unitProgress, nextItem, unitComplete, type UnitItem } from '../lib/progress';
 import { navigate } from '../lib/router';
 import { Icon, Ring, Header, ProgressBar, AudioButton, Pinyin, Modal } from '../components/common';
-import { dueWords } from '../lib/srs';
+import { checkWords } from '../lib/experiment';
+import { dueWords, eveningNow, morningWords } from '../lib/srs';
 
 function itemRoute(unitId: string, it: UnitItem) {
   if (it.kind === 'lesson') return `/learn/lesson/${it.id}`;
@@ -44,6 +45,8 @@ export function LearnScreen() {
   const state = useAppState((s) => s);
   const nxt = nextItem(state);
   const due = dueWords().length;
+  const morning = morningWords().length;
+  const checks = checkWords().length;
   const started = Object.keys(state.lessons).length > 0;
   return (
     <div className="screen">
@@ -69,9 +72,29 @@ export function LearnScreen() {
         </button>
       )}
 
+      {morning > 0 && (
+        <button className="banner card banner-alt" onClick={() => navigate('/learn/morning')}>
+          <span className="banner-emoji">🌅</span>
+          <span>
+            <strong>Morgen-Auffrischung:</strong> {morning === 1 ? '1 Wort' : `${morning} Wörter`} von gestern Abend. Nach dem Schlafen kurz abfragen, dann sitzen sie besser.
+          </span>
+          <Icon name="chev" />
+        </button>
+      )}
+
+      {checks > 0 && (
+        <button className="banner card banner-alt" onClick={() => navigate('/learn/check')}>
+          <span className="banner-emoji">🔬</span>
+          <span>
+            <strong>30-Tage-Check:</strong> {checks === 1 ? '1 Wort' : `${checks} Wörter`} für deinen Vergleich abfragen.
+          </span>
+          <Icon name="chev" />
+        </button>
+      )}
+
       {started && <DailyPlan state={state} due={due} nextRoute={nxt ? itemRoute(nxt.unit.id, nxt.item) : null} />}
 
-      {due > 0 && (
+      {due > morning && (
         <button className="banner card" onClick={() => navigate('/learn/review')}>
           <Icon name="refresh" />
           <span>
@@ -158,7 +181,7 @@ function DailyPlan({ state, due, nextRoute }: { state: AppState; due: number; ne
   const story = STORIES.find((s) => !state.readStories[s.id]) || STORIES[0];
   const tasks = [
     { done: today.review, label: due ? `${due} Wörter wiederholen` : 'Wörter wiederholen', route: '/learn/review', icon: 'refresh' },
-    { done: today.lesson, label: 'Eine neue Lektion', route: nextRoute || '/', icon: 'book' },
+    { done: today.lesson, label: eveningNow() ? '🌙 Neue Wörter am Abend' : 'Eine neue Lektion', route: nextRoute || '/', icon: 'book' },
     { done: today.story, label: `Lesen: ${story.title}`, route: `/story/${story.id}`, icon: 'chat' },
   ];
   const n = tasks.filter((t) => t.done).length;

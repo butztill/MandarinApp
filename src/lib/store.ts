@@ -12,6 +12,20 @@ export interface SrsCard {
   correct: number;
   wrong: number;
   last: number;
+  /** FSRS: Stabilität (Tage, bis die Abrufwahrscheinlichkeit auf 90 % fällt) */
+  s?: number;
+  /** FSRS: Schwierigkeit 1..10 */
+  d?: number;
+  /** letzte gewertete Wiederholung (ms); `last` zählt auch Üben außer der Reihe */
+  rev?: number;
+  /** Intervall beim letzten FSRS-Schritt; weicht es von `ivl` ab, hat eine ältere App-Version die Karte geändert */
+  fi?: number;
+  /** wann das Wort neu gelernt wurde (ms) */
+  intro?: number;
+  /** Vergleichstest: mit (1) oder ohne (0) Methode eingeführt */
+  x?: { guess?: 0 | 1; say?: 0 | 1 };
+  /** Vergleichstest: Ergebnis des 30-Tage-Checks (1 = sitzt) */
+  chk?: 0 | 1;
 }
 
 export interface Settings {
@@ -31,6 +45,15 @@ export interface Settings {
   theme: 'system' | 'light' | 'dark';
   unlockAll: boolean;
   toneInput: 'marks' | 'free';
+  /** Bei neuen Wörtern erst die Bedeutung aus den Bausteinen raten */
+  guessFirst: boolean;
+  /** Bei neuen Wörtern ans laute Nachsprechen erinnern */
+  sayAloud: boolean;
+  /** Wiederholplan: angestrebte Behaltensquote */
+  retention: number;
+  /** Vergleichstest: neue Wörter zufällig mit oder ohne Methode einführen */
+  experiment: boolean;
+  expSeed: string;
 }
 
 export interface LessonRecord {
@@ -68,6 +91,8 @@ export interface AppState {
   seenChars?: Record<string, 1>;
   /** Hörübungen pausiert bis (ms) */
   listenPausedUntil: number;
+  /** Erinnerung ans laute Sprechen pausiert bis (ms) */
+  speakPausedUntil?: number;
   /** Datenmigrationen */
   migrations: Record<string, boolean>;
 }
@@ -96,6 +121,11 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   unlockAll: false,
   toneInput: 'free',
+  guessFirst: true,
+  sayAloud: true,
+  retention: 0.9,
+  experiment: false,
+  expSeed: '',
 };
 
 const KEY = 'hanzi-weg-state-v1';
@@ -338,6 +368,10 @@ export function listeningEnabled() {
 
 export function pauseListening(minutes = 15) {
   setState((s) => ({ ...s, listenPausedUntil: Date.now() + minutes * 60000 }));
+}
+
+export function pauseSpeaking(minutes = 15) {
+  setState((s) => ({ ...s, speakPausedUntil: Date.now() + minutes * 60000 }));
 }
 
 export function markTipSeen(id: string) {

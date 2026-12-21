@@ -245,6 +245,21 @@ export function SettingsScreen() {
           </div>
         )}
         <Toggle label="Bausteine & Merkhilfen" desc="Bei neuen Wörtern zeigen, aus welchen Teilen die Zeichen bestehen" value={st.charHints} onChange={(v) => set({ charHints: v })} />
+        <Toggle label="Erst raten" desc="Bei manchen neuen Wörtern zuerst die Bedeutung aus den Teilen erschließen" value={st.guessFirst} onChange={(v) => set({ guessFirst: v })} />
+        <Toggle label="Laut nachsprechen" desc="Bei neuen Wörtern daran erinnern, sie einmal laut zu sagen" value={st.sayAloud} onChange={(v) => set({ sayAloud: v })} />
+        <div className="setting">
+          <span>
+            <span className="setting-label">Wie viel willst du behalten?</span>
+            <span className="tiny muted block">Höher heißt öfter wiederholen. Gilt ab der nächsten Wiederholung eines Wortes.</span>
+          </span>
+          <div className="seg">
+            {[0.85, 0.9, 0.95].map((r) => (
+              <button key={r} className={st.retention === r ? 'on' : ''} onClick={() => set({ retention: r })}>
+                {`${Math.round(r * 100)}\u00a0%`}
+              </button>
+            ))}
+          </div>
+        </div>
         <Toggle label="Schreibübungen" desc="Schriftzeichen mit dem Finger nachschreiben" value={st.writingExercises} onChange={(v) => set({ writingExercises: v })} />
         {st.writingExercises && (
           <Toggle

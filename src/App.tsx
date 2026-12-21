@@ -26,17 +26,20 @@ import {
   bausteineSession,
   examSession,
   mistakesSession,
+  checkSession,
   shuffle,
   type SessionSpec,
   type PracticeMode,
 } from './lib/exercises';
-import { dueWords, learnedWords, weakWords } from './lib/srs';
+import { dueWords, learnedWords, morningWords, weakWords } from './lib/srs';
+import { checkWords } from './lib/experiment';
+import { ExperimentScreen } from './screens/Experiment';
 import { UNITS, WORD_LIST, WORDS, getLessonInfo } from './data';
 import { getState } from './lib/store';
 
 const TABS = [
   { path: '/', match: ['', 'unit'], icon: 'home', label: 'Lernen' },
-  { path: '/practice', match: ['practice', 'flashcards', 'strokes', 'bausteine'], icon: 'dumbbell', label: 'Üben' },
+  { path: '/practice', match: ['practice', 'flashcards', 'strokes', 'bausteine', 'experiment'], icon: 'dumbbell', label: 'Üben' },
   { path: '/read', match: ['read', 'grammar', 'story'], icon: 'book', label: 'Lesen' },
   { path: '/dict', match: ['dict', 'word', 'char'], icon: 'search', label: 'Wörter' },
   { path: '/profile', match: ['profile', 'settings'], icon: 'user', label: 'Profil' },
@@ -61,6 +64,14 @@ function buildSession(parts: string[]): { spec: SessionSpec | null; exit: string
       const due = dueWords().slice(0, 15);
       const words = due.length ? due : shuffle(learnedWords()).slice(0, 12);
       return { spec: words.length ? reviewSession(words) : null, exit: '/practice' };
+    }
+    case 'check': {
+      const words = checkWords().slice(0, 15);
+      return { spec: words.length ? checkSession(words) : null, exit: '/experiment' };
+    }
+    case 'morning': {
+      const words = morningWords().slice(0, 15);
+      return { spec: words.length ? reviewSession(words, 'Morgen-Auffrischung') : null, exit: '/' };
     }
     case 'story':
       return { spec: storySession(a), exit: `/story/${a}` };
@@ -182,6 +193,9 @@ export default function App() {
       break;
     case 'bausteine':
       screen = <BausteineScreen focus={p1} />;
+      break;
+    case 'experiment':
+      screen = <ExperimentScreen />;
       break;
     case 'story':
       screen = <StoryScreen id={p1} />;
