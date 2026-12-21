@@ -93,6 +93,8 @@ export interface AppState {
   listenPausedUntil: number;
   /** Erinnerung ans laute Sprechen pausiert bis (ms) */
   speakPausedUntil?: number;
+  /** Text-Lupe: gespeicherte eigene Texte */
+  lensTexts?: Record<string, { text: string; at: number }>;
   /** Datenmigrationen */
   migrations: Record<string, boolean>;
 }

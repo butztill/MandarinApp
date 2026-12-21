@@ -2725,3 +2725,121 @@ ul.plain li {
 .exp-arm {
   margin-bottom: 10px;
 }
+
+/* ---------- Text-Lupe ---------- */
+.lens-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 2px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 12px 14px;
+  font: inherit;
+  font-family: var(--hz-font);
+  font-size: 1.15rem;
+  resize: vertical;
+}
+.lens-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.hz-line {
+  font-family: var(--hz-font);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lens-open {
+  background: none;
+  border: none;
+  text-align: left;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+.lens-cov {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-left: 6px solid var(--line-strong);
+}
+.lens-cov-num {
+  font-size: 1.8rem;
+  font-weight: 800;
+  min-width: 4.2ch;
+}
+.lens-cov.cov-good { border-left-color: var(--ok); }
+.lens-cov.cov-good .lens-cov-num { color: var(--ok); }
+.lens-cov.cov-ok { border-left-color: var(--tone3); }
+.lens-cov.cov-hard { border-left-color: var(--gold); }
+.lens-cov.cov-bad { border-left-color: var(--bad); }
+.lens-cov.cov-bad .lens-cov-num { color: var(--bad); }
+.lens-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lens-legend .lk {
+  padding: 2px 8px;
+  border-radius: 8px;
+}
+.lk.known { background: var(--ok-soft); }
+.lk.learning { background: color-mix(in srgb, var(--gold) 25%, transparent); }
+.lk.new { background: var(--accent-soft); }
+.lk.unknown { background: var(--surface-2); color: var(--muted); }
+.lk.extra { background: transparent; }
+.lens-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 4px 2px;
+  line-height: 1.2;
+}
+.lens-tok {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 1px 3px;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+.lens-tok.sel {
+  border-color: var(--accent);
+}
+.lens-hz {
+  font-family: var(--hz-font);
+  font-size: 1.45rem;
+}
+.lens-py {
+  font-size: 0.72rem;
+  min-height: 1em;
+}
+.lens-other {
+  font-family: var(--hz-font);
+  font-size: 1.45rem;
+  white-space: pre-wrap;
+  padding-bottom: 3px;
+}
+.lens-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 2px solid var(--accent);
+}
+.lens-detail-hz {
+  font-size: 2rem;
+}
+.lens-chips {
+  margin: 8px 0;
+}
+.lens-group {
+  display: inline-flex;
+  align-items: flex-end;
+  white-space: nowrap;
+}

@@ -15,6 +15,14 @@ export function ReadHub() {
       <header className="home-head">
         <h1 className="screen-title">Lesen & Grammatik</h1>
       </header>
+      <button className="list-item card" onClick={() => navigate('/lens')}>
+        <span className="list-icon">🔍</span>
+        <span className="list-text">
+          <span className="list-title">Text-Lupe</span>
+          <span className="small muted">Eigenen chinesischen Text einfügen und sehen, was du schon verstehst</span>
+        </span>
+        <Icon name="chev" size={18} />
+      </button>
       <div className="seg seg-wide">
         <button className={tab === 'stories' ? 'on' : ''} onClick={() => setTab('stories')}>
           Geschichten
