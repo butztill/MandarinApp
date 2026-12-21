@@ -12,8 +12,8 @@ import { Icon } from './common';
  */
 
 const VS_POINTS = `
-attribute vec3 aPos; attribute vec2 aCell; attribute vec4 aData;
-uniform mat3 uRot; uniform vec3 uTarget; uniform float uDist, uF, uAspect, uPx, uTime, uMaxPt, uR;
+attribute vec3 aPos; attribute vec2 aCell; attribute vec4 aData; attribute float aHi;
+uniform mat3 uRot; uniform vec3 uTarget; uniform float uDist, uF, uAspect, uPx, uTime, uMaxPt, uR, uFocus;
 varying vec3 vCol; varying vec3 vGlyph; varying vec2 vCell; varying float vHalo, vCore, vRing;
 void main(){
   vec3 q = uRot * (aPos - uTarget);
@@ -23,8 +23,11 @@ void main(){
   float fog = clamp(0.5 + 0.5 * q.z / uR, 0.06, 1.0);
   float gfog = fog * fog;
   float r = aData.x; float ph = aData.z;
-  float ign = aData.w < 0.0 ? 0.0 : uTime - aData.w;
-  float flash = ign > 0.0 ? 2.2 * exp(-ign * 1.6) : (aData.w >= 0.0 ? -0.6 : 0.0);
+  // aData.w: Zeitpunkt des Aufleuchtens (< 0: keins); + 1000 = neu gelernt, war vorher eine Laterne
+  float born = step(999.0, aData.w);
+  float at = aData.w - born * 1000.0;
+  float ign = aData.w < 0.0 ? 0.0 : uTime - at;
+  float flash = ign > 0.0 ? (2.2 + born * 1.5) * exp(-ign * 1.6) : (aData.w >= 0.0 ? -0.6 : 0.0);
   float size = aData.y * (1.0 + 0.6 * max(flash, 0.0));
   vCell = aCell; vRing = 0.0; vCore = 0.0;
   if (r >= 0.0) {
@@ -36,6 +39,14 @@ void main(){
     vCol = mix(cool, warm, smoothstep(0.55, 0.95, r)) * b * fog;
     vGlyph = mix(vec3(0.62, 0.68, 1.0), vec3(1.0, 0.97, 0.9), smoothstep(0.55, 0.95, r)) * min(1.0, 0.45 + b) * gfog;
     vHalo = 0.22;
+    if (born > 0.5 && ign < 1.2) {
+      // Laterne wird zum Stern
+      float k = smoothstep(0.0, 1.2, ign);
+      float p = 0.55 + 0.45 * sin(uTime * 2.2 + ph * 6.28);
+      vCol = mix(vec3(1.0, 0.25, 0.3) * 0.6 * p * fog, vCol, k);
+      vGlyph = mix(vec3(1.0, 0.5, 0.5) * 0.7 * max(gfog, 0.25), vGlyph, k);
+      vHalo = mix(0.6, 0.22, k) + (ign > 0.0 ? 0.8 * (1.0 - k) : 0.0);
+    }
   } else if (r > -1.5) {
     // Sternenstaub: Zeichen, die noch vor dir liegen
     float tw = 0.7 + 0.3 * sin(uTime * 1.3 + ph * 40.0);
@@ -52,6 +63,9 @@ void main(){
     vCol = vec3(1.0, 0.9, 0.7); vGlyph = vec3(0.0); vHalo = 0.0; vRing = 1.0;
     size *= 1.0 + 0.08 * sin(uTime * 4.0);
   }
+  // Ist ein Zeichen gewählt, treten alle zurück, die nicht zu seinen Wörtern gehören
+  float dim = 1.0 - 0.8 * uFocus * (1.0 - aHi);
+  vCol *= dim; vGlyph *= dim;
   gl_PointSize = clamp(size * uF * uPx / depth, 1.5, uMaxPt);
 }`;
 
@@ -74,13 +88,13 @@ void main(){
 
 const VS_LINES = `
 attribute vec3 aPos; attribute float aA;
-uniform mat3 uRot; uniform vec3 uTarget; uniform float uDist, uF, uAspect, uR;
+uniform mat3 uRot; uniform vec3 uTarget; uniform float uDist, uF, uAspect, uR, uDim;
 varying float vA;
 void main(){
   vec3 q = uRot * (aPos - uTarget);
   float depth = uDist - q.z;
   gl_Position = vec4(q.x * uF / uAspect, q.y * uF, 0.0, depth);
-  vA = aA * clamp(0.5 + 0.5 * q.z / uR, 0.05, 1.0);
+  vA = aA * uDim * clamp(0.5 + 0.5 * q.z / uR, 0.05, 1.0);
 }`;
 
 const FS_LINES = `
@@ -173,8 +187,13 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
     const cellA = new Float32Array(total * 2);
     const dataA = new Float32Array(total * 4);
     const ghostSet = new Set(sky.ghosts);
-    const fresh = [...sky.stars.entries()].filter(([, s]) => seen && s.last > seen).sort((a, b) => a[1].last - b[1].last);
-    const igniteAt = new Map(fresh.slice(-60).map(([i], k) => [i, 0.6 + k * 0.09]));
+    const fresh = [...sky.stars.entries()].filter(([, s]) => seen && s.last > seen).sort((a, b) => a[1].last - b[1].last).slice(-60);
+    // Neu gelernte Zeichen zuletzt und langsamer: die Laternen der Lektion gehen nacheinander auf
+    const born = fresh.filter(([, s]) => s.born > seen);
+    const rest = fresh.filter(([, s]) => !(s.born > seen));
+    const igniteAt = new Map<number, number>();
+    rest.forEach(([i], k) => igniteAt.set(i, 0.6 + k * 0.06));
+    born.forEach(([i], k) => igniteAt.set(i, 1000 + 1.2 + rest.length * 0.06 + k * 0.35));
     let maxLevel = 1;
     for (const i of sky.ghosts) maxLevel = Math.max(maxLevel, L.level[i]);
     for (let i = 0; i < n; i++) {
@@ -218,6 +237,12 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
       return b;
     };
     const bPos = buf(posA), bCell = buf(cellA), bData = buf(dataA), bLine = buf(lineA);
+    // Sternbild der Wörter des gewählten Zeichens, hell nachgezeichnet
+    const bHi = gl.createBuffer()!;
+    let hiCount = 0;
+    const hiA = new Float32Array(total);
+    const bHiPts = buf(hiA);
+    let focusAmt = 0;
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
@@ -240,7 +265,22 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
     const shell = shellRadius(maxLevel);
     const baseDist = shell * (full ? 3.4 : 2.35);
     const cam = { yaw: 0.6, pitch: 0.28, dist: baseDist, vy: 0, vp: 0, tx: 0, ty: 0, tz: 0 };
-    const goal = { dist: baseDist, tx: 0, ty: 0, tz: 0 };
+    // Blick dorthin, wo gerade etwas passiert: neu gelernte Zeichen, sonst die Laternen der nächsten Lektion
+    const focus = born.length ? born.map(([i]) => i) : sky.ghosts.length ? sky.ghosts : fresh.map(([i]) => i);
+    if (focus.length) {
+      let fx = 0, fy = 0, fz = 0;
+      for (const i of focus) {
+        fx += L.pos[i * 3];
+        fy += L.pos[i * 3 + 1];
+        fz += L.pos[i * 3 + 2];
+      }
+      const len = Math.hypot(fx, fy, fz);
+      if (len > 1e-3) {
+        cam.yaw = Math.atan2(-fx, fz) - 0.25; // etwas versetzt, die Eigendrehung bringt sie in die Mitte
+        cam.pitch = Math.max(-0.9, Math.min(0.9, Math.atan2(fy, Math.hypot(fx, fz))));
+      }
+    }
+    const goal = { dist: baseDist, tx: 0, ty: 0, tz: 0, yaw: NaN, pitch: NaN };
     const tilt = { x: 0, y: 0 };
     const still = reducedMotion();
     let rot = rotation(cam.yaw, cam.pitch);
@@ -287,6 +327,13 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
       cam.tx += (goal.tx - cam.tx) * k;
       cam.ty += (goal.ty - cam.ty) * k;
       cam.tz += (goal.tz - cam.tz) * k;
+      focusAmt += ((selRef.current >= 0 ? 1 : 0) - focusAmt) * Math.min(1, dt * 5);
+      if (!Number.isNaN(goal.yaw) && !dragging) {
+        // Kugel so drehen, dass der gewählte Stern vorne in der Mitte steht (kürzester Weg)
+        const dy = Math.atan2(Math.sin(goal.yaw - cam.yaw), Math.cos(goal.yaw - cam.yaw));
+        cam.yaw += dy * k;
+        cam.pitch += (goal.pitch - cam.pitch) * k;
+      }
       rot = rotation(cam.yaw + tilt.x, cam.pitch + tilt.y);
 
       gl.viewport(0, 0, W, H);
@@ -298,7 +345,7 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
       // Beim Heranfliegen an einen Stern zählt die Nähe zum Ziel, sonst die Kugel
       const fogR = shell * Math.min(1, Math.max(0.35, (cam.dist - 0.8) / baseDist));
 
-      if (sky.links.length) {
+      if (sky.links.length || hiCount) {
         gl.useProgram(lProg);
         gl.uniformMatrix3fv(U(lProg, 'uRot'), false, rot);
         gl.uniform3f(U(lProg, 'uTarget'), cam.tx, cam.ty, cam.tz);
@@ -306,9 +353,17 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
         gl.uniform1f(U(lProg, 'uF'), F);
         gl.uniform1f(U(lProg, 'uAspect'), aspect);
         gl.uniform1f(U(lProg, 'uR'), fogR);
+        gl.uniform1f(U(lProg, 'uDim'), 1 - 0.85 * focusAmt);
         attr(lProg, 'aPos', bLine, 3, 16, 0);
         attr(lProg, 'aA', bLine, 1, 16, 12);
         gl.drawArrays(gl.LINES, 0, sky.links.length * 2);
+        if (hiCount) {
+          gl.uniform1f(U(lProg, 'uDim'), focusAmt);
+          attr(lProg, 'aPos', bHi, 3, 16, 0);
+          attr(lProg, 'aA', bHi, 1, 16, 12);
+          gl.drawArrays(gl.LINES, 0, hiCount);
+          gl.drawArrays(gl.LINES, 0, hiCount);
+        }
         gl.disableVertexAttribArray(A(lProg, 'aA'));
       }
 
@@ -320,6 +375,7 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
       gl.uniform1f(U(pProg, 'uAspect'), aspect);
       gl.uniform1f(U(pProg, 'uPx'), H / 2);
       gl.uniform1f(U(pProg, 'uR'), fogR);
+      gl.uniform1f(U(pProg, 'uFocus'), focusAmt);
       gl.uniform1f(U(pProg, 'uTime'), t);
       gl.uniform1f(U(pProg, 'uMaxPt'), maxPt);
       gl.uniform1f(U(pProg, 'uCellInv'), 1 / cols);
@@ -329,8 +385,9 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
       attr(pProg, 'aPos', bPos, 3);
       attr(pProg, 'aCell', bCell, 2);
       attr(pProg, 'aData', bData, 4);
+      attr(pProg, 'aHi', bHiPts, 1);
       gl.drawArrays(gl.POINTS, 0, selRef.current >= 0 ? total : n);
-      for (const nm of ['aPos', 'aCell', 'aData']) {
+      for (const nm of ['aPos', 'aCell', 'aData', 'aHi']) {
         const loc = A(pProg, nm);
         if (loc >= 0) gl.disableVertexAttribArray(loc);
       }
@@ -368,14 +425,40 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
     const select = (i: number) => {
       selRef.current = i;
       if (i < 0) {
-        Object.assign(goal, { dist: baseDist, tx: 0, ty: 0, tz: 0 });
+        hiCount = 0;
+        Object.assign(goal, { dist: baseDist, tx: 0, ty: 0, tz: 0, yaw: NaN, pitch: NaN });
         setSel(null);
         return;
       }
       posA.set(L.pos.subarray(i * 3, i * 3 + 3), n * 3);
       gl.bindBuffer(gl.ARRAY_BUFFER, bPos);
       gl.bufferSubData(gl.ARRAY_BUFFER, n * 3 * 4, posA.subarray(n * 3));
-      Object.assign(goal, { dist: Math.min(baseDist, 2.6), tx: L.pos[i * 3], ty: L.pos[i * 3 + 1], tz: L.pos[i * 3 + 2] });
+      const hi: number[] = [];
+      for (const w of sky.stars.get(i)?.words || []) {
+        const idx = [...WORDS[w].h].map((c) => L.index.get(c)).filter((x): x is number => x !== undefined);
+        for (let k = 1; k < idx.length; k++)
+          for (const j of [idx[k - 1], idx[k]]) hi.push(L.pos[j * 3], L.pos[j * 3 + 1], L.pos[j * 3 + 2], 0.9);
+      }
+      hiCount = hi.length / 4;
+      hiA.fill(0);
+      hiA[i] = 1;
+      hiA[n] = 1;
+      for (const w of sky.stars.get(i)?.words || []) for (const c of WORDS[w].h) if (L.index.has(c)) hiA[L.index.get(c)!] = 1;
+      gl.bindBuffer(gl.ARRAY_BUFFER, bHiPts);
+      gl.bufferData(gl.ARRAY_BUFFER, hiA, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bHi);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(hi.length ? hi : [0, 0, 0, 0]), gl.DYNAMIC_DRAW);
+      const px = L.pos[i * 3], py = L.pos[i * 3 + 1], pz = L.pos[i * 3 + 2];
+      const pr = Math.hypot(px, py, pz);
+      Object.assign(goal, {
+        dist: Math.max(pr * 2.1, shell * (full ? 2.6 : 2.0)),
+        tx: 0,
+        ty: 0,
+        tz: 0,
+        yaw: Math.atan2(-px, pz),
+        // Auf dem Startbildschirm etwas tiefer, damit die Infokarte den Stern nicht verdeckt
+        pitch: Math.atan2(py, Math.hypot(px, pz)) - (full ? 0.18 : 0.3),
+      });
       setSel({ i, star: sky.stars.get(i) || null });
     };
     const pick = (px: number, py: number) => {
@@ -425,6 +508,7 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
         const s = 3.2 / canvas.clientHeight;
         cam.yaw += dx * s;
         cam.vy = dx * s;
+        goal.yaw = goal.pitch = NaN;
         if (full || e.pointerType === 'mouse') {
           cam.pitch += dy * s;
           cam.vp = dy * s;
@@ -482,6 +566,8 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
       gl.deleteBuffer(bCell);
       gl.deleteBuffer(bData);
       gl.deleteBuffer(bLine);
+      gl.deleteBuffer(bHi);
+      gl.deleteBuffer(bHiPts);
       gl.deleteTexture(tex);
       gl.deleteProgram(pProg);
       gl.deleteProgram(lProg);

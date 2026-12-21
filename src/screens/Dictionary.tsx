@@ -77,6 +77,21 @@ export function DictionaryScreen() {
           </button>
         )}
       </div>
+      {(q.match(/\p{Script=Han}/gu)?.length || 0) >= 6 && (
+        <button
+          className="banner card lens-hint"
+          onClick={() => {
+            sessionStorage.setItem('lens-prefill', q);
+            navigate('/lens');
+          }}
+        >
+          <span className="banner-emoji">🔍</span>
+          <span>
+            <strong>Ganzer Text?</strong> Mit der Text-Lupe siehst du jedes Wort darin und was du schon kannst.
+          </span>
+          <Icon name="chev" />
+        </button>
+      )}
       <div className="seg seg-wide">
         <button className={lvl === 0 ? 'on' : ''} onClick={() => setLvl(0)}>
           Alle

@@ -34,10 +34,10 @@ export function TopStats() {
   return (
     <div className="top-stats">
       <button className={`stat-pill ${activeToday ? 'flame-on' : ''}`} onClick={() => navigate('/profile')} title="Tage in Folge">
-        <Icon name="flame" size={18} /> {streak.current}
+        <Icon name="flame" size={18} /> {streak.current} <span className="pill-unit">{streak.current === 1 ? 'Tag' : 'Tage'}</span>
       </button>
       <button className="stat-pill" onClick={() => navigate('/practice')} title="Fällige Wiederholungen">
-        <Icon name="refresh" size={18} /> {due}
+        <Icon name="refresh" size={18} /> {due} <span className="pill-unit">fällig</span>
       </button>
       <button className="stat-pill goal" onClick={() => navigate('/profile')} title="Tagesziel">
         <Ring value={today / goal} size={24} stroke={4} />
@@ -56,6 +56,9 @@ export function LearnScreen() {
   const morning = morningWords().length;
   const checks = checkWords().length;
   const started = Object.keys(state.lessons).length > 0;
+  // Nur die Stufe, an der du gerade bist, ist aufgeklappt; die anderen auf Tipp
+  const currentLevel = nxt?.unit.level ?? LEVELS[LEVELS.length - 1].level;
+  const [openLevels, setOpenLevels] = useState<Record<number, boolean>>({});
   return (
     <div className="screen">
       <header className="home-head">
@@ -104,7 +107,7 @@ export function LearnScreen() {
 
       {started && <DailyPlan state={state} due={due} nextRoute={nxt ? itemRoute(nxt.unit.id, nxt.item) : null} />}
 
-      {due > morning && (
+      {!started && due > morning && (
         <button className="banner card" onClick={() => navigate('/learn/review')}>
           <Icon name="refresh" />
           <span>
@@ -134,22 +137,37 @@ export function LearnScreen() {
         </button>
       )}
 
+      <h3 className="section-title course-title">Dein Kurs</h3>
       {LEVELS.map((lvl) => {
         const units = lvl.units.map((id) => getUnit(id)!);
         const doneUnits = units.filter((u) => unitComplete(state, u)).length;
+        const isOpen = openLevels[lvl.level] ?? lvl.level === currentLevel;
+        const status = doneUnits === units.length ? 'fertig' : lvl.level === currentLevel ? 'aktuell' : lvl.level < currentLevel ? 'offen' : 'später';
         return (
-          <section key={lvl.level} className="level">
-            <div className="level-head" style={{ ['--lc' as string]: lvl.color }}>
+          <section key={lvl.level} className={`level ${isOpen ? 'open' : 'closed'}`}>
+            <button
+              className="level-head"
+              style={{ ['--lc' as string]: lvl.color }}
+              aria-expanded={isOpen}
+              onClick={() => setOpenLevels((o) => ({ ...o, [lvl.level]: !isOpen }))}
+            >
               <div>
                 <h2>{lvl.title}</h2>
                 <div className="small muted">
                   {lvl.subtitle} · {units.reduce((a, u) => a + u.words.length, 0)} Wörter
                 </div>
               </div>
-              <div className="level-count">
-                {doneUnits}/{units.length}
+              <div className="level-side">
+                <span className="level-count">
+                  {status === 'fertig' ? '✓ ' : ''}
+                  {doneUnits}/{units.length}
+                </span>
+                <span className="level-chev">
+                  <Icon name="chev" size={18} />
+                </span>
               </div>
-            </div>
+            </button>
+            {isOpen && (
             <div className="path">
               {units.map((u, i) => {
                 const unlocked = unitUnlocked(state, u);
@@ -176,6 +194,7 @@ export function LearnScreen() {
                 );
               })}
             </div>
+            )}
           </section>
         );
       })}

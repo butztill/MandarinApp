@@ -121,6 +121,8 @@ export interface SkyStar {
   words: string[];
   /** zuletzt geübt (ms) */
   last: number;
+  /** wann das erste Wort mit diesem Zeichen neu gelernt wurde (ms, 0 = unbekannt) */
+  born: number;
 }
 
 export interface SkyState {
@@ -145,7 +147,9 @@ export function skyState(srs: Record<string, SrsCard>, nextWords: string[], now 
     if (r < 0.8) fading++;
     const idx = [...w.h].map((c) => L.index.get(c)).filter((i): i is number => i !== undefined);
     idx.forEach((i) => {
-      const st = stars.get(i) || { c: L.chars[i], r: 0, words: [], last: 0 };
+      const intro = (srs[id] as SrsCard & { intro?: number }).intro || 0;
+      const st = stars.get(i) || { c: L.chars[i], r: 0, words: [], last: 0, born: intro };
+      st.born = Math.min(st.born, intro);
       st.r = Math.max(st.r, r);
       st.words.push(id);
       st.last = Math.max(st.last, srs[id].last || 0);
