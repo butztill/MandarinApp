@@ -4,6 +4,7 @@ import { type Exercise, type SectionedExercise, type SessionSpec, type TipId, ex
 import { AudioButton, ChineseText, Icon, Pinyin, ProgressBar, Modal } from '../components/common';
 import { StrokeWriter, StrokeOrderStrip, loadChar, type StrokeWriterHandle } from '../components/StrokeWriter';
 import { ruleHint, ruleForStroke, STROKE_RULES } from '../lib/strokeRules';
+import { TonePad } from '../components/TonePad';
 import { CharBreakdown } from '../components/CharBreakdown';
 import { CharParts, hasParts } from '../components/CharParts';
 import { speak, speakSyllable, hasSyllable, onSpeaking, stopSpeaking, getRecognition, recognizeOnce, ttsSupported } from '../lib/tts';
@@ -12,7 +13,7 @@ import { recordAnswer, introduceWords } from '../lib/srs';
 import { addXp, markLesson, setState, useSettings, getState, markToday, addMistake, resolveMistake, pauseListening, pauseSpeaking, markTipSeen, markGlossSeen, markCharsSeen, writtenLevel, setWrittenLevel } from '../lib/store';
 import { applyPlacement } from '../lib/progress';
 import { evaluateAchievements, type Achievement } from '../lib/achievements';
-import { checkPinyin, stripTones, toneOf, applyTone, splitSyllables, numericToMarks, TONE_COLORS } from '../lib/pinyin';
+import { checkPinyin, TONE_NAMES, stripTones, toneOf, applyTone, splitSyllables, numericToMarks, TONE_COLORS } from '../lib/pinyin';
 
 export interface Result {
   correct: boolean;
@@ -555,7 +556,7 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
           </button>
         </div>
         <p className="small">
-          <strong>So geht die Aufgabe:</strong> Hör das Wort an und tippe für jede Silbe das passende Ton-Symbol an. Bei Unsicherheit: 🐢 spielt es langsam ab.
+          <strong>So geht die Aufgabe:</strong> Hör das Wort an und zeichne für jede Silbe den Tonverlauf ins Feld, oder tippe das passende Symbol an. Bei Unsicherheit: 🐢 spielt es langsam ab.
         </p>
       </>
     ),
@@ -616,7 +617,7 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
     title: 'Pinyin tippen',
     body: () => (
       <p>
-        Schreibe die Aussprache in Pinyin. Den Ton gibst du als Zahl hinter der Silbe ein: <strong>ni3hao3</strong> = nǐhǎo. Die Zahl ist die Nummer des Tons, also des Tonzeichens über dem Vokal: <strong>1</strong> = ā (hoch, gleich), <strong>2</strong> = á (steigend), <strong>3</strong> = ǎ (tief, fällt und steigt), <strong>4</strong> = à (fallend), <strong>5</strong> oder nichts = neutral. Unter dem Eingabefeld gibt es Ton-Knöpfe, die die Zahl für dich einsetzen, und du siehst sofort, wie dein Pinyin mit Tonzeichen aussieht. Für ü tippst du <strong>v</strong> (nv3 = nǚ).
+        Tippe die Buchstaben, zum Beispiel <strong>nihao</strong>. Darunter zeichnest du für jedes Zeichen den Ton, so wie die Stimme verläuft: <strong>waagerecht</strong> = ā, <strong>nach oben</strong> = á, <strong>runter und wieder hoch</strong> = ǎ, <strong>nach unten</strong> = à, <strong>kurzer Tipp</strong> = neutral. Für ü tippst du <strong>v</strong> (nv = nü).
       </p>
     ),
   },
@@ -1488,6 +1489,16 @@ function ToneEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercis
   // 3. Ton vor 3. Ton wird wie 2. Ton gesprochen
   const sandhi = target.some((t, i) => t === 3 && target[i + 1] === 3);
   const [tones, setTones] = useState<(number | null)[]>(() => w.s.map(() => null));
+  const [active, setActive] = useState(0);
+  const choose = (i: number, t: number) => {
+    const next = tones.map((x, j) => (j === i ? t : x));
+    setTones(next);
+    const open = next.indexOf(null);
+    setActive(open >= 0 ? open : i);
+    // Zum Vergleichen: die Silbe in diesem Ton vorspielen
+    if (t <= 4 && hasSyllable(w.s[i], t)) void speakSyllable(w.s[i], { tone: t, fallbackText: `${chars[i]}~${t}` });
+    else playSound('tap');
+  };
   useEffect(() => {
     const complete = tones.every((t) => t !== null);
     setReady(complete);
@@ -1530,8 +1541,8 @@ function ToneEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercis
       </div>
       <div className="tone-rows">
         {w.s.map((syl, i) => (
-          <div key={i} className="tone-row">
-            <div className="tone-syl">
+          <div key={i} className={`tone-row ${!locked && w.s.length > 1 && i === active ? 'active' : ''}`}>
+            <div className="tone-syl" onClick={() => !locked && setActive(i)}>
               <span className="hz">{chars[i]}</span>
               <span className="tone-base">{tones[i] ? applyTone(syl, tones[i]!) : stripTones(syl)}</span>
               {!single && locked && target[i] >= 1 && target[i] <= 4 && hasSyllable(syl) && (
@@ -1547,12 +1558,7 @@ function ToneEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercis
                   className={`tone-btn ${tones[i] === t ? 'on' : ''} ${locked && target[i] === t ? 'correct' : ''} ${locked && tones[i] === t && target[i] !== t ? 'wrong' : ''}`}
                   style={{ ['--tc' as string]: TONE_COLORS[t] }}
                   disabled={locked}
-                  onClick={() => {
-                    setTones(tones.map((x, j) => (j === i ? t : x)));
-                    // Zum Vergleichen: die Silbe in diesem Ton vorspielen
-                    if (t <= 4 && hasSyllable(syl, t)) void speakSyllable(syl, { tone: t, fallbackText: `${chars[i]}~${t}` });
-                    else playSound('tap');
-                  }}
+                  onClick={() => choose(i, t)}
                   aria-label={`Ton ${t}`}
                 >
                   <ToneGlyph t={t} />
@@ -1562,7 +1568,12 @@ function ToneEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercis
           </div>
         ))}
       </div>
-      {!locked && <p className="small muted center hint-line">Tipp: Tippst du einen Ton an, hörst du die Silbe in diesem Ton – so kannst du vergleichen.</p>}
+      {!locked && (
+        <>
+          <TonePad label={w.s.length > 1 ? `Ton für ${chars[active]} zeichnen` : 'Tonverlauf zeichnen'} onTone={(t) => choose(active, t)} />
+          <p className="small muted center hint-line">Zeichne, wie die Stimme verläuft, oder tippe ein Symbol an. Danach hörst du die Silbe in diesem Ton und kannst vergleichen.</p>
+        </>
+      )}
     </div>
   );
 }
@@ -1582,6 +1593,17 @@ function TypeEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercis
   const w = WORDS[ex.word];
   const [val, setVal] = useState('');
   const input = useRef<HTMLInputElement>(null);
+  // Silben und Zeichen passen nicht immer 1:1 (哪儿 = nǎr)
+  const chars = [...w.h].length === w.s.length ? [...w.h] : w.s.length === 1 ? [w.h] : w.s.map((_, i) => `${i + 1}. Silbe`);
+  const [tones, setTones] = useState<(number | null)[]>(() => w.s.map(() => null));
+  const [active, setActive] = useState(0);
+  const typedTones = hasTypedTones(val);
+  const choose = (t: number) => {
+    const next = tones.map((x, j) => (j === active ? t : x));
+    setTones(next);
+    setActive(Math.min(active + 1, w.s.length - 1));
+    playSound('tap');
+  };
   useEffect(() => {
     input.current?.focus();
   }, []);
@@ -1591,20 +1613,20 @@ function TypeEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercis
       !val.trim()
         ? null
         : () => {
-            const r = checkPinyin(val, w.s);
+            const r = checkTyped(val, tones, w.s);
             const strict = settings.toneInput === 'marks';
             if (r === 'exact') return { correct: true, solution: <WordSolution id={w.id} />, speakText: w.h };
             if (r === 'tones')
               return {
                 correct: !strict,
                 solution: <WordSolution id={w.id} />,
-                note: strict ? 'Die Silben stimmen, aber die Töne nicht.' : 'Silben richtig – achte noch auf die Töne (z. B. „ni3hao3“).',
+                note: strict ? 'Die Silben stimmen, aber die Töne nicht.' : 'Silben richtig – achte noch auf die Töne.',
                 speakText: w.h,
               };
             return { correct: false, solution: <WordSolution id={w.id} />, speakText: w.h };
           },
     );
-  }, [val, w, settings.toneInput, setReady, registerCheck]);
+  }, [val, tones, w, settings.toneInput, setReady, registerCheck]);
   return (
     <div className="ex">
       <h2 className="ex-title">Schreibe das Pinyin</h2>
@@ -1618,42 +1640,46 @@ function TypeEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercis
         value={val}
         disabled={locked}
         onChange={(e) => setVal(e.target.value)}
-        placeholder="z. B. ni3hao3 oder nihao"
+        placeholder="Buchstaben, z. B. nihao"
         autoCapitalize="off"
         autoCorrect="off"
         autoComplete="off"
         spellCheck={false}
         inputMode="text"
       />
-      <TypePreview val={val} />
-      <div className="type-tone-bar" role="group" aria-label="Ton einsetzen">
-        {[1, 2, 3, 4, 5].map((t) => (
-          <button
-            key={t}
-            type="button"
-            className={`type-tone-btn t${t}`}
-            disabled={locked}
-            // Fokus im Eingabefeld behalten (Tastatur bleibt offen)
-            onPointerDown={(e) => e.preventDefault()}
-            onClick={() => insertTone(t)}
-            title={TONE_HELP[t]}
-          >
-            <ToneGlyph t={t} />
-            <span className="type-tone-mark">{t === 5 ? 'a' : ['', 'ā', 'á', 'ǎ', 'à'][t]}</span>
-            <span className="type-tone-num">{t}</span>
-          </button>
-        ))}
-      </div>
+      {typedTones ? (
+        <TypePreview val={val} />
+      ) : (
+        <>
+          <div className="type-slots" role="group" aria-label="Töne der Silben">
+            {chars.map((c, i) => (
+              <button
+                key={i}
+                type="button"
+                disabled={locked}
+                className={`type-slot ${!locked && i === active ? 'on' : ''} ${tones[i] ? `t${tones[i]}` : ''}`}
+                onPointerDown={(e) => e.preventDefault()}
+                onClick={() => setActive(i)}
+                aria-label={`Ton von ${c}: ${tones[i] ? TONE_NAMES[tones[i]!] : 'noch offen'}`}
+              >
+                <span className="hz" lang="zh-CN">{c}</span>
+                {tones[i] ? <ToneGlyph t={tones[i]!} /> : <span className="type-slot-open">?</span>}
+              </button>
+            ))}
+          </div>
+          {!locked && <TonePad label={chars.length > 1 ? `Ton für ${chars[active]} zeichnen` : 'Tonverlauf zeichnen'} onTone={choose} />}
+        </>
+      )}
       <details className="type-tone-help">
-        <summary>Was bedeuten die Zahlen 1–5?</summary>
-        <p className="small">Die Zahl hinter einer Silbe ist ihr Ton. Im Pinyin steht der Ton als Zeichen über dem Vokal, beim Tippen schreibst du stattdessen die Zahl. Tippe hier, um den Ton zu hören:</p>
+        <summary>Wie klingen die Töne?</summary>
+        <p className="small">Zeichne den Ton so, wie die Stimme verläuft. Ein kurzer Tipp ins Feld steht für den neutralen Ton. Tippe hier, um die Töne zu hören:</p>
         <div className="tip-tone-list">
           {MA.map(([t, c]) => (
             <button key={t} type="button" className={`tip-tone t${t}`} onClick={() => void speakSyllable(['', 'mā', 'má', 'mǎ', 'mà'][t], { fallbackText: c })}>
               <ToneGlyph t={t} />
               <span>
                 <strong>
-                  {t} = {['', 'mā', 'má', 'mǎ', 'mà'][t]}
+                  {t}. Ton: {['', 'mā', 'má', 'mǎ', 'mà'][t]}
                 </strong>
                 <span className="tiny block">{TONE_HELP[t]}</span>
               </span>
@@ -1663,31 +1689,26 @@ function TypeEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercis
           <button type="button" className="tip-tone t5" onClick={() => void speak(NEUTRAL_EXAMPLE)}>
             <ToneGlyph t={5} />
             <span>
-              <strong>5 (oder nichts) = ma, z. B. 妈妈 mā·ma</strong>
+              <strong>Neutral: ma, z. B. 妈妈 mā·ma</strong>
               <span className="tiny block">{TONE_HELP[5]} – hör auf das zweite „ma“</span>
             </span>
             <Icon name="speaker" size={16} />
           </button>
         </div>
-        <p className="small muted">Tipp: In der Lösung siehst du die Töne auch an der Farbe der Silben. Für ü tippst du v (nv3 = nǚ).</p>
+        <p className="small muted">Für ü tippst du v (nv = nü). Wer lieber nur tippt, kann den Ton auch als Zahl hinter die Silbe schreiben: ni3hao3 = nǐhǎo.</p>
       </details>
     </div>
   );
+}
 
-  /** Tonzahl an der Cursor-Position einsetzen; steht dort schon eine Zahl, wird sie ersetzt */
-  function insertTone(t: number) {
-    const el = input.current;
-    let start = el?.selectionStart ?? val.length;
-    const end = el?.selectionEnd ?? val.length;
-    if (start === end && start > 0 && /[1-5]/.test(val[start - 1])) start--;
-    const next = val.slice(0, start) + t + val.slice(end);
-    setVal(next);
-    const pos = start + 1;
-    requestAnimationFrame(() => {
-      el?.focus();
-      el?.setSelectionRange(pos, pos);
-    });
-  }
+/** Töne direkt im Text, als Zahl (ni3) oder Tonzeichen (nǐ) */
+const hasTypedTones = (val: string) => /[1-5]/.test(val) || stripTones(val) !== val;
+
+/** Getippte Buchstaben und gezeichnete Töne zusammen prüfen; Töne im Text haben Vorrang */
+function checkTyped(val: string, tones: (number | null)[], syllables: string[]): 'exact' | 'tones' | 'wrong' {
+  const r = checkPinyin(val, syllables);
+  if (r === 'wrong' || hasTypedTones(val)) return r;
+  return syllables.every((syl, i) => (tones[i] ?? 5) === toneOf(syl)) ? 'exact' : 'tones';
 }
 
 const TONE_HELP = [
@@ -1702,7 +1723,6 @@ const TONE_HELP = [
 /** Zeigt die Eingabe live mit Tonzeichen an (ni3hao3 → nǐhǎo) */
 function TypePreview({ val }: { val: string }) {
   const marked = numericToMarks(val.trim().toLowerCase()).replace(/u:/g, 'ü').replace(/v/g, 'ü').replace(/[1-5]/g, '');
-  if (!val.trim()) return <p className="small muted center type-preview">Ton als Zahl hinter die Silbe, oder unten antippen</p>;
   return (
     <p className="center type-preview">
       <span className="small muted">Mit Tonzeichen: </span>

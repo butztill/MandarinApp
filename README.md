@@ -33,6 +33,7 @@ Sie läuft als installierbare Web-App (PWA) auf Android, iPhone, Tablet und PC.
 * **Spaced Repetition** (FSRS, über [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs)): Wiederholungen genau dann, wenn du sie brauchst, mit wählbarer Behaltensquote (85/90/95 %), plus klassische Karteikarten
 * **Abend/Morgen-Plan**: neue Wörter kommen am nächsten Morgen zum ersten Mal wieder; was du abends gelernt hast, steht dann als kurze Auffrischung auf der Startseite
 * **Erst raten**: bei passenden neuen Wörtern erschließt du die Bedeutung aus den Teilen, bevor die Auflösung kommt
+* **Töne zeichnen**: beim Pinyin-Tippen und in Ton-Übungen wischst du den Tonverlauf (waagerecht, hoch, runter-hoch, runter, kurzer Tipp = neutral); Zahlen wie ni3hao3 gehen weiterhin
 * **Laut nachsprechen**: Erinnerung bei neuen Wörtern (abschaltbar)
 * **Trainingsmodi**: Hören, Satzbau, Töne, Schreiben, Pinyin, Sprechen, Zählwörter, schwache Wörter
 * **HSK-Prüfungssimulation** für jede Stufe: Hören, Lesen, Schreiben mit Zeitmessung, Auswertung pro Prüfungsteil und Liste der Fehler
