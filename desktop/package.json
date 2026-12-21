@@ -11,7 +11,7 @@
     "prepare-app": "node -e \"const fs=require('fs');fs.rmSync('app',{recursive:true,force:true});fs.cpSync('../dist','app',{recursive:true})\"",
     "start": "npm run prepare-app && electron .",
     "dist": "npm run prepare-app && electron-builder --linux AppImage --publish never",
-    "dist:win": "npm run prepare-app && electron-builder --win nsis --x64 --publish never"
+    "dist:win": "npm run prepare-app && electron-builder --win nsis zip --x64 --publish never"
   },
   "dependencies": {
     "sherpa-onnx-node": "2.0.4"
@@ -59,10 +59,16 @@
           "arch": [
             "x64"
           ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "icon.png",
-      "artifactName": "HanziWeg-Setup-${version}.${ext}"
+      "artifactName": "HanziWeg-${version}-Windows-portable.${ext}"
     },
     "nsis": {
       "oneClick": true,
@@ -70,7 +76,8 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Hanzi Weg",
-      "runAfterFinish": true
+      "runAfterFinish": true,
+      "artifactName": "HanziWeg-Setup-${version}.${ext}"
     }
   },
   "homepage": "https://github.com/butztill/MandarinApp"
