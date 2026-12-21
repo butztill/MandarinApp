@@ -254,6 +254,7 @@ export function mergeData(base: SyncData | null, a: SyncData, b: SyncData): Sync
     seenChars: mergeMap(undefined, a.seenChars, b.seenChars, (x) => x),
     written: mergeMap(undefined, a.written, b.written, maxNum),
     lensTexts: mergeMap(bs?.lensTexts, a.lensTexts, b.lensTexts, newerAt),
+    duels: mergeMap(bs?.duels, a.duels, b.duels, (x, y) => ({ ...x, ...y, me: x.me || y.me, them: newerAt(x, y).them || x.them || y.them, at: Math.max(x.at, y.at) })),
     migrations: { ...(b.migrations || {}), ...(a.migrations || {}) },
   };
 }

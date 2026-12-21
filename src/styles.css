@@ -2864,3 +2864,48 @@ ul.plain li {
 }
 .cov-badge.ok { background: color-mix(in srgb, var(--gold) 25%, transparent); color: var(--ink); }
 .cov-badge.good { background: var(--ok-soft); color: var(--ok); }
+
+/* ---------- Freund-Duell ---------- */
+.center-text { text-align: center; }
+.bad-text { color: var(--bad); }
+.duel-paste { font-family: inherit; font-size: 1rem; }
+.duel-clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--muted);
+  min-width: 3.5em;
+  text-align: right;
+}
+.duel-q {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px;
+  text-align: center;
+}
+.duel-hz { font-size: 3.4rem; line-height: 1.15; }
+.duel-de { font-size: 1.5rem; font-weight: 700; }
+.duel-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.duel-result h2 { margin: 0; }
+.duel-vs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  margin-top: 6px;
+}
+.duel-vs-sep { color: var(--muted); font-size: 0.9rem; }
+.duel-score { font-size: 2rem; font-weight: 800; }
+.duel-code {
+  font-family: ui-monospace, monospace;
+  word-break: break-all;
+  user-select: all;
+  color: var(--muted);
+}

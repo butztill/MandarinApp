@@ -54,6 +54,8 @@ export interface Settings {
   /** Vergleichstest: neue Wörter zufällig mit oder ohne Methode einführen */
   experiment: boolean;
   expSeed: string;
+  /** Name, der beim Freund-Duell angezeigt wird */
+  duelName: string;
 }
 
 export interface LessonRecord {
@@ -95,6 +97,8 @@ export interface AppState {
   speakPausedUntil?: number;
   /** Text-Lupe: gespeicherte eigene Texte */
   lensTexts?: Record<string, { text: string; at: number }>;
+  /** Freund-Duelle, nach Wortsatz */
+  duels?: Record<string, import('./duel').DuelRecord>;
   /** Datenmigrationen */
   migrations: Record<string, boolean>;
 }
@@ -128,6 +132,7 @@ export const DEFAULT_SETTINGS: Settings = {
   retention: 0.9,
   experiment: false,
   expSeed: '',
+  duelName: '',
 };
 
 const KEY = 'hanzi-weg-state-v1';
