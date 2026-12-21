@@ -1,3 +1,4 @@
+import { enableReminders, remindersAvailable, scheduleReminders } from '../lib/reminder';
 import { useEffect, useRef, useState } from 'react';
 import { LEVELS } from '../data';
 import { useAppState, dayKey, updateSettings, exportState, importState, resetState, setState, useSettings, type Settings } from '../lib/store';
@@ -142,6 +143,38 @@ function Toggle({ label, desc, value, onChange }: { label: string; desc?: string
   );
 }
 
+function ReminderCard() {
+  const st = useSettings();
+  const [denied, setDenied] = useState(false);
+  return (
+    <div className="card">
+      <h3>Wort des Tages</h3>
+      <Toggle
+        label="Tägliche Erinnerung"
+        desc="Eine Benachrichtigung zeigt ein fälliges Wort. Erst überlegen, dann antippen zum Auflösen."
+        value={st.reminder}
+        onChange={async (v) => {
+          if (v) setDenied(!(await enableReminders(st.reminderHour)));
+          else {
+            updateSettings({ reminder: false });
+            await scheduleReminders();
+          }
+        }}
+      />
+      {st.reminder && (
+        <div className="seg seg-wide">
+          {[8, 12, 18, 20].map((h) => (
+            <button key={h} className={st.reminderHour === h ? 'on' : ''} onClick={() => void enableReminders(h)}>
+              {h} Uhr
+            </button>
+          ))}
+        </div>
+      )}
+      {denied && <p className="warn small">Benachrichtigungen sind für die App ausgeschaltet. Erlaube sie in den Android-Einstellungen unter Apps → Hànzì Weg.</p>}
+    </div>
+  );
+}
+
 export function SettingsScreen() {
   const st = useSettings();
   const listenPaused = useAppState((x) => x.listenPausedUntil || 0);
@@ -184,6 +217,8 @@ export function SettingsScreen() {
         </div>
         <p className="tiny muted">Eine Lektion bringt ca. 15–30 XP.</p>
       </div>
+
+      {remindersAvailable && <ReminderCard />}
 
       <div className="card">
         <h3>Sprachausgabe</h3>

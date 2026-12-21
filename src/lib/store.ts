@@ -56,6 +56,11 @@ export interface Settings {
   expSeed: string;
   /** Gedächtnis-Himmel (3D) auf der Startseite */
   homeSky: boolean;
+  /** Tägliche Wort-Erinnerung (Android) */
+  reminder: boolean;
+  reminderHour: number;
+  /** Name, der beim Freund-Duell angezeigt wird */
+  duelName: string;
 }
 
 export interface LessonRecord {
@@ -95,6 +100,10 @@ export interface AppState {
   listenPausedUntil: number;
   /** Erinnerung ans laute Sprechen pausiert bis (ms) */
   speakPausedUntil?: number;
+  /** Text-Lupe: gespeicherte eigene Texte */
+  lensTexts?: Record<string, { text: string; at: number }>;
+  /** Freund-Duelle, nach Wortsatz */
+  duels?: Record<string, import('./duel').DuelRecord>;
   /** Datenmigrationen */
   migrations: Record<string, boolean>;
 }
@@ -129,6 +138,9 @@ export const DEFAULT_SETTINGS: Settings = {
   experiment: false,
   expSeed: '',
   homeSky: true,
+  duelName: '',
+  reminder: false,
+  reminderHour: 18,
 };
 
 const KEY = 'hanzi-weg-state-v1';

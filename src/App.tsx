@@ -35,13 +35,15 @@ import {
 import { dueWords, learnedWords, morningWords, weakWords } from './lib/srs';
 import { checkWords } from './lib/experiment';
 import { ExperimentScreen } from './screens/Experiment';
+import { TextLensScreen } from './screens/TextLens';
+import { DuelScreen } from './screens/Duel';
 import { UNITS, WORD_LIST, WORDS, getLessonInfo } from './data';
 import { getState } from './lib/store';
 
 const TABS = [
   { path: '/', match: ['', 'unit', 'sky'], icon: 'home', label: 'Lernen' },
-  { path: '/practice', match: ['practice', 'flashcards', 'strokes', 'bausteine', 'experiment'], icon: 'dumbbell', label: 'Üben' },
-  { path: '/read', match: ['read', 'grammar', 'story'], icon: 'book', label: 'Lesen' },
+  { path: '/practice', match: ['practice', 'flashcards', 'strokes', 'bausteine', 'experiment', 'duel'], icon: 'dumbbell', label: 'Üben' },
+  { path: '/read', match: ['read', 'grammar', 'story', 'lens'], icon: 'book', label: 'Lesen' },
   { path: '/dict', match: ['dict', 'word', 'char'], icon: 'search', label: 'Wörter' },
   { path: '/profile', match: ['profile', 'settings'], icon: 'user', label: 'Profil' },
 ];
@@ -197,6 +199,12 @@ export default function App() {
       break;
     case 'experiment':
       screen = <ExperimentScreen />;
+      break;
+    case 'duel':
+      screen = <DuelScreen code={p1} />;
+      break;
+    case 'lens':
+      screen = <TextLensScreen />;
       break;
     case 'story':
       screen = <StoryScreen id={p1} />;

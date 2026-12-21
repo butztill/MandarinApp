@@ -202,6 +202,7 @@ function mergeCount(base: number | undefined, a: number, b: number): number {
 const newer = <T extends { last?: number }>(x: T, y: T) => ((y.last || 0) > (x.last || 0) ? y : x);
 const minNum = (x: number, y: number) => Math.min(x, y);
 const maxNum = (x: number, y: number) => Math.max(x, y);
+const newerAt = <T extends { at: number }>(x: T, y: T) => (y.at > x.at ? y : x);
 
 export function toSyncData(s: AppState): SyncData {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -252,6 +253,8 @@ export function mergeData(base: SyncData | null, a: SyncData, b: SyncData): Sync
     seenGloss: mergeMap(undefined, a.seenGloss, b.seenGloss, (x) => x),
     seenChars: mergeMap(undefined, a.seenChars, b.seenChars, (x) => x),
     written: mergeMap(undefined, a.written, b.written, maxNum),
+    lensTexts: mergeMap(bs?.lensTexts, a.lensTexts, b.lensTexts, newerAt),
+    duels: mergeMap(bs?.duels, a.duels, b.duels, (x, y) => ({ ...x, ...y, me: x.me || y.me, them: newerAt(x, y).them || x.them || y.them, at: Math.max(x.at, y.at) })),
     migrations: { ...(b.migrations || {}), ...(a.migrations || {}) },
   };
 }
