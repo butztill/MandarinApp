@@ -1,8 +1,8 @@
-import { UNITS, getUnitIndex, type Unit } from '../data';
+import { UNITS, BAUSTEIN_GROUPS, getUnitIndex, type Unit } from '../data';
 import { getState, setState, type AppState } from './store';
 import { markKnown } from './srs';
 
-export type ItemKind = 'basics' | 'lesson' | 'grammar' | 'dialogue' | 'test';
+export type ItemKind = 'basics' | 'bausteine' | 'lesson' | 'grammar' | 'dialogue' | 'test';
 export interface UnitItem {
   id: string;
   kind: ItemKind;
@@ -14,6 +14,10 @@ export function unitItems(u: Unit): UnitItem[] {
   const items: UnitItem[] = [];
   // Ganz am Anfang: Grundwissen zu Pinyin und Tönen
   if (u.id === 'h1u1') items.push({ id: 'h1u1-basics', kind: 'basics', label: 'Grundlagen: Pinyin & Töne', index: 0 });
+  // Zeichen-Bausteine: je eine kurze Lektion am Anfang der ersten HSK-1-Einheiten
+  const bg = UNITS.filter((x) => x.level === 1).indexOf(u);
+  if (bg >= 0 && bg < BAUSTEIN_GROUPS.length)
+    items.push({ id: `${u.id}-bausteine`, kind: 'bausteine', label: `Zeichen-Bausteine ${bg + 1}`, index: items.length });
   u.lessons.forEach((l, i) => items.push({ id: l.id, kind: 'lesson', label: `Lektion ${i + 1}`, index: items.length }));
   if (u.grammar.length) items.push({ id: `${u.id}-grammar`, kind: 'grammar', label: 'Grammatik', index: items.length });
   if (u.dialogues.length) items.push({ id: `${u.id}-dialogue`, kind: 'dialogue', label: 'Dialog', index: items.length });
@@ -48,14 +52,22 @@ export function itemUnlocked(s: AppState, u: Unit, item: UnitItem) {
   if (item.kind === 'test') return true; // Test darf man jederzeit versuchen („Abkürzung“)
   if (item.index === 0) return true;
   const items = unitItems(u);
-  return isDone(s, items[item.index - 1].id) || isDone(s, item.id);
+  // Bausteine-Lektionen sind ein Angebot und sperren nichts
+  const prev = items.slice(0, item.index).filter((it) => it.kind !== 'bausteine').pop();
+  return !prev || isDone(s, prev.id) || isDone(s, item.id);
 }
 
 /** Nächstes empfohlenes Element im Kurs */
 export function nextItem(s: AppState): { unit: Unit; item: UnitItem } | null {
   for (const u of UNITS) {
     if (!unitUnlocked(s, u)) return null;
-    for (const it of unitItems(u)) if (!isDone(s, it.id) && itemUnlocked(s, u, it)) return { unit: u, item: it };
+    const items = unitItems(u);
+    for (const it of items) {
+      if (isDone(s, it.id) || !itemUnlocked(s, u, it)) continue;
+      // Wer in der Einheit schon weiter ist, wird nicht zur Bausteine-Lektion zurückgeschickt
+      if (it.kind === 'bausteine' && items.some((x) => x.index > it.index && isDone(s, x.id))) continue;
+      return { unit: u, item: it };
+    }
   }
   return null;
 }

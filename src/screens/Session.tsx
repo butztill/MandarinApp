@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { WORDS, EXAMPLES, lookup, sentenceText, shortGloss, getStory, type Sentence } from '../data';
+import { WORDS, EXAMPLES, CHARS, BAUSTEIN_GROUPS, lookup, sentenceText, shortGloss, getStory, type Sentence } from '../data';
 import { type Exercise, type SectionedExercise, type SessionSpec, type TipId, exerciseWords, shuffle, withTips, withNewWords, courseKnown } from '../lib/exercises';
 import { AudioButton, ChineseText, Icon, Pinyin, ProgressBar, Modal } from '../components/common';
 import { StrokeWriter, StrokeOrderStrip, loadChar, type StrokeWriterHandle } from '../components/StrokeWriter';
 import { ruleHint, ruleForStroke, STROKE_RULES } from '../lib/strokeRules';
 import { CharBreakdown } from '../components/CharBreakdown';
+import { CharParts, hasParts } from '../components/CharParts';
 import { speak, speakSyllable, hasSyllable, onSpeaking, stopSpeaking, getRecognition, recognizeOnce, ttsSupported } from '../lib/tts';
 import { playSound, vibrate } from '../lib/sound';
 import { recordAnswer, introduceWords } from '../lib/srs';
-import { addXp, markLesson, setState, useSettings, getState, markToday, addMistake, resolveMistake, pauseListening, markTipSeen, markGlossSeen, writtenLevel, setWrittenLevel } from '../lib/store';
+import { addXp, markLesson, setState, useSettings, getState, markToday, addMistake, resolveMistake, pauseListening, markTipSeen, markGlossSeen, markCharsSeen, writtenLevel, setWrittenLevel } from '../lib/store';
 import { applyPlacement } from '../lib/progress';
 import { evaluateAchievements, type Achievement } from '../lib/achievements';
 import { checkPinyin, stripTones, toneOf, applyTone, splitSyllables, TONE_COLORS } from '../lib/pinyin';
@@ -49,7 +50,7 @@ interface QueueItem {
 
 /** Erklärkarten und „Neu in diesem Satz“-Karten einfügen */
 function prepareQueue(spec: SessionSpec): SectionedExercise[] {
-  if (spec.kind === 'basics') return spec.exercises;
+  if (spec.kind === 'basics' || spec.kind === 'bausteine') return spec.exercises;
   let list = spec.exercises as SectionedExercise[];
   // In Prüfungen und Einstufungstests wird nichts vorgesagt
   if (spec.kind !== 'exam' && spec.kind !== 'placement') {
@@ -111,6 +112,7 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
       }
       if (spec.kind === 'placement') applyPlacement(spec.id);
       if (spec.kind === 'basics') markLesson('h1u1-basics', stars);
+      if (spec.kind === 'bausteine') markLesson(spec.id, stars);
       if (spec.kind === 'story') setState((s) => ({ ...s, readStories: { ...s.readStories, [spec.id!]: Date.now() } }));
     }
     if (spec.kind === 'exam' && spec.id) {
@@ -120,7 +122,7 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
         return { ...s, exams: { ...s.exams, [id]: { best: Math.max(prev?.best || 0, acc), last: acc, date: Date.now(), passed: (prev?.passed || false) || passed } } };
       });
     }
-    if (['lesson', 'test', 'grammar', 'dialogue', 'placement'].includes(spec.kind)) markToday('lesson');
+    if (['lesson', 'test', 'grammar', 'dialogue', 'placement', 'bausteine'].includes(spec.kind)) markToday('lesson');
     else if (spec.kind === 'story') markToday('story');
     else markToday('review');
     addXp(xp, seconds, st.answers, st.correct);
@@ -270,7 +272,7 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
         )}
         {(!selfManaged || result) && (
           <button className={`btn btn-primary btn-block ${result && !result.correct ? 'btn-danger' : ''}`} disabled={!result && !ready} onClick={onCheck}>
-            {result ? 'Weiter' : ex.kind === 'intro' || ex.kind === 'tip' || ex.kind === 'newwords' ? 'Verstanden' : 'Prüfen'}
+            {result ? 'Weiter' : ex.kind === 'intro' || ex.kind === 'tip' || ex.kind === 'newwords' || ex.kind === 'baustein' ? 'Verstanden' : 'Prüfen'}
           </button>
         )}
       </div>
@@ -435,6 +437,10 @@ function ExerciseView(props: ExProps) {
       return <TipEx {...(props as ExProps<typeof ex>)} />;
     case 'newwords':
       return <NewWordsEx {...(props as ExProps<typeof ex>)} />;
+    case 'baustein':
+      return <BausteinEx {...(props as ExProps<typeof ex>)} />;
+    case 'bquiz':
+      return <BQuizEx {...(props as ExProps<typeof ex>)} />;
   }
 }
 
@@ -455,6 +461,23 @@ function SayBtn({ text, label, syl }: { text: string; label: ReactNode; syl?: st
 }
 
 const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }> = {
+  bausteine: {
+    icon: '🧩',
+    title: 'Zeichen bestehen aus Bausteinen',
+    body: () => (
+      <>
+        <p>
+          Die meisten Zeichen sind aus wenigen Grundteilen zusammengesetzt. <span className="hz">好</span> (gut) zum Beispiel ist <span className="hz">女</span> Frau +{' '}
+          <span className="hz">子</span> Kind: „Eine Frau mit ihrem Kind, das ist gut.“
+        </p>
+        <p>Wer etwa 40 Bausteine kennt, kann neue Zeichen viel leichter zerlegen und behalten. Hier lernst du die ersten zehn.</p>
+        <p className="small muted">
+          Viele Bausteine sehen anders aus, wenn sie links im Zeichen stehen: Aus <span className="hz">水</span> Wasser wird <span className="hz">氵</span>. Manche Teile geben
+          auch den Klang an: In <span className="hz">妈</span> mā steckt <span className="hz">马</span> mǎ.
+        </p>
+      </>
+    ),
+  },
   welcome: {
     icon: '👋',
     title: 'Willkommen beim Chinesischlernen!',
@@ -566,7 +589,8 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
     title: 'Schriftzeichen schreiben',
     body: () => (
       <>
-        <p>Bei einem neuen Zeichen siehst du zuerst die Strichfolge als Animation und Bildreihe. Danach schreibst du es mit Vorlage nach, der nächste Strich leuchtet jeweils auf. Kannst du es, schreibst du es beim nächsten Mal aus dem Kopf.</p>
+        <p>Bei einem neuen Zeichen siehst du zuerst die Strichfolge als Animation und Bildreihe. Danach schreibst du es mit Vorlage nach, der nächste Strich leuchtet jeweils auf.</p>
+        <p className="small">Zum Lesen reicht es, Zeichen wiederzuerkennen. Wer sie auch aus dem Kopf schreiben will, schaltet das unter Profil → Einstellungen ein. Dort lassen sich Schreibübungen auch ganz abschalten.</p>
         <p>Unter dem Schreibfeld steht, welche Strichfolge-Regel beim aktuellen Strich gilt. Alle Regeln mit Beispielen findest du unter Üben → Strichfolge-Regeln.</p>
         <p>„Strich zeigen“ lässt nur den Strich aufleuchten, der dran ist, „Alles zeigen“ spielt die ganze Folge ab und du machst danach an derselben Stelle weiter. Nach zwei Fehlern hilft die App von selbst.</p>
         <p className="small">
@@ -614,6 +638,112 @@ function TipEx({ ex, setReady, registerCheck }: ExProps<Extract<Exercise, { kind
         <div className="tip-icon">{tip.icon}</div>
         <h2>{tip.title}</h2>
         {tip.body()}
+      </div>
+    </div>
+  );
+}
+
+// ---------- Zeichen-Bausteine ----------
+const bausteinByForm = (f: string) => BAUSTEIN_GROUPS.flat().find((b) => b.forms.includes(f))!;
+
+function BausteinCard({ f }: { f: string }) {
+  const b = bausteinByForm(f);
+  return (
+    <div className="card baustein-card">
+      <div className="baustein-forms">
+        {b.forms.map((x, i) => (
+          <span key={x} className={`hz ${i ? 'baustein-variant' : 'baustein-main'}`} lang="zh-CN">
+            {x}
+          </span>
+        ))}
+      </div>
+      <div className="baustein-name">{b.name}</div>
+      <p className="small">{b.text}</p>
+      {b.ex.length > 0 && (
+        <div className="baustein-ex">
+          {b.ex.slice(0, 5).map((c) => (
+            <button key={c} className="baustein-ex-item" onClick={() => void speak(c)}>
+              <span className="hz" lang="zh-CN">{c}</span>
+              <span className="tiny muted">{shortGloss(CHARS[c]?.g || '').split(',')[0]}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BausteinEx({ ex, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'baustein' }>>) {
+  useEffect(() => {
+    setReady(true);
+    registerCheck(() => ({ correct: true, skipFeedback: true, ungraded: true }));
+  }, [setReady, registerCheck]);
+  return (
+    <div className="ex">
+      <div className="ex-kicker">Neuer Baustein</div>
+      <BausteinCard f={ex.b} />
+      {ex.first && <p className="small muted center">Tippe auf ein Beispielzeichen, um es zu hören.</p>}
+    </div>
+  );
+}
+
+function BQuizEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'bquiz' }>>) {
+  const b = bausteinByForm(ex.b);
+  const answer = ex.mode === 'meaning' ? b.name : ex.b;
+  const [sel, setSel] = useState<string | null>(null);
+  useEffect(() => {
+    setReady(sel !== null);
+    registerCheck(
+      sel === null
+        ? null
+        : () => ({
+            correct: sel === answer,
+            solution: (
+              <span>
+                <span className="hz">{b.forms.join(' ')}</span> = {b.name}
+                {ex.char && (
+                  <>
+                    {' '}· steckt in <span className="hz">{ex.char}</span>
+                  </>
+                )}
+              </span>
+            ),
+          }),
+    );
+  }, [sel, answer, b, ex.char, setReady, registerCheck]);
+  return (
+    <div className="ex">
+      <h2 className="ex-title">{ex.mode === 'meaning' ? 'Was bedeutet dieser Baustein?' : 'Welcher Baustein steckt in diesem Zeichen?'}</h2>
+      <div className="prompt-word">
+        <div className="intro-hz hz" lang="zh-CN">
+          {ex.mode === 'meaning' ? b.forms.join(' ') : ex.char}
+        </div>
+        {ex.char && <div className="muted">{shortGloss(CHARS[ex.char]?.g || '')}</div>}
+      </div>
+      <div className={`options ${ex.mode === 'find' ? 'options-grid' : 'options-text'}`}>
+        {ex.options.map((o, i) => (
+          <button
+            key={o}
+            disabled={locked}
+            className={`option ${locked ? (o === answer ? 'correct' : o === sel ? 'wrong' : 'dim') : o === sel ? 'selected' : ''}`}
+            onClick={() => {
+              setSel(o);
+              playSound('tap');
+            }}
+          >
+            <span className="opt-num">{i + 1}</span>
+            <span className="opt-label">
+              {ex.mode === 'find' ? (
+                <>
+                  <span className="hz opt-hz" lang="zh-CN">{o}</span>
+                  {locked && <span className="opt-py">{bausteinByForm(o).name}</span>}
+                </>
+              ) : (
+                o
+              )}
+            </span>
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -802,10 +932,19 @@ function IntroEx({ ex, setReady, registerCheck }: ExProps<Extract<Exercise, { ki
   const [charIdx, setCharIdx] = useState(0);
   const chars = [...w.h];
   const example = EXAMPLES[w.id]?.[0];
+  // Bausteine nur für Zeichen zeigen, die man hier zum ersten Mal sieht; die anderen auf Wunsch
+  const [newChars] = useState(() => {
+    const seen = getState().seenChars || {};
+    return [...new Set(chars)].filter((c) => hasParts(c) && !seen[c]);
+  });
+  const [showParts, setShowParts] = useState(false);
   useEffect(() => {
     setReady(true);
     registerCheck(() => ({ correct: true, skipFeedback: true }));
   }, [setReady, registerCheck]);
+  useEffect(() => {
+    if (settings.charHints) markCharsSeen(newChars);
+  }, [newChars, settings.charHints]);
   return (
     <div className="ex intro">
       <div className="ex-kicker">Neues Wort</div>
@@ -823,6 +962,16 @@ function IntroEx({ ex, setReady, registerCheck }: ExProps<Extract<Exercise, { ki
         <div className="intro-gloss">{w.g}</div>
         {w.t !== w.h && <div className="small muted">Traditionell: <span className="hz">{w.t}</span></div>}
         <CharBreakdown word={w} />
+        {settings.charHints &&
+          (newChars.length > 0 || showParts ? (
+            <CharParts chars={showParts ? chars : newChars} title={newChars.length ? 'Neues Zeichen: Bausteine & Merkhilfe' : 'Bausteine & Merkhilfe'} />
+          ) : (
+            chars.some(hasParts) && (
+              <button className="link-btn small" onClick={() => setShowParts(true)}>
+                Bausteine zeigen
+              </button>
+            )
+          ))}
         <div className="intro-strokes">
           <StrokeWriter ref={writer} char={chars[charIdx]} size={120} mode="animate" />
           <div className="intro-stroke-ctrl">
@@ -1397,9 +1546,10 @@ function TypeEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercis
 function WriteEx({ ex, finish, locked }: ExProps<Extract<Exercise, { kind: 'write' }>>) {
   const w = WORDS[ex.word];
   const writer = useRef<StrokeWriterHandle>(null);
-  // Neues Zeichen: erst Strichfolge ansehen, dann geführt nachschreiben. Bekanntes Zeichen: aus dem Kopf.
+  // Neues Zeichen: erst Strichfolge ansehen, dann geführt nachschreiben. Bekanntes Zeichen: aus dem Kopf (falls eingeschaltet).
+  const fromMemory = useSettings().writeFromMemory;
   const [level] = useState(() => writtenLevel(ex.char));
-  const [phase, setPhase] = useState<'watch' | 'guided' | 'free'>(level > 0 ? 'free' : 'watch');
+  const [phase, setPhase] = useState<'watch' | 'guided' | 'free'>(level > 0 ? (fromMemory ? 'free' : 'guided') : 'watch');
   const [mistakes, setMistakes] = useState(0);
   const [hints, setHints] = useState(0);
   const [step, setStep] = useState(0);
@@ -1434,9 +1584,12 @@ function WriteEx({ ex, finish, locked }: ExProps<Extract<Exercise, { kind: 'writ
     if (phase === 'guided') {
       correct = true;
       // Wer beim Nachschreiben sicher war, schreibt das Zeichen nächstes Mal aus dem Kopf
-      setWrittenLevel(ex.char, penalty <= 3 ? 1 : 0);
-      note = mistakes ? `Nachgeschrieben – ${mistakes} Fehlstriche. Nächstes Mal schreibst du es aus dem Kopf.` : 'Sauber nachgeschrieben! Nächstes Mal schreibst du es aus dem Kopf.';
-      if (penalty > 3) note = `Nachgeschrieben – ${mistakes} Fehlstriche. Wir üben es nächstes Mal noch einmal mit Vorlage.`;
+      setWrittenLevel(ex.char, penalty <= 3 ? Math.max(1, level) : 0);
+      if (!fromMemory) note = mistakes ? `Nachgeschrieben – ${mistakes} Fehlstriche.` : 'Sauber nachgeschrieben!';
+      else {
+        note = mistakes ? `Nachgeschrieben – ${mistakes} Fehlstriche. Nächstes Mal schreibst du es aus dem Kopf.` : 'Sauber nachgeschrieben! Nächstes Mal schreibst du es aus dem Kopf.';
+        if (penalty > 3) note = `Nachgeschrieben – ${mistakes} Fehlstriche. Wir üben es nächstes Mal noch einmal mit Vorlage.`;
+      }
     } else {
       correct = penalty <= 4;
       if (penalty <= 2) setWrittenLevel(ex.char, level + 1);

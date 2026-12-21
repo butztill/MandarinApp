@@ -3,6 +3,7 @@ import { LEVELS, WORD_LIST, WORDS, EXAMPLES, getUnit, levelOf, sentenceText, typ
 import { useAppState, setState, toggleFavorite } from '../lib/store';
 import { CharacterList } from './Characters';
 import { CharBreakdown } from '../components/CharBreakdown';
+import { CharParts } from '../components/CharParts';
 import { CHARS } from '../data';
 import { navigate, back } from '../lib/router';
 import { Header, AudioButton, Pinyin, ChineseText, Icon, Mastery } from '../components/common';
@@ -148,6 +149,7 @@ export function WordScreen({ id }: { id: string }) {
         <div className="word-hero-gloss">{w.g}</div>
         {w.en.length > 0 && <div className="small muted">EN: {w.en.join('; ')}</div>}
         <CharBreakdown word={w} link />
+        <CharParts chars={[...w.h]} link />
         <div className="tags">
           {w.lvl > 0 ? <span className="tag">HSK {w.lvl}</span> : <span className="tag">Zusatzwort</span>}
           <button className="tag tag-link" onClick={() => navigate(`/unit/${unit.id}`)}>

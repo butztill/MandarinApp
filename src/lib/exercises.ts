@@ -15,7 +15,7 @@ import {
 } from '../data';
 import { getState, listeningEnabled } from './store';
 import { toneVariants } from './pinyin';
-import { STROKE_MAP, STORIES, type Story } from '../data';
+import { STROKE_MAP, STORIES, BAUSTEIN_GROUPS, CHARS, type Story, type Baustein } from '../data';
 
 export type McMode = 'meaning' | 'hanzi' | 'listen' | 'pinyin';
 
@@ -33,9 +33,11 @@ export type Exercise =
   | { kind: 'question'; q: string; options: string[]; answer: string; story: string; expanded?: boolean }
   | { kind: 'measure'; word: string; options: string[] }
   | { kind: 'tip'; tip: TipId }
-  | { kind: 'newwords'; words: string[] };
+  | { kind: 'newwords'; words: string[] }
+  | { kind: 'baustein'; b: string; first?: boolean }
+  | { kind: 'bquiz'; mode: 'meaning' | 'find'; b: string; char?: string; options: string[] };
 
-export type TipId = 'welcome' | 'intro' | 'pinyin' | 'tone' | 'listen' | 'match' | 'build' | 'fill' | 'write' | 'speak' | 'type' | 'measure';
+export type TipId = 'bausteine' | 'welcome' | 'intro' | 'pinyin' | 'tone' | 'listen' | 'match' | 'build' | 'fill' | 'write' | 'speak' | 'type' | 'measure';
 
 /** Welche Erklärung braucht eine Übung? */
 export function tipFor(ex: Exercise): TipId | null {
@@ -138,12 +140,56 @@ export function basicsSession(): SessionSpec {
 }
 const WORDS_HSK1 = () => UNITS[0].words;
 
+/** Einheiten, in denen die Bausteine-Lektionen liegen (Gruppe n → n-te Einheit von HSK 1) */
+export function bausteinGroupOfUnit(unitId: string): number {
+  const i = UNITS.filter((u) => u.level === 1).findIndex((u) => u.id === unitId);
+  return i >= 0 && i < BAUSTEIN_GROUPS.length ? i : -1;
+}
+
+/** Steckt der Baustein (in einer seiner Formen) im Zeichen? */
+function hasBaustein(c: string, b: Baustein) {
+  return b.ex.includes(c) || b.forms.some((f) => CHARS[c]?.z?.includes(f));
+}
+
+/** Lektion „Zeichen-Bausteine n“: Bausteine kennenlernen, dann Bedeutung und Wiederfinden üben */
+export function bausteineSession(unitId: string): SessionSpec | null {
+  const g = bausteinGroupOfUnit(unitId);
+  if (g < 0) return null;
+  const group = BAUSTEIN_GROUPS[g];
+  const known = BAUSTEIN_GROUPS.slice(0, g + 1).flat();
+  const names = (b: Baustein) => shuffle([b.name, ...sample(known.filter((x) => x !== b).map((x) => x.name), 3)]);
+  const find = (b: Baustein): Exercise | null => {
+    const char = pick(b.ex.slice(0, 4));
+    if (!char) return null;
+    const others = known.filter((x) => x !== b && !hasBaustein(char, x));
+    if (others.length < 3) return null;
+    return { kind: 'bquiz', mode: 'find', b: b.forms[0], char, options: shuffle([b.forms[0], ...sample(others, 3).map((x) => x.forms[0])]) };
+  };
+  const ex: Exercise[] = [];
+  if (g === 0) ex.push({ kind: 'tip', tip: 'bausteine' });
+  // in Dreierblöcken: kennenlernen, danach kurz abfragen
+  for (let i = 0; i < group.length; i += 3) {
+    const block = group.slice(i, i + 3);
+    block.forEach((b, k) => ex.push({ kind: 'baustein', b: b.forms[0], first: g === 0 && i === 0 && k === 0 }));
+    shuffle(block).forEach((b, k) => {
+      const f = k % 2 ? find(b) : null;
+      ex.push(f || { kind: 'bquiz', mode: 'meaning', b: b.forms[0], options: names(b) });
+    });
+  }
+  // Abschluss: alle noch einmal im Zeichen wiederfinden
+  sample(group, 4).forEach((b) => {
+    const f = find(b);
+    if (f) ex.push(f);
+  });
+  return { title: `Zeichen-Bausteine ${g + 1}`, kind: 'bausteine', id: `${unitId}-bausteine`, exercises: ex };
+}
+
 /** Übung mit optionalem Prüfungsteil */
 export type SectionedExercise = Exercise & { section?: string };
 
 export interface SessionSpec {
   title: string;
-  kind: 'lesson' | 'test' | 'grammar' | 'dialogue' | 'review' | 'practice' | 'placement' | 'story' | 'exam' | 'mistakes' | 'basics';
+  kind: 'lesson' | 'test' | 'grammar' | 'dialogue' | 'review' | 'practice' | 'placement' | 'story' | 'exam' | 'mistakes' | 'basics' | 'bausteine';
   id?: string;
   exercises: SectionedExercise[];
   /** Zeit in Sekunden anzeigen (Prüfung) */
@@ -297,6 +343,8 @@ export function exerciseWords(ex: Exercise): string[] {
     case 'question':
     case 'tip':
     case 'newwords':
+    case 'baustein':
+    case 'bquiz':
       return [];
   }
 }

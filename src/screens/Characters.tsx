@@ -4,6 +4,7 @@ import { useAppState } from '../lib/store';
 import { navigate, back } from '../lib/router';
 import { Header, Icon, Pinyin, AudioButton } from '../components/common';
 import { StrokeWriter, type StrokeWriterHandle } from '../components/StrokeWriter';
+import { CharPartsRow } from '../components/CharParts';
 
 const CHAR_LIST = Object.keys(CHARS).sort((a, b) => CHARS[a].l - CHARS[b].l || (CHARS[a].f || 99999) - (CHARS[b].f || 99999));
 
@@ -80,6 +81,12 @@ export function CharScreen({ c }: { c: string }) {
         </div>
         {msg && <p className="center">{msg}</p>}
         {info.g && <div className="char-meaning">Bedeutung: <strong>{info.g}</strong></div>}
+        {(info.z || info.m) && (
+          <div className="parts">
+            <div className="tiny muted">Bausteine & Merkhilfe</div>
+            <CharPartsRow c={c} link />
+          </div>
+        )}
         <div className="char-facts">
           <div>
             <div className="tiny muted">Aussprache</div>

@@ -149,6 +149,13 @@ export function PracticeScreen() {
           <span className="mode-title">Strichfolge-Regeln</span>
           <span className="small muted">In welcher Reihenfolge man schreibt</span>
         </button>
+        <button className="mode card" onClick={() => navigate('/bausteine')}>
+          <span className="mode-icon">
+            <Icon name="cards" size={26} />
+          </span>
+          <span className="mode-title">Zeichen-Bausteine</span>
+          <span className="small muted">40 Grundteile, aus denen Zeichen bestehen</span>
+        </button>
       </div>
     </div>
   );

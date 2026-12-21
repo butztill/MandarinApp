@@ -1,0 +1,153 @@
+# Merkhilfen: kleine Geschichten zu einzelnen Zeichen
+# Selbst geschrieben für dieses Projekt. Es sind Eselsbrücken, keine wissenschaftliche Herkunft.
+#
+# Format:
+#   Zeichen | Geschichte                  (Bausteine kommen automatisch aus der Zerlegung)
+#   Zeichen = A + B | Geschichte          (Bausteine selbst festlegen)
+#   Zeichen = – | Geschichte              (keine Bausteine zeigen)
+# Bei Bildzeichen ohne Bausteine beschreibt die Geschichte, was das Bild zeigt.
+
+# --- Bildzeichen ---
+人 | Ein Mensch, der mit zwei Beinen losgeht.
+口 | Ein weit offener Mund.
+女 | Eine Frau, die mit gekreuzten Armen kniet.
+子 | Ein Wickelkind: oben der Kopf, in der Mitte die Arme, unten eingewickelt.
+日 | Die Sonne. Früher ein Kreis mit Punkt, heute eckig.
+月 | Die Mondsichel mit zwei Strichen darin.
+山 | Drei Berggipfel nebeneinander.
+大 | Ein Mensch, der die Arme weit ausbreitet: „sooo groß!“
+小 | Ein Strich in der Mitte, zwei kleine Krümel links und rechts.
+水 | Ein Fluss in der Mitte, Wasser spritzt nach beiden Seiten.
+火 | Ein Lagerfeuer mit zwei springenden Funken.
+雨 | Ein Himmel mit Wolke, aus der Tropfen fallen.
+门 | Eine Tür. Im Traditionellen sieht man noch zwei Flügel: 門.
+马 | Ein Pferd, ganz vereinfacht: Kopf, Mähne, Beine.
+车 | Ein Wagen von oben: Achse in der Mitte, Räder oben und unten.
+目 | Ein Auge, hochkant gestellt.
+上 | Ein Strich zeigt nach oben, über die Bodenlinie.
+下 | Ein Strich hängt nach unten, unter die Linie.
+中 | Ein Pfeil trifft genau die Mitte des Kastens.
+一 | Ein Strich: eins.
+二 | Zwei Striche: zwei.
+三 | Drei Striche: drei.
+十 | Ein Kreuz: zehn. Wie die römische X.
+八 | Zwei Striche, die auseinandergehen, wie eine Acht, die man teilt.
+儿 | Zwei kleine Beine: ein Kind, das läuft.
+心 | Ein Herz mit drei Tropfen Gefühl.
+手 | Eine Hand mit gespreizten Fingern.
+飞 | Ein Vogel, der die Flügel schlägt und abhebt.
+出 | Ein Fuß, der aus einer Grube heraussteigt: hinausgehen.
+回 | Ein Kasten im Kasten: Man dreht eine Runde und kommt zurück.
+书 | Ein gebundenes Buch mit einem Lesezeichen.
+天 | Über dem großen Menschen 大 liegt noch ein Strich: der Himmel.
+太 | Groß 大 und noch ein Punkt dazu: zu groß, „allzu“.
+本 | Ein Baum 木, unten an der Wurzel markiert: Ursprung, Stamm.
+生 | Eine Pflanze sprießt aus der Erde: Leben, geboren werden.
+工 | Ein Werkzeug, ein Lineal oder eine Ramme.
+午 | Ein Stößel, der senkrecht steht wie die Mittagssonne.
+
+# --- Zusammengesetzte Zeichen ---
+好 | Eine Frau mit ihrem Kind: Das ist gut.
+你 | Ein Mensch 亻 steht vor mir: du.
+您 | Ein „du“ 你 mit Herz 心 darunter: das höfliche Sie.
+们 | Viele Menschen 亻 drängen durch eine Tür 门: Mehrzahl. 门 mén gibt den Klang.
+他 | Ein Mensch 亻, „auch“ 也 einer von uns: er.
+她 | Eine Frau 女, „auch“ 也 eine von uns: sie.
+吗 | Mund 口 plus Pferd 马 (mǎ): Man ruft „ma?“ und stellt eine Frage.
+妈 | Frau 女 plus Pferd 马 (mǎ): Mama, die stark wie ein Pferd ist.
+爸 | Vater 父 mit dem Klang 巴 bā: Papa.
+姐 | Frau 女 mit 且 qiě, außerdem: die ältere Schwester, die immer noch etwas dazu sagt.
+姓 | Frau 女 und geboren 生: Früher bekam man den Familiennamen von der Mutter.
+呢 | Mund 口 und 尼 ní für den Klang: „ne?“ – und du?
+叫 | Ein Mund 口 ruft laut: heißen, rufen.
+吃 | Mund 口 und 乞 betteln: Wer bettelt, will essen.
+喝 | Mund 口 und 曷 hé für den Klang: hē, trinken.
+听 | Mund 口 und Axt 斤: Ein Wort hackt sich ins Ohr, hören.
+话 | Wort 讠 und Zunge 舌: Was die Zunge spricht, sind Worte.
+说 | Wort 讠 und 兑 tauschen: Beim Sprechen tauscht man Worte aus.
+语 | Wort 讠 und 吾 „ich“: Die Worte, die ich spreche, meine Sprache.
+请 | Wort 讠 und 青 qīng für den Klang: höflich bitten, qǐng.
+谢 | Wort 讠 und 射 schießen: Man schießt ein Dankeswort zurück.
+认 | Wort 讠 und Mensch 人: Man erkennt den Menschen an seinen Worten.
+识 | Wort 讠 und 只 nur: Wer nur zuhört, weiß bald Bescheid.
+谁 | Wort 讠 und Vogel 隹: „Wer zwitschert da?“
+读 | Wort 讠 und 卖 verkaufen: Der Händler liest seine Ware laut vor.
+字 | Ein Kind 子 unter dem Dach 宀 lernt Schriftzeichen. 子 zǐ gibt den Klang zì.
+学 | Ein Kind 子 unter einem Dach 冖, über ihm fliegen kleine Gedanken ⺍: lernen.
+觉 | Unter einem Dach 冖 die Augen schließen und Träume sehen 见: Schlaf.
+家 | Ein Schwein 豕 unter dem Dach 宀: Früher lebten die Tiere mit der Familie im Haus.
+客 | Unter dem Dach 宀 kommt jeder 各 an: der Gast.
+休 | Ein Mensch 亻 lehnt sich an einen Baum 木 und ruht sich aus.
+住 | Ein Mensch 亻 und der Herr 主 des Hauses: wohnen. 主 zhǔ gibt den Klang zhù.
+做 | Ein Mensch 亻 macht etwas, so wie früher 故: machen, tun.
+作 | Ein Mensch 亻 legt plötzlich 乍 los: arbeiten, machen.
+什 | Ein Mensch 亻 und zehn 十 (shí): Was? Wie viele denn?
+明 | Sonne 日 und Mond 月 zusammen: hell, klar.
+昨 | Sonne 日 und plötzlich 乍: Plötzlich ist der Tag schon vorbei, gestern.
+星 | Sonne 日 über etwas, das geboren wird 生: ein Stern entsteht.
+时 | Sonne 日 und Maß 寸: Mit der Sonne misst man die Zeit.
+是 = 日 + 正 | Unter der Sonne 日 ist alles richtig 正: Ja, so ist es.
+朋 | Zwei Monde 月 nebeneinander: zwei Freunde, die zusammengehören.
+友 | Zwei Hände 𠂇 又 greifen ineinander: Freundschaft.
+有 | Eine Hand 𠂇 hält ein Stück Fleisch 月: Ich habe etwas.
+对 | Eine Hand 又 misst genau 寸: richtig, stimmt.
+欢 | Eine Hand 又 und ein offener Mund 欠: vor Freude jubeln.
+汉 | Wasser 氵 und Hand 又: der Han-Fluss, nach dem die Chinesen benannt sind.
+没 | Etwas versinkt im Wasser 氵: Es ist weg, nicht mehr da.
+漂 | Wasser 氵 und Ticket 票 (piào): Was im Wasser treibt, glänzt hübsch.
+想 | Gegenseitig 相 und Herz 心: an jemanden denken, sich etwas wünschen.
+怎 | Plötzlich 乍 im Herzen 心: „Wie bitte, wie geht das?“
+看 | Eine Hand 龵 über dem Auge 目: Man schaut in die Ferne.
+睡 | Das Auge 目 und herabhängen 垂: Die Lider fallen zu, schlafen.
+见 | Ein Auge 目 auf Beinen 儿: Es geht los und sieht etwas.
+现 | Jade 王 wird sichtbar 见: Jetzt erscheint sie.
+视 | Altar 礻 und sehen 见: genau hinsehen.
+国 | Jade 玉 mitten in einer Mauer 囗: das Land mit seinem Schatz.
+四 | Ein Kasten 囗 mit Beinen 儿 drin: vier Ecken.
+和 | Getreide 禾 und Mund 口: Wenn alle satt sind, herrscht Frieden und man ist zusammen.
+租 | Getreide 禾 als Bezahlung 且: Früher zahlte man die Miete mit Getreide.
+果 | Früchte am Baum 木, oben das Feld 田: Frucht.
+校 | Baum 木 und 交 jiāo, übergeben: Unter Bäumen gibt man Wissen weiter, die Schule.
+机 | Holz 木 und wie viele 几 (jǐ): eine Maschine aus vielen Teilen.
+样 | Baum 木 und Schaf 羊 (yáng): Wie sieht das aus? Art, Aussehen.
+杯 | Holz 木 und nicht 不: ein Becher, früher aus Holz.
+椅 | Holz 木 und seltsam 奇 (qí): ein seltsames Holzding, ein Stuhl.
+桌 | Holz 木 unter der Sonne 日: ein Tisch draußen in der Sonne.
+茶 = 艹 + 人 + 木 | Gras 艹, ein Mensch 人 und ein Baum 木: Ein Mensch zwischen Pflanze und Baum pflückt Tee.
+菜 | Pflanze 艹 und pflücken 采 (cǎi): Gemüse, ein Gericht.
+苹 | Pflanze 艹 und flach 平 (píng): der Apfel.
+饭 | Essen 饣 und 反 fǎn für den Klang: die Mahlzeit, fàn.
+馆 | Essen 饣 und Beamter 官 (guān): ein Lokal, in dem die Beamten essen.
+钱 | Metall 钅 und klein 戋: kleine Metallmünzen, Geld.
+钟 | Metall 钅 und Mitte 中 (zhōng): eine Glocke, eine Uhr.
+点 | Feuer 灬 unten: Man zündet einen Punkt an.
+热 | Feuer 灬 unten: heiß.
+冷 | Eis 冫 und 令 lìng: kalt, lěng.
+这 | Gehen 辶 und Schrift 文: Komm, hier ist es, dies.
+都 | Person 者 und Stadt 阝: Alle Menschen in der Stadt.
+院 | Hügel 阝 und fertig 完 (wán): ein fertig gebauter Hof.
+狗 | Tier 犭 und 句 gōu: der Hund, gǒu.
+猫 | Tier 犭 und Keimling 苗 (miáo): Die Katze, die „miao“ macht.
+打 | Hand 扌 und Nagel 丁: einen Nagel einschlagen, schlagen.
+站 | Stehen 立 und 占 zhàn: Wo man steht und wartet, die Haltestelle.
+坐 | Zwei Menschen 人 sitzen auf der Erde 土.
+岁 | Berg 山 und Abend 夕: Viele Abende über die Berge, das sind die Jahre.
+零 | Regen 雨 und 令 líng: ein einzelner Tropfen, null.
+名 | Abend 夕 und Mund 口: Im Dunkeln ruft man seinen Namen.
+起 | Laufen 走 und selbst 己: selbst aufstehen und loslaufen.
+期 | 其 qí und Mond 月: Der Mond zeigt den Zeitraum an.
+脑 | Körper 月 und etwas oben drin: das Gehirn.
+服 | Körper 月: Kleidung am Körper.
+商 | Ein Stand mit Dach 亠 und Mund 口: Hier wird gehandelt.
+京 | Ein hohes Gebäude: Dach 亠, Mund 口 und Säulen 小. Die Hauptstadt.
+高 | Ein hoher Turm: Dach 亠, Fenster 口 und noch ein Stockwerk.
+里 | Feld 田 auf der Erde 土: im Dorf, drinnen.
+医 | Ein Pfeil 矢 in einer Kiste 匚: Der Arzt zieht den Pfeil heraus.
+分 | Acht 八 über einem Messer 刀: teilen.
+写 | Unter einer Decke 冖 schreibt man etwas auf.
+会 | Menschen 人 kommen zusammen wie Wolken 云: Treffen; etwas können.
+来 = – | Eine Getreidepflanze kommt aus der Erde: kommen.
+去 | Erde 土 und eigen 厶: Man verlässt sein Grundstück und geht.
+东 = – | Traditionell 東: die Sonne 日 geht hinter dem Baum 木 auf, Osten.
+影 | Landschaft 景 und Striche 彡: der Schatten, das Bild.
+喂 | Mund 口 und 畏 wèi: „Wéi?“ am Telefon.

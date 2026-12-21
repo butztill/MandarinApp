@@ -35,6 +35,11 @@ keeps its own license:
   see vendor/LICENSE-complete-hsk-vocabulary). The English definitions in it
   come from CC-CEDICT, licensed CC BY-SA 4.0
   (https://creativecommons.org/licenses/by-sa/4.0/).
+* vendor/cjk-decomp.txt: excerpt of the CJK Decomposition Data (Gavin Grover,
+  github.com/amake/cjk-decomp), used under the MIT license, see
+  vendor/LICENSE-cjk-decomp. The German component names and memory stories in
+  content/bausteine.txt, content/teile-de.txt and content/merkhilfen.txt were
+  written for this project and fall under the MIT License above.
 * Stroke data (hanzi-writer-data / Make Me a Hanzi, generated into
   public/strokes/ at build time) and the glyph in public/icon.svg and the
   app icons: Arphic Public License, see public/strokes/LICENSE-ARPHICPL.txt

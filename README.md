@@ -25,6 +25,8 @@ Sie läuft als installierbare Web-App (PWA) auf Android, iPhone, Tablet und PC.
 * **Kurs mit Lernpfad**: Grundlagen-Lektion (Pinyin & Töne) → Lektionen → Grammatik → Dialog → Einheitentest; Einstufungstest zum Überspringen
 * **„Kurz erklärt“-Karten**: Vor jedem neuen Aufgabentyp erklärt die App, wie er funktioniert
 * **Zeichen-Aufschlüsselung**: Bei jedem Wort steht, was die einzelnen Zeichen bedeuten (z. B. 你们 = 你 du + 们 Mehrzahl)
+* **Zeichen-Bausteine**: 40 Grundteile (亻 Mensch, 口 Mund, 氵 Wasser …) in vier kurzen Lektionen; bei jedem neuen Zeichen zeigt die App seine Bausteine, eine kleine Merkgeschichte (z. B. 好 = 女 Frau + 子 Kind) und welcher Teil den Klang gibt
+* **Schreiben optional**: Schreibübungen lassen sich abschalten; aus dem Kopf schreiben ist ein eigener Schalter (Standard: aus, Fokus aufs Wiedererkennen)
 * **„Kann gerade nicht hören“** pausiert Hörübungen für 15 Minuten
 * **10 Übungstypen**: neue Wörter, Bedeutung wählen, Zeichen wählen, Hörverständnis, Pinyin/Töne erkennen, Paare zuordnen, Sätze bauen (Chinesisch & Deutsch), Diktat, Lückentext, Übersetzung, Pinyin tippen, **Zeichen mit dem Finger schreiben**, **Sprechen** (Aufnahme & Vergleich, Spracherkennung wenn verfügbar)
 * **Vorlesen** aller Wörter und Sätze (normal & langsam) über die Sprachausgabe des Geräts

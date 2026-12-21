@@ -2437,3 +2437,148 @@ ul.plain li {
   border-radius: 10px;
   background: var(--accent-soft);
 }
+
+/* ---------- Zeichen-Bausteine & Merkhilfen ---------- */
+.parts {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  text-align: left;
+}
+.parts-row + .parts-row {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.parts-eq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.parts-main {
+  font-size: 1.8rem;
+  line-height: 1.1;
+}
+.parts-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.parts-op {
+  color: var(--muted);
+  font-weight: 600;
+}
+.part-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 3em;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  line-height: 1.15;
+}
+.part-chip.is-baustein {
+  border-color: var(--accent);
+}
+.part-hz {
+  font-size: 1.35rem;
+}
+.part-name {
+  font-size: 0.72rem;
+  color: var(--muted);
+  max-width: 7.5em;
+  text-align: center;
+}
+.parts-story {
+  margin: 0;
+  font-style: italic;
+}
+.parts-sound {
+  margin: 0;
+}
+.baustein-card {
+  text-align: center;
+}
+.baustein-forms {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 18px;
+}
+.baustein-main {
+  font-size: 4.2rem;
+  line-height: 1.1;
+}
+.baustein-variant {
+  font-size: 2.6rem;
+  color: var(--accent);
+}
+.baustein-name {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 4px 0 6px;
+}
+.baustein-ex {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.baustein-ex-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: none;
+  color: var(--ink);
+}
+.baustein-ex-item .hz {
+  font-size: 1.7rem;
+}
+.baustein-group-head {
+  align-items: center;
+}
+.baustein-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.baustein-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.baustein-row.focus {
+  outline: 2px solid var(--accent);
+}
+.baustein-row-forms {
+  font-size: 2rem;
+  min-width: 2.6em;
+  text-align: center;
+  line-height: 1.2;
+}
+.baustein-row-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.baustein-row-ex {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.baustein-ex-item .tiny {
+  max-width: 6.5em;
+  line-height: 1.2;
+}
