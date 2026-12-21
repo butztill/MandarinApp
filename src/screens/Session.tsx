@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { WORDS, EXAMPLES, lookup, sentenceText, shortGloss, getStory, type Sentence } from '../data';
 import { type Exercise, type SectionedExercise, type SessionSpec, type TipId, exerciseWords, shuffle, withTips, withNewWords, courseKnown } from '../lib/exercises';
 import { AudioButton, ChineseText, Icon, Pinyin, ProgressBar, Modal } from '../components/common';
-import { StrokeWriter, type StrokeWriterHandle } from '../components/StrokeWriter';
+import { StrokeWriter, StrokeOrderStrip, type StrokeWriterHandle } from '../components/StrokeWriter';
 import { CharBreakdown } from '../components/CharBreakdown';
 import { speak, speakSyllable, hasSyllable, onSpeaking, stopSpeaking, getRecognition, recognizeOnce, ttsSupported } from '../lib/tts';
 import { playSound, vibrate } from '../lib/sound';
 import { recordAnswer, introduceWords } from '../lib/srs';
-import { addXp, markLesson, setState, useSettings, getState, markToday, addMistake, resolveMistake, pauseListening, markTipSeen, markGlossSeen } from '../lib/store';
+import { addXp, markLesson, setState, useSettings, getState, markToday, addMistake, resolveMistake, pauseListening, markTipSeen, markGlossSeen, writtenLevel, setWrittenLevel } from '../lib/store';
 import { applyPlacement } from '../lib/progress';
 import { evaluateAchievements, type Achievement } from '../lib/achievements';
 import { checkPinyin, stripTones, toneOf, applyTone, splitSyllables, TONE_COLORS } from '../lib/pinyin';
@@ -565,7 +565,8 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
     title: 'Schriftzeichen schreiben',
     body: () => (
       <>
-        <p>Zeichne jeden Strich mit dem Finger in der richtigen Reihenfolge nach. Nach zwei Fehlern zeigt die App dir den nächsten Strich. „Zeigen“ spielt die ganze Strichfolge ab.</p>
+        <p>Bei einem neuen Zeichen siehst du zuerst die Strichfolge als Animation und Bildreihe. Danach schreibst du es mit Vorlage nach, der nächste Strich leuchtet jeweils auf. Kannst du es, schreibst du es beim nächsten Mal aus dem Kopf.</p>
+        <p>„Strich zeigen“ lässt nur den Strich aufleuchten, der dran ist, „Alles zeigen“ spielt die ganze Folge ab und du machst danach an derselben Stelle weiter. Nach zwei Fehlern hilft die App von selbst.</p>
         <p className="small">
           <strong>Grundregeln der Strichfolge:</strong> oben vor unten · links vor rechts · waagerecht vor senkrecht · außen vor innen · „Kasten“ zuletzt schließen.
         </p>
@@ -1394,18 +1395,50 @@ function TypeEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercis
 function WriteEx({ ex, finish, locked }: ExProps<Extract<Exercise, { kind: 'write' }>>) {
   const w = WORDS[ex.word];
   const writer = useRef<StrokeWriterHandle>(null);
+  // Neues Zeichen: erst Strichfolge ansehen, dann geführt nachschreiben. Bekanntes Zeichen: aus dem Kopf.
+  const [level] = useState(() => writtenLevel(ex.char));
+  const [phase, setPhase] = useState<'watch' | 'guided' | 'free'>(level > 0 ? 'free' : 'watch');
   const [mistakes, setMistakes] = useState(0);
   const [hints, setHints] = useState(0);
+  const [step, setStep] = useState(0);
   const size = Math.min(280, window.innerWidth - 80);
   const idx = [...w.h].indexOf(ex.char);
+  const isNew = level === 0;
+
+  const complete = () => {
+    void speak(w.h);
+    const penalty = mistakes + hints;
+    let correct: boolean;
+    let note: string;
+    if (phase === 'guided') {
+      correct = true;
+      // Wer beim Nachschreiben sicher war, schreibt das Zeichen nächstes Mal aus dem Kopf
+      setWrittenLevel(ex.char, penalty <= 3 ? 1 : 0);
+      note = mistakes ? `Nachgeschrieben – ${mistakes} Fehlstriche. Nächstes Mal schreibst du es aus dem Kopf.` : 'Sauber nachgeschrieben! Nächstes Mal schreibst du es aus dem Kopf.';
+      if (penalty > 3) note = `Nachgeschrieben – ${mistakes} Fehlstriche. Wir üben es nächstes Mal noch einmal mit Vorlage.`;
+    } else {
+      correct = penalty <= 4;
+      if (penalty <= 2) setWrittenLevel(ex.char, level + 1);
+      else if (!correct) setWrittenLevel(ex.char, 0);
+      note = !penalty ? 'Perfekt aus dem Kopf geschrieben!' : `${mistakes} Fehlstriche${hints ? `, ${hints} Hilfen` : ''}${correct ? '' : ' – nächstes Mal zeige ich dir die Strichfolge noch einmal.'}`;
+    }
+    setTimeout(() => finish({ correct, solution: <WordSolution id={w.id} />, note }), 600);
+  };
+
   return (
     <div className="ex">
-      <h2 className="ex-title">Schreibe das Zeichen</h2>
+      <h2 className="ex-title">{phase === 'watch' ? 'Neues Zeichen: So wird es geschrieben' : phase === 'guided' ? 'Schreibe das Zeichen nach' : 'Schreibe das Zeichen'}</h2>
+      {isNew && (
+        <div className="write-steps" aria-hidden>
+          <span className={phase === 'watch' ? 'on' : ''}>1 Ansehen</span>
+          <span className={phase === 'guided' ? 'on' : ''}>2 Nachschreiben</span>
+        </div>
+      )}
       <div className="prompt-word">
         <div className="write-word hz" lang="zh-CN">
           {[...w.h].map((c, i) => (
             <span key={i} className={i === idx ? 'target' : ''}>
-              {i === idx ? '？' : c}
+              {i === idx && phase === 'free' ? '？' : c}
             </span>
           ))}
         </div>
@@ -1413,37 +1446,66 @@ function WriteEx({ ex, finish, locked }: ExProps<Extract<Exercise, { kind: 'writ
         <div className="muted">{shortGloss(w.g)}</div>
       </div>
       <div className="write-area">
-        <StrokeWriter
-          ref={writer}
-          char={ex.char}
-          size={size}
-          mode="quiz"
-          outline={hints > 0}
-          onStroke={(_left, mistake) => mistake && setMistakes((m) => m + 1)}
-          onQuizComplete={(total) => {
-            void speak(w.h);
-            setTimeout(() => finish({ correct: total + hints * 2 <= 4, solution: <WordSolution id={w.id} />, note: total ? `${total} Fehlstriche` : 'Perfekt geschrieben!' }), 600);
-          }}
-        />
+        {phase === 'watch' ? (
+          <StrokeWriter key="watch" ref={writer} char={ex.char} size={size} mode="animate" />
+        ) : (
+          <StrokeWriter
+            key={phase}
+            ref={writer}
+            char={ex.char}
+            size={size}
+            mode="quiz"
+            guided={phase === 'guided'}
+            outline={phase === 'guided' || hints > 0}
+            onStroke={(_left, mistake) => {
+              if (mistake) setMistakes((m) => m + 1);
+              else setStep((n) => n + 1);
+            }}
+            onQuizComplete={complete}
+          />
+        )}
       </div>
-      {!locked && (
+      {(phase !== 'free' || hints > 0) && <StrokeOrderStrip char={ex.char} active={phase === 'watch' ? undefined : step} />}
+      {phase === 'watch' && (
+        <>
+          <p className="small muted center">Jedes Kästchen zeigt einen Strich mehr. Der blaue Punkt markiert, wo der neue Strich beginnt.</p>
+          <div className="row center gap">
+            <button className="btn btn-sm" onClick={() => writer.current?.animate()}>
+              <Icon name="play" size={16} /> Nochmal zeigen
+            </button>
+            <button className="btn btn-sm btn-primary" onClick={() => setPhase('guided')}>
+              Jetzt selbst schreiben
+            </button>
+          </div>
+        </>
+      )}
+      {phase !== 'watch' && !locked && (
         <div className="row center gap">
           <button
             className="btn btn-sm"
             onClick={() => {
-              setHints((h) => h + 1);
-              writer.current?.hint();
-              setTimeout(() => writer.current?.quiz(), 2200);
+              if (phase === 'free') setHints((h) => h + 1);
+              writer.current?.hintStroke();
             }}
           >
-            <Icon name="eye" size={16} /> Zeigen
+            <Icon name="eye" size={16} /> Strich zeigen
+          </button>
+          <button
+            className="btn btn-sm"
+            onClick={() => {
+              if (phase === 'free') setHints((h) => h + 2);
+              writer.current?.replayAndContinue();
+            }}
+          >
+            <Icon name="play" size={16} /> Alles zeigen
           </button>
           <button className="btn btn-sm" onClick={() => finish({ correct: true, ungraded: true, skipFeedback: true })}>
             Überspringen
           </button>
         </div>
       )}
-      {mistakes > 0 && !locked && <p className="small muted center">Fehlstriche: {mistakes} – nach 2 Fehlern erscheint ein Hinweis.</p>}
+      {phase === 'guided' && !locked && <p className="small muted center">Der nächste Strich leuchtet jeweils kurz auf – zeichne ihn vom Anfang aus nach.</p>}
+      {phase === 'free' && mistakes > 0 && !locked && <p className="small muted center">Fehlstriche: {mistakes} – nach 2 Fehlern erscheint ein Hinweis.</p>}
     </div>
   );
 }

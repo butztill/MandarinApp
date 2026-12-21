@@ -58,6 +58,8 @@ export interface AppState {
   seenTips: Record<string, number>;
   /** Namen/Glossarwörter, die schon auf einer „Neu im Satz“-Karte erklärt wurden */
   seenGloss?: Record<string, 1>;
+  /** Schriftzeichen: wie oft schon gut aus dem Kopf geschrieben (0 = noch geführt üben) */
+  written?: Record<string, number>;
   /** Hörübungen pausiert bis (ms) */
   listenPausedUntil: number;
   /** Datenmigrationen */
@@ -342,4 +344,12 @@ export function markGlossSeen(tokens: string[]) {
     add.forEach((t) => (seenGloss[t] = 1));
     return { ...s, seenGloss };
   });
+}
+
+export function writtenLevel(ch: string) {
+  return state.written?.[ch] ?? 0;
+}
+
+export function setWrittenLevel(ch: string, level: number) {
+  setState((s) => ({ ...s, written: { ...(s.written || {}), [ch]: Math.max(0, level) } }));
 }

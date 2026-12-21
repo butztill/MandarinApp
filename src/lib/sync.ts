@@ -250,6 +250,7 @@ export function mergeData(base: SyncData | null, a: SyncData, b: SyncData): Sync
     today,
     seenTips: mergeMap(undefined, a.seenTips, b.seenTips, minNum),
     seenGloss: mergeMap(undefined, a.seenGloss, b.seenGloss, (x) => x),
+    written: mergeMap(undefined, a.written, b.written, maxNum),
     migrations: { ...(b.migrations || {}), ...(a.migrations || {}) },
   };
 }
