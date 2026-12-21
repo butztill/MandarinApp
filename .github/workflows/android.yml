@@ -84,7 +84,7 @@ jobs:
 
             **Linux (PC):** Die `.AppImage` herunterladen, ausführbar machen (`chmod +x HanziWeg-*.AppImage` oder Rechtsklick → Eigenschaften → „Als Programm ausführen“) und doppelklicken. Eine chinesische Stimme ist eingebaut. Falls sie nicht startet: Paket `libfuse2` installieren (Ubuntu: `sudo apt install libfuse2t64`).
 
-            **Windows (PC):** `HanziWeg-Setup-*.exe` herunterladen und ausführen. Da das Programm nicht signiert ist, warnt Windows („Der Computer wurde durch Windows geschützt“) → „Weitere Informationen“ → „Trotzdem ausführen“. Eine chinesische Stimme ist eingebaut.
+            **Windows (PC):** `HanziWeg-Setup-*.exe` herunterladen und ausführen. Da das Programm nicht signiert ist, warnt Windows („Der Computer wurde durch Windows geschützt“) → „Weitere Informationen“ → „Trotzdem ausführen“. Die Installation läuft ohne weitere Fragen durch (nur für den aktuellen Benutzer, keine Admin-Rechte nötig) und startet die App danach. Eine chinesische Stimme ist eingebaut.
 
             **Synchronisieren:** In beiden Apps unter Einstellungen → Synchronisierung denselben GitHub-Token eintragen.
 
