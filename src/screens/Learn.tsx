@@ -7,9 +7,10 @@ import { navigate } from '../lib/router';
 import { Icon, Ring, Header, ProgressBar, AudioButton, Pinyin, Modal } from '../components/common';
 import { checkWords } from '../lib/experiment';
 import { dueWords, eveningNow, morningWords } from '../lib/srs';
+import { todayPlan } from '../lib/today';
 import { MemorySky } from '../components/MemorySky';
 
-function itemRoute(unitId: string, it: UnitItem) {
+export function itemRoute(unitId: string, it: UnitItem) {
   if (it.kind === 'lesson') return `/learn/lesson/${it.id}`;
   return `/learn/${it.kind}/${unitId}`;
 }
@@ -71,27 +72,27 @@ export function LearnScreen() {
 
       {state.settings.homeSky !== false && <MemorySky nextWords={nxt ? nextLessonWords(nxt.unit, nxt.item) : []} />}
 
-      {nxt && (
-        <button className="hero card" onClick={() => navigate(itemRoute(nxt.unit.id, nxt.item))}>
-          <div className="hero-icon">{nxt.unit.icon}</div>
-          <div className="hero-text">
-            <div className="small muted">{started ? 'Weiter lernen' : 'Los geht’s!'} · {levelOf(nxt.unit.level).title}</div>
-            <div className="hero-title">{nxt.unit.title}</div>
-            <div className="small">{nxt.item.label}</div>
-          </div>
-          <span className="btn btn-primary btn-round">
-            <Icon name="play" />
-          </span>
-        </button>
+      {started ? (
+        <TodayCard state={state} />
+      ) : (
+        nxt && (
+          <button className="hero card" onClick={() => navigate(itemRoute(nxt.unit.id, nxt.item))}>
+            <div className="hero-icon">{nxt.unit.icon}</div>
+            <div className="hero-text">
+              <div className="small muted">Los geht’s! · {levelOf(nxt.unit.level).title}</div>
+              <div className="hero-title">{nxt.unit.title}</div>
+              <div className="small">{nxt.item.label}</div>
+            </div>
+            <span className="btn btn-primary btn-round">
+              <Icon name="play" />
+            </span>
+          </button>
+        )
       )}
 
-      {morning > 0 && (
-        <button className="banner card banner-alt" onClick={() => navigate('/learn/morning')}>
-          <span className="banner-emoji">🌅</span>
-          <span>
-            <strong>Morgen-Auffrischung:</strong> {morning === 1 ? '1 Wort' : `${morning} Wörter`} von gestern Abend. Nach dem Schlafen kurz abfragen, dann sitzen sie besser.
-          </span>
-          <Icon name="chev" />
+      {started && nxt && (
+        <button className="link-btn small course-shortcut" onClick={() => navigate(itemRoute(nxt.unit.id, nxt.item))}>
+          Direkt im Kurs weiter: {nxt.unit.icon} {nxt.unit.title} · {nxt.item.label}
         </button>
       )}
 
@@ -105,7 +106,7 @@ export function LearnScreen() {
         </button>
       )}
 
-      {started && <DailyPlan state={state} due={due} nextRoute={nxt ? itemRoute(nxt.unit.id, nxt.item) : null} />}
+      {started && <DailyPlan state={state} due={todayPlan(Date.now(), state).reviews.length} nextRoute={nxt ? itemRoute(nxt.unit.id, nxt.item) : null} />}
 
       {!started && due > morning && (
         <button className="banner card" onClick={() => navigate('/learn/review')}>
@@ -193,6 +194,42 @@ export function LearnScreen() {
         Nach HSK 3 erreichst du etwa A2, nach HSK 4 etwa B1 (GER). Weiter so! 加油！
       </p>
     </div>
+  );
+}
+
+/** Ein Knopf für den ganzen Tag: Auffrischen, Wiederholen und die nächste Lektion, so weit das Zeitbudget reicht */
+function TodayCard({ state }: { state: AppState }) {
+  const plan = todayPlan(Date.now(), state);
+  const morning = morningWords().length;
+  const nxt = nextItem(state);
+  const lessonNext = nxt?.item.kind === 'lesson';
+  const newWords = lessonNext ? Math.min(plan.newAllowed, nxt!.unit.lessons.find((l) => l.id === nxt!.item.id)?.words.length || 5) : 0;
+  const nothing = !plan.reviews.length && (!nxt || (lessonNext && plan.newAllowed <= 0));
+  const minutes = Math.max(1, Math.round((plan.reviews.length * plan.secReview + newWords * plan.secNew + (nxt && !lessonNext ? 180 : 0)) / 60));
+  const parts: string[] = [];
+  if (plan.reviews.length) parts.push(`${plan.reviews.length} ${plan.reviews.length === 1 ? 'Wiederholung' : 'Wiederholungen'}`);
+  if (newWords > 0) parts.push(`${newWords} neue Wörter`);
+  else if (nxt && !lessonNext) parts.push(nxt.item.label);
+  return (
+    <button className={`hero card today-card ${nothing ? 'today-finished' : ''}`} onClick={() => navigate('/learn/today')}>
+      <div className="hero-icon">{nothing ? '✓' : eveningNow() ? '🌙' : '☀️'}</div>
+      <div className="hero-text">
+        <div className="small muted">Heute{!nothing && minutes > 0 ? ` · ca. ${minutes} Min` : ''}</div>
+        <div className="hero-title">{nothing ? 'Für heute geschafft' : parts.join(' + ') || 'Weiter lernen'}</div>
+        <div className="small">
+          {nothing
+            ? 'Tippen, um trotzdem weiterzulernen'
+            : morning > 0
+              ? `Zuerst ${morning === 1 ? '1 Wort' : `${morning} Wörter`} von gestern Abend auffrischen`
+              : plan.deferred > 0
+                ? `${plan.deferred} weitere fällige Wörter verteilen sich auf die nächsten Tage`
+                : 'Eine Sitzung: erst wiederholen, dann Neues'}
+        </div>
+      </div>
+      <span className="btn btn-primary btn-round">
+        <Icon name="play" />
+      </span>
+    </button>
   );
 }
 

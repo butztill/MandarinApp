@@ -1,5 +1,5 @@
 import { createEmptyCard, fsrs, Rating, State, type Card as FsrsCard, type FSRS, type Grade as RatingGrade } from 'ts-fsrs';
-import { getState, setState, type SrsCard } from './store';
+import { getState, setState, type AppState, type RevEntry, type SrsCard } from './store';
 import { WORDS } from '../data';
 
 const DAY = 86400000;
@@ -9,7 +9,7 @@ export type Grade = 0 | 1 | 2 | 3; // 0 = nochmal, 1 = schwer, 2 = gut, 3 = leic
 /** Der Lerntag beginnt um 4 Uhr, damit spätes Lernen noch zum Vortag zählt */
 const DAY_START = 4;
 
-function dayStart(now: number, plusDays = 0): number {
+export function dayStart(now: number, plusDays = 0): number {
   const d = new Date(now);
   if (d.getHours() < DAY_START) d.setDate(d.getDate() - 1);
   d.setDate(d.getDate() + plusDays);
@@ -28,7 +28,7 @@ let scheduler: { retention: number; f: FSRS } | null = null;
 function getScheduler(): FSRS {
   const retention = Math.min(0.97, Math.max(0.7, getState().settings.retention || 0.9));
   if (scheduler?.retention !== retention)
-    scheduler = { retention, f: fsrs({ request_retention: retention, maximum_interval: 365, enable_fuzz: true, learning_steps: [], relearning_steps: [] }) };
+    scheduler = { retention, f: fsrs({ request_retention: retention, maximum_interval: 365, enable_fuzz: false, learning_steps: [], relearning_steps: [] }) };
   return scheduler.f;
 }
 
@@ -56,7 +56,7 @@ function memoryOf(card: SrsCard, now: number): FsrsCard {
 }
 
 /** Nächste Wiederholung nach FSRS */
-export function schedule(card: SrsCard, grade: Grade, now = Date.now()): SrsCard {
+export function schedule(card: SrsCard, grade: Grade, now = Date.now(), srs?: Record<string, SrsCard>): SrsCard {
   const next = getScheduler().next(memoryOf(card, now), new Date(now), RATING[grade]).card;
   const c: SrsCard = { ...card, last: now, rev: now, seen: card.seen + 1, s: next.stability, d: next.difficulty };
   if (grade === 0) {
@@ -68,26 +68,121 @@ export function schedule(card: SrsCard, grade: Grade, now = Date.now()): SrsCard
   } else {
     c.correct += 1;
     c.reps += 1;
-    c.ivl = Math.max(1, next.scheduled_days);
+    c.ivl = balancedInterval(Math.max(1, next.scheduled_days), now, srs);
     c.due = now + c.ivl * DAY;
   }
   c.fi = c.ivl;
   return c;
 }
 
+/**
+ * Lastenausgleich (wie Ankis „Load Balancer“): Statt zufälliger Streuung um das berechnete Intervall
+ * wird in einem kleinen Fenster der Tag mit den wenigsten fälligen Wörtern gewählt.
+ */
+export function balancedInterval(ivl: number, now: number, srs: Record<string, SrsCard> | undefined): number {
+  if (ivl < 3 || !srs) return ivl;
+  const delta = Math.max(1, Math.round(ivl * (ivl < 30 ? 0.1 : 0.06)));
+  const base = dayStart(now);
+  const load = new Map<number, number>();
+  for (const id in srs) {
+    const d = Math.round((dayStart(srs[id].due) - base) / DAY);
+    if (d >= ivl - delta && d <= ivl + delta) load.set(d, (load.get(d) || 0) + 1);
+  }
+  let best = ivl;
+  let bestLoad = Infinity;
+  for (let d = Math.max(2, ivl - delta); d <= ivl + delta; d++) {
+    const l = load.get(d) || 0;
+    if (l < bestLoad || (l === bestLoad && Math.abs(d - ivl) < Math.abs(best - ivl))) {
+      best = d;
+      bestLoad = l;
+    }
+  }
+  return best;
+}
+
+/** Abrufwahrscheinlichkeit jetzt (0..1) nach FSRS */
+export function retrievability(card: SrsCard, now = Date.now()): number {
+  if (!card.reps && !card.lapses) return 1;
+  return getScheduler().get_retrievability(memoryOf(card, now), new Date(now), false) as number;
+}
+
+/** Übungsarten, bei denen die Antwortzeit etwas über das Gedächtnis sagt (Auswahl, kein langes Tippen) */
+const TIMED_KINDS = /^(mc:|fill|tone|measure)/;
+const MAX_LOG = 4000;
+
+function median(a: number[]) {
+  const s = [...a].sort((x, y) => x - y);
+  return s[Math.floor(s.length / 2)];
+}
+
+export interface AnswerInfo {
+  /** Antwortzeit in ms (nur wenn die App die ganze Zeit sichtbar war) */
+  ms?: number;
+  /** Übungsart, z. B. „mc:meaning“ */
+  kind?: string;
+  /** bei falscher Auswahl: das gewählte Wort */
+  picked?: string;
+}
+
+/**
+ * Stille Bewertung: Richtig und deutlich schneller als sonst = „leicht“, deutlich langsamer = „schwer“.
+ * Vergleich mit den eigenen letzten Antworten derselben Übungsart (ARTS, Mettler u. a. 2016).
+ */
+export function gradeFromTime(s: AppState, correct: boolean, info: AnswerInfo): Grade {
+  if (!correct) return 0;
+  const { ms, kind } = info;
+  if (!ms || ms <= 0 || ms > 30000 || !kind || !TIMED_KINDS.test(kind)) return 2;
+  const arr = s.rtSamples?.[kind] || [];
+  if (arr.length < 8) return 2;
+  const med = median(arr);
+  if (ms <= med * 0.6) return 3;
+  if (ms >= med * 1.8) return 1;
+  return 2;
+}
+
 /** Ergebnis einer Übung für ein Wort verbuchen */
-export function recordAnswer(wordId: string, correct: boolean) {
+export function recordAnswer(wordId: string, correct: boolean, info: AnswerInfo = {}) {
   if (!WORDS[wordId]) return;
   setState((s) => {
     const cur = s.srs[wordId] || newCard();
     const now = Date.now();
+    const grade = gradeFromTime(s, correct, info);
     let next: SrsCard;
-    if (!correct) next = schedule(cur, 0, now);
+    if (!correct) next = schedule(cur, 0, now, s.srs);
     else if (cur.due > now && cur.reps > 0) {
       // nicht fällig: nur Statistik, kein Intervallsprung
       next = { ...cur, seen: cur.seen + 1, correct: cur.correct + 1, last: now };
-    } else next = schedule(cur, 2, now);
-    return { ...s, srs: { ...s.srs, [wordId]: next } };
+    } else next = schedule(cur, grade, now, s.srs);
+    const out: AppState = { ...s, srs: { ...s.srs, [wordId]: next } };
+    const ms = info.ms && info.ms > 0 && info.ms < 120000 ? Math.round(info.ms) : -1;
+    const entry: RevEntry = [now, wordId, grade, ms, info.kind || ''];
+    out.revlog = [...(s.revlog || []).slice(-(MAX_LOG - 1)), entry];
+    if (correct && ms > 0 && ms <= 30000 && info.kind && TIMED_KINDS.test(info.kind)) {
+      const arr = s.rtSamples?.[info.kind] || [];
+      out.rtSamples = { ...s.rtSamples, [info.kind]: [...arr, ms].slice(-40) };
+    }
+    if (!correct && info.picked && info.picked !== wordId && WORDS[info.picked]) {
+      const m = s.confusions?.[wordId] || {};
+      out.confusions = { ...s.confusions, [wordId]: { ...m, [info.picked]: (m[info.picked] || 0) + 1 } };
+    }
+    return out;
+  });
+}
+
+/** Wort, mit dem dieses Wort am häufigsten verwechselt wurde */
+export function confusedWith(wordId: string): string | null {
+  const m = getState().confusions?.[wordId];
+  if (!m) return null;
+  const best = Object.entries(m).sort((a, b) => b[1] - a[1])[0];
+  return best && WORDS[best[0]] ? best[0] : null;
+}
+
+/** Wort für eine Weile aus den Wiederholungen nehmen */
+export function pauseWord(wordId: string, days: number) {
+  setState((s) => {
+    const cur = s.srs[wordId];
+    if (!cur) return s;
+    return { ...s, srs: { ...s.srs, [wordId]: { ...cur, due: dayStart(Date.now(), days) } } };
   });
 }
 
@@ -107,7 +202,7 @@ export function settleWord(wordId: string) {
 export function gradeCard(wordId: string, grade: Grade) {
   setState((s) => {
     const cur = s.srs[wordId] || newCard();
-    return { ...s, srs: { ...s.srs, [wordId]: schedule(cur, grade) } };
+    return { ...s, srs: { ...s.srs, [wordId]: schedule(cur, grade, Date.now(), s.srs) } };
   });
 }
 

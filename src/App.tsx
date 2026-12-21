@@ -34,6 +34,8 @@ import {
 } from './lib/exercises';
 import { dueWords, learnedWords, morningWords, weakWords } from './lib/srs';
 import { checkWords } from './lib/experiment';
+import { todayPlan, ROUND_SIZE } from './lib/today';
+import { TodayHost } from './screens/Today';
 import { ExperimentScreen } from './screens/Experiment';
 import { TextLensScreen } from './screens/TextLens';
 import { DuelScreen } from './screens/Duel';
@@ -48,7 +50,16 @@ const TABS = [
   { path: '/profile', match: ['profile', 'settings'], icon: 'user', label: 'Profil' },
 ];
 
-function buildSession(parts: string[]): { spec: SessionSpec | null; exit: string } {
+function buildSession(allParts: string[]): { spec: SessionSpec | null; exit: string } {
+  // „/heute“ am Ende: Teil des Heute-Ablaufs, danach geht es mit dem nächsten Schritt weiter
+  const flow = allParts[allParts.length - 1] === 'heute';
+  const parts = flow ? allParts.slice(0, -1) : allParts;
+  const res = buildSessionInner(parts, flow);
+  if (flow && res.spec) return { spec: { ...res.spec, flow: 'today' }, exit: '/' };
+  return res;
+}
+
+function buildSessionInner(parts: string[], flow: boolean): { spec: SessionSpec | null; exit: string } {
   const [, kind, a, b] = parts;
   switch (kind) {
     case 'lesson': {
@@ -64,6 +75,10 @@ function buildSession(parts: string[]): { spec: SessionSpec | null; exit: string
     case 'placement':
       return { spec: placementSession(a), exit: `/unit/${a}` };
     case 'review': {
+      if (flow) {
+        const words = todayPlan().reviews.slice(0, ROUND_SIZE);
+        return { spec: words.length ? reviewSession(words, 'Heute: Wiederholen') : null, exit: '/' };
+      }
       const due = dueWords().slice(0, 15);
       const words = due.length ? due : shuffle(learnedWords()).slice(0, 12);
       return { spec: words.length ? reviewSession(words) : null, exit: '/practice' };
@@ -162,6 +177,7 @@ export default function App() {
   }, [parts.join('/')]);
 
   const [p0, p1, p2] = parts;
+  if (p0 === 'learn' && p1 === 'today') return <TodayHost />;
   if (p0 === 'learn') return (<><SessionHost parts={parts} /><WordPopover /></>);
   if (p0 === 'flashcards') return <FlashcardsScreen source={p1 || 'due'} />;
 

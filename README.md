@@ -31,6 +31,9 @@ Sie läuft als installierbare Web-App (PWA) auf Android, iPhone, Tablet und PC.
 * **10 Übungstypen**: neue Wörter, Bedeutung wählen, Zeichen wählen, Hörverständnis, Pinyin/Töne erkennen, Paare zuordnen, Sätze bauen (Chinesisch & Deutsch), Diktat, Lückentext, Übersetzung, Pinyin tippen, **Zeichen mit dem Finger schreiben**, **Sprechen** (Aufnahme & Vergleich, Spracherkennung wenn verfügbar)
 * **Vorlesen** aller Wörter und Sätze (normal & langsam) über die Sprachausgabe des Geräts
 * **Spaced Repetition** (FSRS, über [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs)): Wiederholungen genau dann, wenn du sie brauchst, mit wählbarer Behaltensquote (85/90/95 %), plus klassische Karteikarten
+* **Heute-Knopf mit Zeitbudget:** Du stellst Minuten pro Tag ein. Ein Knopf startet erst die Wiederholungen (gedeckelt, Rückstand verteilt sich), dann so viele neue Wörter, wie auf Dauer hineinpassen. Wörter wie 你 und 你们 kommen nicht am selben Tag dran, die Fälligkeiten werden gleichmäßig über die Tage verteilt.
+* **Stille Bewertung:** Bei Auswahlaufgaben zählt die Antwortzeit mit. Deutlich schneller als sonst richtig heißt „leicht“, deutlich langsamer „schwer“, ohne Bewertungsknöpfe.
+* **Hilfe für hartnäckige Wörter:** Ab dem zweiten Vergessen kommen Merkhilfe und Beispielsatz, ab dem dritten das Wort, mit dem man es vertauscht, ab dem vierten eine eigene Eselsbrücke.
 * **Abend/Morgen-Plan**: neue Wörter kommen am nächsten Morgen zum ersten Mal wieder; was du abends gelernt hast, steht dann als kurze Auffrischung auf der Startseite
 * **Erst raten**: bei passenden neuen Wörtern erschließt du die Bedeutung aus den Teilen, bevor die Auflösung kommt
 * **Töne zeichnen**: beim Pinyin-Tippen und in Ton-Übungen wischst du den Tonverlauf (waagerecht, hoch, runter-hoch, runter, kurzer Tipp = neutral); Zahlen wie ni3hao3 gehen weiterhin
