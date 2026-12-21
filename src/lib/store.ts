@@ -54,6 +54,10 @@ export interface Settings {
   /** Vergleichstest: neue Wörter zufällig mit oder ohne Methode einführen */
   experiment: boolean;
   expSeed: string;
+  /** Gedächtnis-Himmel (3D) auf der Startseite */
+  homeSky: boolean;
+  /** Auswahlaufgaben: Antippen prüft sofort, richtige Antworten gehen von selbst weiter */
+  quickAnswer: boolean;
   /** Tägliche Wort-Erinnerung (Android) */
   reminder: boolean;
   reminderHour: number;
@@ -135,6 +139,8 @@ export const DEFAULT_SETTINGS: Settings = {
   retention: 0.9,
   experiment: false,
   expSeed: '',
+  homeSky: true,
+  quickAnswer: true,
   duelName: '',
   reminder: false,
   reminderHour: 18,

@@ -21,7 +21,12 @@ export function TextLensScreen() {
   const srs = useAppState((s) => s.srs);
   const saved = useAppState((s) => s.lensTexts) || NO_TEXTS;
   const favorites = useAppState((s) => s.favorites);
-  const [draft, setDraft] = useState('');
+  // Aus der Wörterbuch-Suche übergebener Text
+  const [draft, setDraft] = useState(() => {
+    const t = sessionStorage.getItem('lens-prefill') || '';
+    sessionStorage.removeItem('lens-prefill');
+    return t;
+  });
   const [text, setText] = useState('');
   const [py, setPy] = useState(true);
   const [sel, setSel] = useState<number | null>(null);

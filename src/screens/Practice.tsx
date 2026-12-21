@@ -47,7 +47,7 @@ export function PracticeScreen() {
         <div className="review-meta small muted">
           {learned.length} Wörter gelernt
           <br />
-          Spaced Repetition: Wörter kommen genau dann wieder, wenn du sie fast vergessen hättest.
+          Jedes Wort kommt genau dann wieder, wenn du es sonst bald vergessen würdest.
         </div>
         <div className="review-actions">
           <button className="btn btn-primary" disabled={!due.length} onClick={() => navigate('/learn/review')}>
@@ -59,57 +59,32 @@ export function PracticeScreen() {
         </div>
       </div>
 
-      {weak.length >= 4 && (
-        <button className="banner card" onClick={() => navigate('/learn/weak')}>
-          <Icon name="target" />
+      <h3 className="section-title">Gezielt üben</h3>
+      <div className="focus-grid">
+        <button className="card mini-card" disabled={weak.length < 4} onClick={() => navigate('/learn/weak')}>
+          <span className="mini-icon">🎯</span>
           <span>
-            <strong>Schwache Wörter</strong> gezielt üben ({weak.length})
+            <strong>Schwache Wörter</strong>
+            <span className="small muted block">{weak.length >= 4 ? `${weak.length} Wörter` : 'Noch keine'}</span>
           </span>
-          <Icon name="chev" />
         </button>
-      )}
-
-      <div className="row gap two-col">
         <button className="card mini-card" disabled={!favCount} onClick={() => navigate('/learn/favorites')}>
           <span className="mini-icon">★</span>
           <span>
             <strong>Merkliste</strong>
-            <span className="small muted block">{favCount ? `${favCount} ${favCount === 1 ? 'Wort' : 'Wörter'} üben` : 'Wörter mit ★ markieren'}</span>
+            <span className="small muted block">{favCount ? `${favCount} ${favCount === 1 ? 'Wort' : 'Wörter'}` : 'Mit ★ markieren'}</span>
           </span>
         </button>
         <button className="card mini-card" disabled={!mistakeCount} onClick={() => navigate('/learn/mistakes')}>
           <span className="mini-icon">📕</span>
           <span>
             <strong>Fehlerheft</strong>
-            <span className="small muted block">{mistakeCount ? `${mistakeCount} ${mistakeCount === 1 ? 'Satz' : 'Sätze'} wiederholen` : 'Noch keine Fehler'}</span>
+            <span className="small muted block">{mistakeCount ? `${mistakeCount} ${mistakeCount === 1 ? 'Satz' : 'Sätze'}` : 'Noch keine Fehler'}</span>
           </span>
         </button>
       </div>
 
-      <button className="banner card" onClick={() => navigate('/duel')}>
-        <Icon name="bolt" />
-        <span>
-          <strong>Freund-Duell:</strong> 10 Wörter, wer ist schneller?
-        </span>
-        <Icon name="chev" />
-      </button>
-
-      <h3 className="section-title">HSK-Prüfungssimulation</h3>
-      <p className="small muted">Hören, Lesen und Schreiben wie in der echten Prüfung – mit Zeitmessung und Auswertung. Bestanden ab 60 %.</p>
-      <div className="exam-grid">
-        {LEVELS.map((l) => {
-          const e = exams[String(l.level)];
-          return (
-            <button key={l.level} className="card exam-card" style={{ ['--lc' as string]: l.color }} onClick={() => navigate(`/learn/exam/${l.level}`)}>
-              <span className="exam-level">{l.title}</span>
-              <span className="small muted">{l.subtitle}</span>
-              <span className="small">{e ? `Bestes: ${Math.round(e.best * 100)} % ${e.passed ? '✅' : ''}` : 'Noch nicht versucht'}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <h3 className="section-title">Trainingsmodi</h3>
+      <h3 className="section-title">Nach Fertigkeit üben</h3>
       <div className="seg seg-wide">
         <button className={source === 'learned' ? 'on' : ''} onClick={() => setSource('learned')}>
           Gelernt ({learned.length})
@@ -143,34 +118,60 @@ export function PracticeScreen() {
           <span className="mode-title">Karteikarten</span>
           <span className="small muted">Klassisch aufdecken & bewerten</span>
         </button>
-        <button className="mode card" onClick={() => navigate('/pinyin')}>
-          <span className="mode-icon">
-            <Icon name="music" size={26} />
+      </div>
+
+      <h3 className="section-title">Grundlagen verstehen</h3>
+      <div className="list-group card">
+        {[
+          { icon: '🎵', title: 'Pinyin & Töne', desc: 'Laute, Töne, Silbentabelle', route: '/pinyin' },
+          { icon: '🧩', title: 'Zeichen-Bausteine', desc: '40 Grundteile, aus denen Zeichen bestehen', route: '/bausteine' },
+          { icon: '✍️', title: 'Strichfolge-Regeln', desc: 'In welcher Reihenfolge man schreibt', route: '/strokes' },
+        ].map((x) => (
+          <button key={x.route} className="list-row" onClick={() => navigate(x.route)}>
+            <span className="list-row-icon">{x.icon}</span>
+            <span className="list-row-text">
+              <strong>{x.title}</strong>
+              <span className="small muted block">{x.desc}</span>
+            </span>
+            <Icon name="chev" size={18} />
+          </button>
+        ))}
+      </div>
+
+      <h3 className="section-title">Herausforderungen</h3>
+      <div className="list-group card">
+        <button className="list-row" onClick={() => navigate('/duel')}>
+          <span className="list-row-icon">⚡</span>
+          <span className="list-row-text">
+            <strong>Freund-Duell</strong>
+            <span className="small muted block">10 Wörter, wer ist schneller?</span>
           </span>
-          <span className="mode-title">Pinyin-Kurs</span>
-          <span className="small muted">Töne, Laute, Silbentabelle</span>
+          <Icon name="chev" size={18} />
         </button>
-        <button className="mode card" onClick={() => navigate('/strokes')}>
-          <span className="mode-icon">
-            <Icon name="pen" size={26} />
+        <button className="list-row" onClick={() => navigate('/experiment')}>
+          <span className="list-row-icon">🔬</span>
+          <span className="list-row-text">
+            <strong>Was wirkt bei dir?</strong>
+            <span className="small muted block">Lernmethoden im 30-Tage-Vergleich</span>
           </span>
-          <span className="mode-title">Strichfolge-Regeln</span>
-          <span className="small muted">In welcher Reihenfolge man schreibt</span>
+          <Icon name="chev" size={18} />
         </button>
-        <button className="mode card" onClick={() => navigate('/bausteine')}>
-          <span className="mode-icon">
-            <Icon name="cards" size={26} />
-          </span>
-          <span className="mode-title">Zeichen-Bausteine</span>
-          <span className="small muted">40 Grundteile, aus denen Zeichen bestehen</span>
-        </button>
-        <button className="mode card" onClick={() => navigate('/experiment')}>
-          <span className="mode-icon">
-            <Icon name="target" size={26} />
-          </span>
-          <span className="mode-title">Was wirkt bei dir?</span>
-          <span className="small muted">Lernmethoden im 30-Tage-Vergleich</span>
-        </button>
+      </div>
+      <div className="exam-block">
+        <div className="small muted">
+          <strong className="ink">HSK-Prüfung simulieren:</strong> Hören, Lesen und Schreiben mit Zeitmessung, bestanden ab 60 %.
+        </div>
+        <div className="exam-grid">
+          {LEVELS.map((l) => {
+            const e = exams[String(l.level)];
+            return (
+              <button key={l.level} className="card exam-card" style={{ ['--lc' as string]: l.color }} onClick={() => navigate(`/learn/exam/${l.level}`)}>
+                <span className="exam-level">{l.title}</span>
+                <span className="small">{e ? `${Math.round(e.best * 100)} %${e.passed ? ' ✅' : ''}` : 'Starten'}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

@@ -13,6 +13,8 @@ export function Icon({ name, size = 22 }: { name: string; size?: number }) {
       return (<svg {...p}><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M19 5a10 10 0 0 1 0 14" /></svg>);
     case 'turtle':
       return (<svg {...p}><path d="M4 14c0-4 3.6-7 8-7s8 3 8 7H4z" /><path d="M20 14h1.5a1.5 1.5 0 0 0 0-3H20" /><path d="M7 14v3M17 14v3" /><path d="M9 7.5 12 11l3-3.5" /></svg>);
+    case 'expand':
+      return (<svg {...p}><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>);
     case 'home':
       return (<svg {...p}><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" /></svg>);
     case 'dumbbell':

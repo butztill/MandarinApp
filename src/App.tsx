@@ -13,6 +13,7 @@ import { StoryScreen } from './screens/Stories';
 import { CharScreen } from './screens/Characters';
 import { ProfileScreen, SettingsScreen } from './screens/Profile';
 import { Session } from './screens/Session';
+import { SkyScreen } from './screens/Sky';
 import {
   lessonSession,
   unitTestSession,
@@ -40,7 +41,7 @@ import { UNITS, WORD_LIST, WORDS, getLessonInfo } from './data';
 import { getState } from './lib/store';
 
 const TABS = [
-  { path: '/', match: ['', 'unit'], icon: 'home', label: 'Lernen' },
+  { path: '/', match: ['', 'unit', 'sky'], icon: 'home', label: 'Lernen' },
   { path: '/practice', match: ['practice', 'flashcards', 'strokes', 'bausteine', 'experiment', 'duel'], icon: 'dumbbell', label: 'Üben' },
   { path: '/read', match: ['read', 'grammar', 'story', 'lens'], icon: 'book', label: 'Lesen' },
   { path: '/dict', match: ['dict', 'word', 'char'], icon: 'search', label: 'Wörter' },
@@ -210,6 +211,9 @@ export default function App() {
       break;
     case 'char':
       screen = <CharScreen c={p1} />;
+      break;
+    case 'sky':
+      screen = <SkyScreen />;
       break;
     case 'profile':
       screen = <ProfileScreen />;

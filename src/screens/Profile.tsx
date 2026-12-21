@@ -295,6 +295,7 @@ export function SettingsScreen() {
             ))}
           </div>
         </div>
+        <Toggle label="Schnell antworten" desc="Bei Auswahlaufgaben prüft schon das Antippen, richtige Antworten gehen von selbst weiter" value={st.quickAnswer !== false} onChange={(v) => set({ quickAnswer: v })} />
         <Toggle label="Schreibübungen" desc="Schriftzeichen mit dem Finger nachschreiben" value={st.writingExercises} onChange={(v) => set({ writingExercises: v })} />
         {st.writingExercises && (
           <Toggle
@@ -328,6 +329,7 @@ export function SettingsScreen() {
             </button>
           ))}
         </div>
+        <Toggle label="Gedächtnis-Himmel" desc="Gelernte Zeichen als Sterne auf der Startseite" value={st.homeSky !== false} onChange={(v) => set({ homeSky: v })} />
       </div>
 
       <SyncCard />

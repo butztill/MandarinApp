@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LEVELS, UNITS, WORDS, BAUSTEIN_GROUPS, getUnit, getUnitIndex, levelOf, shortGloss } from '../data';
+import { LEVELS, UNITS, WORDS, BAUSTEIN_GROUPS, getUnit, getUnitIndex, levelOf, shortGloss, type Unit } from '../data';
 import { useAppState, dayKey, type AppState } from '../lib/store';
 import { STORIES } from '../data';
 import { unitItems, unitUnlocked, itemUnlocked, isDone, unitProgress, nextItem, unitComplete, type UnitItem } from '../lib/progress';
@@ -7,10 +7,18 @@ import { navigate } from '../lib/router';
 import { Icon, Ring, Header, ProgressBar, AudioButton, Pinyin, Modal } from '../components/common';
 import { checkWords } from '../lib/experiment';
 import { dueWords, eveningNow, morningWords } from '../lib/srs';
+import { MemorySky } from '../components/MemorySky';
 
 function itemRoute(unitId: string, it: UnitItem) {
   if (it.kind === 'lesson') return `/learn/lesson/${it.id}`;
   return `/learn/${it.kind}/${unitId}`;
+}
+
+/** Wörter der Lektion, die als Nächstes dran ist (für die Laternen im Himmel) */
+function nextLessonWords(unit: Unit, item: UnitItem): string[] {
+  const lessons = unit.lessons;
+  const at = item.kind === 'lesson' ? lessons.findIndex((l) => l.id === item.id) : 0;
+  return (lessons[Math.max(0, at)] || lessons[0])?.words || [];
 }
 
 const KIND_ICON: Record<string, string> = { basics: 'music', bausteine: 'cards', lesson: 'book', grammar: 'puzzle', dialogue: 'chat', test: 'target' };
@@ -26,10 +34,10 @@ export function TopStats() {
   return (
     <div className="top-stats">
       <button className={`stat-pill ${activeToday ? 'flame-on' : ''}`} onClick={() => navigate('/profile')} title="Tage in Folge">
-        <Icon name="flame" size={18} /> {streak.current}
+        <Icon name="flame" size={18} /> {streak.current} <span className="pill-unit">{streak.current === 1 ? 'Tag' : 'Tage'}</span>
       </button>
       <button className="stat-pill" onClick={() => navigate('/practice')} title="Fällige Wiederholungen">
-        <Icon name="refresh" size={18} /> {due}
+        <Icon name="refresh" size={18} /> {due} <span className="pill-unit">fällig</span>
       </button>
       <button className="stat-pill goal" onClick={() => navigate('/profile')} title="Tagesziel">
         <Ring value={today / goal} size={24} stroke={4} />
@@ -48,6 +56,9 @@ export function LearnScreen() {
   const morning = morningWords().length;
   const checks = checkWords().length;
   const started = Object.keys(state.lessons).length > 0;
+  // Nur die Stufe, an der du gerade bist, ist aufgeklappt; die anderen auf Tipp
+  const currentLevel = nxt?.unit.level ?? LEVELS[LEVELS.length - 1].level;
+  const [openLevels, setOpenLevels] = useState<Record<number, boolean>>({});
   return (
     <div className="screen">
       <header className="home-head">
@@ -57,6 +68,8 @@ export function LearnScreen() {
         </div>
         <TopStats />
       </header>
+
+      {state.settings.homeSky !== false && <MemorySky nextWords={nxt ? nextLessonWords(nxt.unit, nxt.item) : []} />}
 
       {nxt && (
         <button className="hero card" onClick={() => navigate(itemRoute(nxt.unit.id, nxt.item))}>
@@ -94,7 +107,7 @@ export function LearnScreen() {
 
       {started && <DailyPlan state={state} due={due} nextRoute={nxt ? itemRoute(nxt.unit.id, nxt.item) : null} />}
 
-      {due > morning && (
+      {!started && due > morning && (
         <button className="banner card" onClick={() => navigate('/learn/review')}>
           <Icon name="refresh" />
           <span>
@@ -114,32 +127,38 @@ export function LearnScreen() {
         </button>
       )}
 
-      {!started && (
-        <button className="banner card banner-alt" onClick={() => navigate('/pinyin')}>
-          <span className="banner-emoji">🎵</span>
-          <span>
-            <strong>Neu hier?</strong> Starte mit den Tönen & der Aussprache (Pinyin).
-          </span>
-          <Icon name="chev" />
-        </button>
-      )}
 
+      <h3 className="section-title course-title">Dein Kurs</h3>
       {LEVELS.map((lvl) => {
         const units = lvl.units.map((id) => getUnit(id)!);
         const doneUnits = units.filter((u) => unitComplete(state, u)).length;
+        const isOpen = openLevels[lvl.level] ?? lvl.level === currentLevel;
+        const status = doneUnits === units.length ? 'fertig' : lvl.level === currentLevel ? 'aktuell' : lvl.level < currentLevel ? 'offen' : 'später';
         return (
-          <section key={lvl.level} className="level">
-            <div className="level-head" style={{ ['--lc' as string]: lvl.color }}>
+          <section key={lvl.level} className={`level ${isOpen ? 'open' : 'closed'}`}>
+            <button
+              className="level-head"
+              style={{ ['--lc' as string]: lvl.color }}
+              aria-expanded={isOpen}
+              onClick={() => setOpenLevels((o) => ({ ...o, [lvl.level]: !isOpen }))}
+            >
               <div>
                 <h2>{lvl.title}</h2>
                 <div className="small muted">
                   {lvl.subtitle} · {units.reduce((a, u) => a + u.words.length, 0)} Wörter
                 </div>
               </div>
-              <div className="level-count">
-                {doneUnits}/{units.length}
+              <div className="level-side">
+                <span className="level-count">
+                  {status === 'fertig' ? '✓ ' : ''}
+                  {doneUnits}/{units.length}
+                </span>
+                <span className="level-chev">
+                  <Icon name="chev" size={18} />
+                </span>
               </div>
-            </div>
+            </button>
+            {isOpen && (
             <div className="path">
               {units.map((u, i) => {
                 const unlocked = unitUnlocked(state, u);
@@ -166,6 +185,7 @@ export function LearnScreen() {
                 );
               })}
             </div>
+            )}
           </section>
         );
       })}
@@ -212,6 +232,8 @@ export function UnitScreen({ id }: { id: string }) {
   const unlocked = unitUnlocked(state, unit);
   const ui = getUnitIndex(unit.id);
   const prevUnit = UNITS[ui - 1];
+  const nxt = nextItem(state);
+  const nextId = nxt?.unit.id === unit.id ? nxt.item.id : null;
   return (
     <div className="screen">
       <Header title={`${lvl.title} · Einheit ${lvl.units.indexOf(unit.id) + 1}`} onBack={() => navigate('/')} />
@@ -242,12 +264,15 @@ export function UnitScreen({ id }: { id: string }) {
           const done = isDone(state, it.id);
           const lesson = it.kind === 'lesson' ? unit.lessons.find((l) => l.id === it.id) || null : null;
           return (
-            <button key={it.id} className={`item card ${open ? '' : 'locked'} ${done ? 'done' : ''}`} disabled={!open} onClick={() => navigate(itemRoute(unit.id, it))}>
+            <button key={it.id} className={`item card ${open ? '' : 'locked'} ${done ? 'done' : ''} ${it.id === nextId ? 'is-next' : ''}`} style={{ ['--lc' as string]: lvl.color }} disabled={!open} onClick={() => navigate(itemRoute(unit.id, it))}>
               <span className="item-icon" style={{ background: done ? lvl.color : undefined }}>
                 {open ? <Icon name={done ? 'check' : KIND_ICON[it.kind]} /> : <Icon name="lock" />}
               </span>
               <span className="item-text">
-                <span className="item-title">{it.label}</span>
+                <span className="item-title">
+                  {it.label}
+                  {it.id === nextId && <span className="next-badge">Als Nächstes</span>}
+                </span>
                 <span className="small muted">
                   {it.kind === 'basics'
                     ? 'Was ist Pinyin? Wie funktionieren die vier Töne?'
