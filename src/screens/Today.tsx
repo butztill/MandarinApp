@@ -43,7 +43,7 @@ export function TodayHost() {
         {done > 0 && plan.newToday > 0 && ' und '}
         {plan.newToday > 0 && `${plan.newToday} neue Wörter`}
         {done + plan.newToday > 0 ? '. ' : ''}
-        Dein Zeitbudget von {s.settings.minutesPerDay} Minuten ist ausgeschöpft.
+        {nxt ? `Dein Zeitbudget von ${s.settings.minutesPerDay} Minuten ist ausgeschöpft.` : 'Gerade steht nichts an.'}
       </p>
       {(plan.deferred > 0 || plan.siblingsHeld > 0) && (
         <p className="small muted">

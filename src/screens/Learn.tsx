@@ -203,7 +203,8 @@ function TodayCard({ state }: { state: AppState }) {
   const morning = morningWords().length;
   const nxt = nextItem(state);
   const lessonNext = nxt?.item.kind === 'lesson';
-  const newWords = lessonNext ? Math.min(plan.newAllowed, nxt!.unit.lessons.find((l) => l.id === nxt!.item.id)?.words.length || 5) : 0;
+  // Der Heute-Ablauf startet die Lektion, sobald noch Platz für neue Wörter ist, und sie bringt alle ihre Wörter mit
+  const newWords = lessonNext && plan.newAllowed > 0 ? nxt!.unit.lessons.find((l) => l.id === nxt!.item.id)?.words.length || 5 : 0;
   const nothing = !plan.reviews.length && (!nxt || (lessonNext && plan.newAllowed <= 0));
   const minutes = Math.max(1, Math.round((plan.reviews.length * plan.secReview + newWords * plan.secNew + (nxt && !lessonNext ? 180 : 0)) / 60));
   const parts: string[] = [];
