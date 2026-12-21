@@ -8,9 +8,10 @@
   "private": true,
   "main": "main.cjs",
   "scripts": {
-    "prepare-app": "rm -rf app && cp -r ../dist app",
+    "prepare-app": "node -e \"const fs=require('fs');fs.rmSync('app',{recursive:true,force:true});fs.cpSync('../dist','app',{recursive:true})\"",
     "start": "npm run prepare-app && electron .",
-    "dist": "npm run prepare-app && electron-builder --linux AppImage --publish never"
+    "dist": "npm run prepare-app && electron-builder --linux AppImage --publish never",
+    "dist:win": "npm run prepare-app && electron-builder --win nsis --x64 --publish never"
   },
   "dependencies": {
     "sherpa-onnx-node": "2.0.4"
@@ -29,6 +30,7 @@
     "files": [
       "main.cjs",
       "preload.cjs",
+      "icon.png",
       "app/**/*",
       "package.json"
     ],
@@ -49,7 +51,28 @@
       "icon": "icon.png",
       "synopsis": "Chinesisch lernen – HSK 1–4, offline"
     },
-    "publish": null
+    "publish": null,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.png",
+      "artifactName": "HanziWeg-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Hanzi Weg",
+      "language": "1031"
+    }
   },
   "homepage": "https://github.com/butztill/MandarinApp"
 }
