@@ -217,15 +217,20 @@ let state: AppState = load();
 const listeners = new Set<() => void>();
 let saveTimer: number | undefined;
 
+function saveNow() {
+  window.clearTimeout(saveTimer);
+  saveTimer = undefined;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {
+    /* Speicher voll oder blockiert */
+  }
+}
+
+/** Gebündelt speichern: Der ganze Stand wird jedes Mal neu geschrieben, also nicht nach jeder einzelnen Antwort */
 function persist() {
   window.clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(state));
-    } catch {
-      /* Speicher voll oder blockiert */
-    }
-  }, 150);
+  saveTimer = window.setTimeout(saveNow, 800);
 }
 
 export function getState() {
@@ -278,12 +283,10 @@ export function resetState() {
 
 // Sofort speichern, wenn die Seite verlassen wird
 if (typeof window !== 'undefined') {
-  window.addEventListener('pagehide', () => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(state));
-    } catch {
-      /* ignorieren */
-    }
+  window.addEventListener('pagehide', saveNow);
+  // Android beendet Apps im Hintergrund oft ohne „pagehide“: beim Wegschalten sofort sichern
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && saveTimer !== undefined) saveNow();
   });
 }
 

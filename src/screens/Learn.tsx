@@ -7,7 +7,7 @@ import { navigate } from '../lib/router';
 import { Icon, Ring, Header, ProgressBar, AudioButton, Pinyin, Modal } from '../components/common';
 import { checkWords } from '../lib/experiment';
 import { dueWords, eveningNow, morningWords } from '../lib/srs';
-import { todayPlan } from '../lib/today';
+import { todayPlan, type TodayPlan } from '../lib/today';
 import { MemorySky } from '../components/MemorySky';
 
 export function itemRoute(unitId: string, it: UnitItem) {
@@ -57,6 +57,8 @@ export function LearnScreen() {
   const morning = morningWords().length;
   const checks = checkWords().length;
   const started = Object.keys(state.lessons).length > 0;
+  // Einmal pro Darstellung berechnen und weiterreichen (bei großem Rückstand nicht ganz billig)
+  const plan = started ? todayPlan(Date.now(), state) : null;
   // Nur die Stufe, an der du gerade bist, ist aufgeklappt; die anderen auf Tipp
   const currentLevel = nxt?.unit.level ?? LEVELS[LEVELS.length - 1].level;
   const [openLevels, setOpenLevels] = useState<Record<number, boolean>>({});
@@ -73,7 +75,7 @@ export function LearnScreen() {
       {state.settings.homeSky !== false && <MemorySky nextWords={nxt ? nextLessonWords(nxt.unit, nxt.item) : []} />}
 
       {started ? (
-        <TodayCard state={state} />
+        <TodayCard plan={plan!} morning={morning} nxt={nxt} />
       ) : (
         nxt && (
           <button className="hero card" onClick={() => navigate(itemRoute(nxt.unit.id, nxt.item))}>
@@ -106,7 +108,7 @@ export function LearnScreen() {
         </button>
       )}
 
-      {started && <DailyPlan state={state} due={todayPlan(Date.now(), state).reviews.length} nextRoute={nxt ? itemRoute(nxt.unit.id, nxt.item) : null} />}
+      {started && <DailyPlan state={state} due={plan!.reviews.length} nextRoute={nxt ? itemRoute(nxt.unit.id, nxt.item) : null} />}
 
       {!started && due > morning && (
         <button className="banner card" onClick={() => navigate('/learn/review')}>
@@ -198,10 +200,7 @@ export function LearnScreen() {
 }
 
 /** Ein Knopf für den ganzen Tag: Auffrischen, Wiederholen und die nächste Lektion, so weit das Zeitbudget reicht */
-function TodayCard({ state }: { state: AppState }) {
-  const plan = todayPlan(Date.now(), state);
-  const morning = morningWords().length;
-  const nxt = nextItem(state);
+function TodayCard({ plan, morning, nxt }: { plan: TodayPlan; morning: number; nxt: ReturnType<typeof nextItem> }) {
   const lessonNext = nxt?.item.kind === 'lesson';
   // Der Heute-Ablauf startet die Lektion, sobald noch Platz für neue Wörter ist, und sie bringt alle ihre Wörter mit
   const newWords = lessonNext && plan.newAllowed > 0 ? nxt!.unit.lessons.find((l) => l.id === nxt!.item.id)?.words.length || 5 : 0;
