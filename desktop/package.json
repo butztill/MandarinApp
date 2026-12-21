@@ -65,13 +65,12 @@
       "artifactName": "HanziWeg-Setup-${version}.${ext}"
     },
     "nsis": {
-      "oneClick": false,
+      "oneClick": true,
       "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Hanzi Weg",
-      "language": "1031"
+      "runAfterFinish": true
     }
   },
   "homepage": "https://github.com/butztill/MandarinApp"
