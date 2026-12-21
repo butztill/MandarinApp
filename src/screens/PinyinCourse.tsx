@@ -159,7 +159,12 @@ export function PinyinScreen() {
               <li><strong className="t2">2. Ton (á)</strong> – steigend, wie bei einer erstaunten Frage: „Hä?“</li>
               <li><strong className="t3">3. Ton (ǎ)</strong> – tief, fällt und steigt wieder. Im Satz meist nur tief.</li>
               <li><strong className="t4">4. Ton (à)</strong> – kurz und kräftig fallend, wie ein Befehl: „Halt!“</li>
-              <li><strong className="t5">Neutraler Ton (a)</strong> – kurz und leicht, ohne Betonung (z. B. 吗 ma, 的 de).</li>
+              <li>
+                <strong className="t5">Neutraler Ton (a)</strong> – kurz und leicht, ohne Betonung (z. B. 吗 ma, 的 de).{' '}
+                <button className="link-btn t5" onClick={() => void speak('妈妈')}>
+                  ▶ Anhören: 妈妈 māma (das zweite „ma“ ist neutral)
+                </button>
+              </li>
             </ul>
           </div>
           <div className="card">

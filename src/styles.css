@@ -2437,3 +2437,54 @@ ul.plain li {
   border-radius: 10px;
   background: var(--accent-soft);
 }
+
+/* ---------- Pinyin tippen: Ton-Knöpfe ---------- */
+.type-preview {
+  margin: 8px 0 0;
+  min-height: 1.6em;
+}
+.type-preview-py {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.type-tone-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+.type-tone-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  border: 2px solid var(--line-strong);
+  background: var(--surface);
+}
+.type-tone-btn:disabled {
+  opacity: 0.5;
+}
+.type-tone-mark {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.type-tone-num {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.type-tone-help {
+  margin-top: 10px;
+  text-align: left;
+}
+.type-tone-help summary {
+  cursor: pointer;
+  text-align: center;
+  color: var(--accent);
+  font-weight: 600;
+}
+.type-tone-help .tip-tone-list {
+  margin: 6px 0;
+}
