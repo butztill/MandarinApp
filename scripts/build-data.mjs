@@ -361,15 +361,21 @@ for (const u of units) {
   });
 }
 
-// Wortbeispiele: erster Satz der den Begriff enthält
+// Wortbeispiele: die ersten drei Sätze, die den Begriff enthalten.
+// Nur als Verweis gespeichert ([Einheit, 0, Satz] · [Einheit, 1, Dialog, Zeile] · [Einheit, 2, Grammatik, Block]),
+// die Sätze selbst stehen schon in course.json. Spart rund 350 kB im App-Paket.
 const examples = {};
-for (const u of units) {
-  const all = [...u.sentences, ...u.dialogues.flatMap((d) => d.lines), ...u.grammar.flatMap((g) => g.blocks.filter((b) => b.ex).map((b) => b.ex))];
-  for (const s of all) for (const w of new Set(s.words)) {
+units.forEach((u, ui) => {
+  const all = [
+    ...u.sentences.map((s, i) => [s, [ui, 0, i]]),
+    ...u.dialogues.flatMap((d, di) => d.lines.map((l, li) => [l, [ui, 1, di, li]])),
+    ...u.grammar.flatMap((g, gi) => g.blocks.map((b, bi) => (b.ex ? [b.ex, [ui, 2, gi, bi]] : null)).filter(Boolean)),
+  ];
+  for (const [s, ref] of all) for (const w of new Set(s.words)) {
     (examples[w] ||= []);
-    if (examples[w].length < 3) examples[w].push({ tokens: s.tokens, pinyin: s.pinyin, de: s.de });
+    if (examples[w].length < 3) examples[w].push(ref);
   }
-}
+});
 
 // ---------- Silbentabelle (für Pinyin-Kurs) ----------
 const syllables = {};
