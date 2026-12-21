@@ -37,8 +37,23 @@ jobs:
       - name: Android-Projekt aktualisieren
         run: npx cap sync android
 
+      - name: Signierschlüssel aus Secrets holen
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret ANDROID_KEYSTORE_BASE64 fehlt (siehe README, Abschnitt „Signierschlüssel“)."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+
       - name: APK bauen
         working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --stacktrace
@@ -65,7 +80,7 @@ jobs:
           body: |
             „Hànzì Weg“ – Chinesisch lernen (HSK 1–4), komplett offline.
 
-            **Android:** Die `.apk` unten auf dem Handy herunterladen und öffnen. Beim ersten Mal fragt Android, ob der Browser/die GitHub-App Apps installieren darf → erlauben. Update: einfach die neue APK über die alte installieren – der Lernfortschritt bleibt erhalten.
+            **Android:** Die `.apk` unten auf dem Handy herunterladen und öffnen. Beim ersten Mal fragt Android, ob der Browser/die GitHub-App Apps installieren darf → erlauben. Update: einfach die neue APK über die alte installieren – der Lernfortschritt bleibt erhalten. (Ausnahme: Wer eine Version bis 1.15 hat, muss wegen des neuen Signierschlüssels einmal deinstallieren und neu installieren – vorher in den Einstellungen synchronisieren oder eine Sicherung exportieren.)
 
             **Linux (PC):** Die `.AppImage` herunterladen, ausführbar machen (`chmod +x HanziWeg-*.AppImage` oder Rechtsklick → Eigenschaften → „Als Programm ausführen“) und doppelklicken. Eine chinesische Stimme ist eingebaut. Falls sie nicht startet: Paket `libfuse2` installieren (Ubuntu: `sudo apt install libfuse2t64`).
 

@@ -1,0 +1,41 @@
+MIT License
+
+Copyright (c) 2026 butztill
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+
+Exceptions / Ausnahmen
+
+The MIT License above covers the source code and the course content written
+for this project. It does NOT cover the following third-party material, which
+keeps its own license:
+
+* public/syl/*.mp3 and the voice bundled with the desktop apps: generated with
+  the sherpa-onnx model "matcha-icefall-zh-baker", trained on the Databaker
+  (Biaobei) Chinese Standard Mandarin Speech Corpus. NON-COMMERCIAL USE ONLY.
+* vendor/hsk2-words.json and vendor/extra.json: complete-hsk-vocabulary (MIT,
+  see vendor/LICENSE-complete-hsk-vocabulary). The English definitions in it
+  come from CC-CEDICT, licensed CC BY-SA 4.0
+  (https://creativecommons.org/licenses/by-sa/4.0/).
+* Stroke data (hanzi-writer-data / Make Me a Hanzi, generated into
+  public/strokes/ at build time) and the glyph in public/icon.svg and the
+  app icons: Arphic Public License, see public/strokes/LICENSE-ARPHICPL.txt
+  after running `npm run data`.
