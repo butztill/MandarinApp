@@ -15,7 +15,7 @@ Sie läuft als installierbare Web-App (PWA) auf Android, iPhone, Tablet und PC.
 * **1202 Wörter** – die komplette HSK‑1‑bis‑4‑Wortliste plus nützliche Zusatzwörter, alle mit deutscher Bedeutung, Pinyin (mit Tonfarben) und Strichfolge
 * **48 thematische Einheiten** mit 213 Lektionen, Grammatik-Lektion, Dialog und Einheitentest
 * **≈ 1400 Beispielsätze und Dialogzeilen** mit Übersetzung, Pinyin (inkl. Tonänderungen bei 不/一) und Vorlesefunktion
-* **12 Geschichten** (je 3 pro HSK-Stufe) mit Vorlesefunktion und Verständnisfragen
+* **20 Geschichten** (8 für HSK 1, 6 für HSK 2, je 3 für HSK 3 und 4) mit Vorlesefunktion und Verständnisfragen
 * **1114 Schriftzeichen** mit Strichfolge, Strichzahl, Radikal und allen Wörtern, in denen sie vorkommen
 * **331 Nomen mit Zählwort** (一本书, 一只猫 …) für das Zählwort-Training
 * **156 Grammatikerklärungen** auf Deutsch (是‑Sätze, Zählwörter, 了, 把, 被, Ergänzungen, Konnektoren …)
@@ -40,6 +40,10 @@ Sie läuft als installierbare Web-App (PWA) auf Android, iPhone, Tablet und PC.
 * **Trainingsmodi**: Hören, Satzbau, Töne, Schreiben, Pinyin, Sprechen, Zählwörter, schwache Wörter
 * **HSK-Prüfungssimulation** für jede Stufe: Hören, Lesen, Schreiben mit Zeitmessung, Auswertung pro Prüfungsteil und Liste der Fehler
 * **Merkliste** (★) für eigene Wörter und **Fehlerheft**, das falsch beantwortete Sätze automatisch sammelt
+* **Text-Lupe**: beliebigen chinesischen Text einfügen (Nachricht, Speisekarte, Schild) – die App zerlegt ihn offline in Wörter, zeigt was du schon kannst, wie viel Prozent du verstehst, und nimmt neue Wörter mit einem Tipp in die Wiederholungen auf
+* **Jetzt lesbar**: Sätze aus der ganzen App, deren Wörter du alle schon kannst, zum stillen Mitlesen; Geschichten sortiert nach Lesbarkeit
+* **Freund-Duell**: 10-Wörter-Runde als Code über einen Messenger verschicken, der Freund spielt dieselben Fragen (auch am PC) – ohne Server und Anmeldung
+* **Wort des Tages** (Android-App): tägliche Benachrichtigung mit einem fälligen Wort zum kurzen Abfragen
 * **Tagesplan** auf der Startseite: Wiederholen, neue Lektion, Geschichte lesen
 * **Pinyin-Kurs**: die vier Töne, An- und Auslaute mit deutschen Ausspracheregeln, komplette Silbentabelle zum Anhören, Ton-Drills
 * **Lesen**: Geschichten, alle Dialoge und Sätze, Wörter antippen → Bedeutung, „Alles anhören“, Übersetzung ein-/ausblenden

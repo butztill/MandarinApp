@@ -86,6 +86,14 @@ export function PracticeScreen() {
         </button>
       </div>
 
+      <button className="banner card" onClick={() => navigate('/duel')}>
+        <Icon name="bolt" />
+        <span>
+          <strong>Freund-Duell:</strong> 10 Wörter, wer ist schneller?
+        </span>
+        <Icon name="chev" />
+      </button>
+
       <h3 className="section-title">HSK-Prüfungssimulation</h3>
       <p className="small muted">Hören, Lesen und Schreiben wie in der echten Prüfung – mit Zeitmessung und Auswertung. Bestanden ab 60 %.</p>
       <div className="exam-grid">

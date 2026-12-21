@@ -5,6 +5,7 @@ import App from './App';
 import './styles.css';
 import { isNativeApp, setupNative } from './lib/native';
 import { initSync } from './lib/sync';
+import { setupReminders } from './lib/reminder';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -13,6 +14,7 @@ createRoot(document.getElementById('root')!).render(
 );
 
 setupNative();
+setupReminders();
 initSync();
 
 // In der Android-App liegen alle Dateien lokal – kein Service Worker nötig

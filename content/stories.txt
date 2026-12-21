@@ -168,3 +168,97 @@ S 如果 大家 都 这样 做 ， 我们 的 地球 就 会 越 来 越 美丽 
 Q Wodurch wurde das Umweltproblem ernster? | durch die Wirtschaftsentwicklung | durch den Tourismus | durch das Wetter
 Q Was wird empfohlen? | weniger Plastiktüten und Wasser sparen | öfter Auto fahren | mehr einkaufen
 Q Laut Text ist Umweltschutz … | nicht schwer | sehr teuer | nur Sache der Regierung
+
+// ---------- Weitere kurze Geschichten für den Anfang (Dez 2026) ----------
+
+@story s13 | 1 | Neu im Kurs | 🧑‍🏫 | h1u4
+X 李明 [Lǐ Míng] | Li Ming (Name)
+X 王 [Wáng] | Wang (Familienname)
+S 你 好 ！ 我 叫 李明 ， 我 是 学生 。 = Hallo! Ich heiße Li Ming, ich bin Student.
+S 我 十 九 岁 ， 我 是 中国 人 。 = Ich bin neunzehn Jahre alt, ich bin Chinese.
+S 我 的 老师 姓 王 ， 她 是 德国 人 。 = Meine Lehrerin heißt Wang mit Familiennamen, sie ist Deutsche.
+S 王 老师 很 好 ， 我们 都 很 爱 她 。 = Lehrerin Wang ist sehr nett, wir mögen sie alle sehr.
+S 我们 有 十 二 个 同学 。 = Wir haben zwölf Mitschüler.
+S 他们 都 是 我 的 朋友 。 = Sie sind alle meine Freunde.
+S 认识 你们 ， 我 很 高兴 ！ = Ich freue mich, euch kennenzulernen!
+Q Wie alt ist Li Ming? | 19 | 12 | 29
+Q Woher kommt die Lehrerin? | aus Deutschland | aus China | aus Peking
+Q Wie viele Mitschüler hat Li Ming? | zwölf | zwei | zehn
+
+@story s14 | 1 | Was trinkst du? | 🍵 | h1u5
+X 小月 [Xiǎo Yuè] | Xiaoyue (Name)
+S 小月 ， 你 喝 什么 ？ = Xiaoyue, was trinkst du?
+S 我 想 喝 茶 ， 你 呢 ？ = Ich möchte Tee trinken, und du?
+S 我 不 喜欢 喝 茶 ， 我 喝 水 。 = Ich trinke nicht gern Tee, ich trinke Wasser.
+S 你 吃 米饭 吗 ？ = Isst du Reis?
+S 我 不 吃 米饭 ， 我 想 吃 苹果 。 = Ich esse keinen Reis, ich möchte einen Apfel essen.
+S 饭馆 的 菜 很 好 ， 我们 都 很 喜欢 。 = Das Essen im Restaurant ist gut, uns beiden gefällt es sehr.
+Q Was möchte Xiaoyue trinken? | Tee | Wasser | Kaffee
+Q Was möchte die andere Person essen? | einen Apfel | Reis | Fleisch
+Q Wie ist das Essen im Restaurant? | gut | zu teuer | zu kalt
+
+@story s15 | 1 | Mein Sonntag | 🕰️ | h1u6
+S 今天 是 星期 日 。 = Heute ist Sonntag.
+S 上午 十 点 ， 我 和 妈妈 喝 茶 。 = Um zehn Uhr vormittags trinke ich mit Mama Tee.
+S 中午 十 二 点 ， 我们 吃 米饭 和 菜 。 = Um zwölf Uhr mittags essen wir Reis und Gemüse.
+S 下午 我 和 朋友 喝 茶 ， 吃 水果 。 = Nachmittags trinke ich mit einem Freund Tee und esse Obst.
+S 明天 是 星期 一 ， 我 不 想 去 学校 ！ = Morgen ist Montag, ich will nicht in die Schule!
+Q Welcher Tag ist heute? | Sonntag | Montag | Samstag
+Q Was machen sie um zwölf Uhr? | Sie essen Reis und Gemüse. | Sie trinken Tee. | Sie gehen zur Schule.
+Q Mit wem trinkt die Person am Nachmittag Tee? | mit einem Freund | mit der Lehrerin | mit dem Vater
+
+@story s16 | 1 | Ich lerne Chinesisch | ✍️ | h1u9
+X 大卫 [Dà Wèi] | David (Name)
+S 我 叫 大卫 ， 我 是 德国 人 。 = Ich heiße David, ich bin Deutscher.
+S 我 在 北京 工作 ， 也 学习 汉语 。 = Ich arbeite in Peking und lerne auch Chinesisch.
+S 我 会 说 汉语 ， 不 会 写 汉字 。 = Ich kann Chinesisch sprechen, aber keine Schriftzeichen schreiben.
+S 我 很 喜欢 在 家 看 中国 电影 。 = Ich sehe sehr gern zu Hause chinesische Filme.
+S 我 的 中国 朋友 说 ： “ 你 的 汉语 很 好 ！ ” = Meine chinesischen Freunde sagen: „Dein Chinesisch ist sehr gut!“
+Q Wo arbeitet David? | in Peking | in Deutschland | in einer Schule
+Q Was kann David noch nicht? | Schriftzeichen schreiben | Chinesisch sprechen | Filme sehen
+Q Was macht David gern zu Hause? | chinesische Filme sehen | Schriftzeichen schreiben | Tee trinken
+
+@story s17 | 1 | Ein kalter Tag | 🌧️ | h1u10
+S 今天 天气 怎么样 ？ = Wie ist das Wetter heute?
+S 今天 很 冷 ， 下雨 了 。 = Heute ist es sehr kalt, es regnet.
+S 我 不 想 去 学校 ， 我 想 在 家 睡觉 。 = Ich will nicht zur Schule, ich will zu Hause schlafen.
+S 妈妈 说 ： “ 你 坐 出租车 去 。 ” = Mama sagt: „Nimm ein Taxi.“
+S 在 出租车 里 ， 我 打电话 。 = Im Taxi telefoniere ich.
+S 喂 ， 你 在 哪儿 ？ 我 在 学校 前面 ！ = Hallo, wo bist du? Ich bin vor der Schule!
+Q Wie ist das Wetter? | kalt und regnerisch | heiß | sonnig
+Q Wie fährt die Person zur Schule? | mit dem Taxi | mit dem Zug | zu Fuß
+Q Was macht die Person im Taxi? | Sie telefoniert. | Sie schläft. | Sie liest ein Buch.
+
+@story s18 | 2 | Frühstück im Café | ☕ | h2u3
+S 早上 八 点 ， 我 和 姐姐 去 一 个 小 饭馆 。 = Um acht Uhr morgens gehen meine ältere Schwester und ich in ein kleines Lokal.
+S 服务员 问 ： “ 你们 要 什么 ？ ” = Die Bedienung fragt: „Was möchtet ihr?“
+S 姐姐 要 一 杯 咖啡 和 两 个 鸡蛋 。 = Meine Schwester möchte einen Kaffee und zwei Eier.
+S 我 不 喝 咖啡 ， 我 要 一 杯 牛奶 。 = Ich trinke keinen Kaffee, ich möchte ein Glas Milch.
+S 鸡蛋 很 好吃 ， 我们 还 要 了 一 些 西瓜 。 = Die Eier sind sehr lecker, wir bestellen noch etwas Wassermelone.
+S 姐姐 给 了 三 十 五 元 。 = Meine Schwester hat 35 Yuan bezahlt.
+Q Was trinkt die ältere Schwester? | Kaffee | Milch | Tee
+Q Was bestellen sie noch dazu? | Wassermelone | Fisch | Reis
+Q Wer bezahlt? | die ältere Schwester | der Erzähler | die Bedienung
+
+@story s19 | 2 | Wo ist der Bahnhof? | 🧭 | h2u5
+S 对不起 ， 火车站 怎么 走 ？ = Entschuldigung, wie komme ich zum Bahnhof?
+S 从 这儿 向 前 走 ， 再 向 左边 走 。 = Von hier geradeaus und dann nach links.
+S 火车站 离 这儿 远 吗 ？ = Ist der Bahnhof weit von hier?
+S 不 太 远 ， 走 路 十 分钟 就 到 了 。 = Nicht sehr weit, zu Fuß sind es nur zehn Minuten.
+S 你 也 能 坐 公共汽车 ， 就 在 旁边 。 = Du kannst auch den Bus nehmen, er fährt gleich hier nebenan.
+S 谢谢 你 ！ — 不客气 ！ = Danke dir! – Gern geschehen!
+Q Wohin will die Person? | zum Bahnhof | zum Flughafen | ins Krankenhaus
+Q Wie lange dauert es zu Fuß? | zehn Minuten | eine Stunde | zwei Minuten
+Q Wo fährt der Bus ab? | gleich nebenan | hinter dem Bahnhof | sehr weit weg
+
+@story s20 | 2 | Urlaub im Schnee | ❄️ | h2u8
+S 去年 冬天 ， 我 和 丈夫 去 北京 旅游 。 = Letzten Winter sind mein Mann und ich nach Peking gereist.
+S 我们 坐 飞机 去 ， 飞机 票 不 太 贵 。 = Wir sind geflogen, die Flugtickets waren nicht so teuer.
+S 第一 天 是 晴 天 ， 我们 走 了 很 多 路 。 = Der erste Tag war sonnig, wir sind viel zu Fuß gegangen.
+S 星期 二 下 雪 了 ， 外面 很 冷 。 = Am Dienstag hat es geschneit, draußen war es sehr kalt.
+S 我们 在 房间 里 休息 ， 看 报纸 ， 喝 茶 。 = Wir haben uns im Zimmer ausgeruht, Zeitung gelesen und Tee getrunken.
+S 晚上 ， 我 丈夫 找 不 到 他 的 手机 了 ！ = Am Abend konnte mein Mann sein Handy nicht finden!
+S 手机 在 他 的 衣服 里 。 我们 笑 了 很 长 时间 。 = Das Handy war in seiner Kleidung. Wir haben lange gelacht.
+Q Wie sind sie nach Peking gereist? | mit dem Flugzeug | mit dem Zug | mit dem Bus
+Q Wie war das Wetter am Dienstag? | Es hat geschneit. | Es war sonnig. | Es war heiß.
+Q Wo war das Handy? | in seiner Kleidung | im Hotelzimmer | im Flugzeug
