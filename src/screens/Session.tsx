@@ -439,6 +439,8 @@ function ExerciseView(props: ExProps) {
 }
 
 // ---------- Erklärkarten ----------
+/** Hörbeispiel für den neutralen Ton: im zweiten „ma“ von 妈妈 */
+const NEUTRAL_EXAMPLE = '妈妈';
 const MA: [number, string, string][] = [
   [1, '妈', 'Mama'],
   [2, '麻', 'Hanf'],
@@ -516,13 +518,14 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
               <Icon name="speaker" size={16} />
             </button>
           ))}
-          <div className="tip-tone t5">
+          <button className="tip-tone t5" onClick={() => void speak(NEUTRAL_EXAMPLE)}>
             <ToneGlyph t={5} />
             <span>
-              <strong>Neutral</strong>
-              <span className="tiny block">kurz und leicht, ohne Betonung (z. B. 吗 ma)</span>
+              <strong>Neutral: 妈妈 māma</strong>
+              <span className="tiny block">kurz und leicht, ohne Betonung – hör auf das zweite „ma“</span>
             </span>
-          </div>
+            <Icon name="speaker" size={16} />
+          </button>
         </div>
         <p className="small">
           <strong>So geht die Aufgabe:</strong> Hör das Wort an und tippe für jede Silbe das passende Ton-Symbol an. Bei Unsicherheit: 🐢 spielt es langsam ab.
@@ -1423,13 +1426,14 @@ function TypeEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercis
               <Icon name="speaker" size={16} />
             </button>
           ))}
-          <div className="tip-tone t5">
+          <button type="button" className="tip-tone t5" onClick={() => void speak(NEUTRAL_EXAMPLE)}>
             <ToneGlyph t={5} />
             <span>
-              <strong>5 (oder nichts) = ma</strong>
-              <span className="tiny block">{TONE_HELP[5]}</span>
+              <strong>5 (oder nichts) = ma, z. B. 妈妈 mā·ma</strong>
+              <span className="tiny block">{TONE_HELP[5]} – hör auf das zweite „ma“</span>
             </span>
-          </div>
+            <Icon name="speaker" size={16} />
+          </button>
         </div>
         <p className="small muted">Tipp: In der Lösung siehst du die Töne auch an der Farbe der Silben. Für ü tippst du v (nv3 = nǚ).</p>
       </details>
