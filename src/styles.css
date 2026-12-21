@@ -238,8 +238,8 @@ p {
   padding-bottom: env(safe-area-inset-bottom);
   display: flex;
   justify-content: space-around;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  backdrop-filter: blur(10px);
+  /* ohne backdrop-filter: Weichzeichnen kostet bei jedem Scrollen GPU-Zeit, bei 92 % Deckkraft sieht man es kaum */
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
   border-top: 1px solid var(--line);
   z-index: 20;
 }
@@ -2959,8 +2959,8 @@ ul.plain li {
 .sky-close {
   pointer-events: auto;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(20, 22, 45, 0.6);
-  backdrop-filter: blur(6px);
+  /* kein backdrop-filter über dem animierten Himmel: das müsste jedes Bild neu weichzeichnen */
+  background: rgba(20, 22, 45, 0.82);
   color: inherit;
   border-radius: 999px;
   display: inline-flex;
@@ -2999,8 +2999,7 @@ ul.plain li {
   max-width: 360px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: rgba(16, 18, 38, 0.78);
-  backdrop-filter: blur(10px);
+  background: rgba(16, 18, 38, 0.92);
   border: 1px solid rgba(255, 220, 160, 0.25);
   display: flex;
   flex-direction: column;

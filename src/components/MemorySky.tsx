@@ -306,11 +306,13 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
     let lastFrame = 0;
     let lastInput = 0;
 
+    /** Nach so langer Ruhe bleibt das Bild stehen, bis man den Himmel wieder anfasst (spart Akku) */
+    const sleepAfter = full ? 60000 : 15000;
     const draw = (ms: number) => {
       raf = requestAnimationFrame(draw);
       const active = ms - lastInput < 1500 || ms - t0 < 6000;
-      // im Ruhezustand reichen 30 Bilder pro Sekunde
-      if (!active && ms - lastFrame < 31) return;
+      // im Ruhezustand reichen 20 Bilder pro Sekunde für die langsame Drehung
+      if (!active && ms - lastFrame < 48) return;
       const dt = Math.min(0.05, (ms - (lastFrame || ms)) / 1000);
       lastFrame = ms;
       const t = (ms - t0) / 1000;
@@ -391,6 +393,7 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
         const loc = A(pProg, nm);
         if (loc >= 0) gl.disableVertexAttribArray(loc);
       }
+      if (!dragging && ms - lastInput > sleepAfter && ms - t0 > sleepAfter) stop();
     };
     const start = () => {
       if (!raf && visible && !document.hidden) {
@@ -424,6 +427,8 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
     let pinch = 0;
     const select = (i: number) => {
       selRef.current = i;
+      lastInput = performance.now();
+      start();
       if (i < 0) {
         hiCount = 0;
         Object.assign(goal, { dist: baseDist, tx: 0, ty: 0, tz: 0, yaw: NaN, pitch: NaN });
@@ -488,6 +493,7 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
     const onDown = (e: PointerEvent) => {
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       lastInput = performance.now();
+      start();
       if (pointers.size === 1) {
         downAt = { x: e.clientX, y: e.clientY, t: performance.now() };
         dragging = true;
@@ -534,6 +540,7 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
       if (!full) return;
       e.preventDefault();
       lastInput = performance.now();
+      start();
       goal.dist = Math.max(1.2, Math.min(8, goal.dist * Math.exp(e.deltaY * 0.001)));
     };
     const onTilt = (e: DeviceOrientationEvent) => {
@@ -546,7 +553,8 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
     canvas.addEventListener('wheel', onWheel, { passive: false });
-    window.addEventListener('deviceorientation', onTilt);
+    // Neigen nur im Vollbild: der Lagesensor kostet sonst auf der Startseite dauerhaft Strom
+    if (full && !still) window.addEventListener('deviceorientation', onTilt);
     (canvas as unknown as { __select?: (i: number) => void }).__select = select;
     start();
 
