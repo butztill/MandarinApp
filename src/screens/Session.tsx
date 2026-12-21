@@ -70,6 +70,10 @@ function prepareQueue(spec: SessionSpec): SectionedExercise[] {
 }
 
 // ---------------------------------------------------------------------------
+/** Aufgaben mit einer einzigen Auswahl: Antippen genügt */
+const QUICK_KINDS = new Set(['mc', 'question', 'measure', 'bquiz', 'fill']);
+const AUTO_NEXT_MS = 1300;
+
 export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit: () => void; onRestart?: () => void }) {
   const [queue, setQueue] = useState<QueueItem[]>(() =>
     prepareQueue(spec).map((ex, i) => ({ ex, retry: false, tries: 0, key: i })),
@@ -214,6 +218,19 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
     handleResult(checkFn.current());
   };
 
+  // Schnell antworten: Bei Auswahlaufgaben prüft schon das Antippen, und Richtiges geht von selbst weiter
+  const quick = getState().settings.quickAnswer !== false && !!item && QUICK_KINDS.has(item.ex.kind);
+  useEffect(() => {
+    if (quick && ready && !result && checkFn.current) handleResult(checkFn.current());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+  const autoNext = quick && !!result && result.correct && !result.ungraded && spec.kind !== 'exam';
+  useEffect(() => {
+    if (!autoNext) return;
+    const t = setTimeout(next, AUTO_NEXT_MS);
+    return () => clearTimeout(t);
+  }, [autoNext, next]);
+
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key === 'Enter' && !(e.target instanceof HTMLInputElement && !result)) {
@@ -287,7 +304,12 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
           </button>
         )}
         {(!selfManaged || result) && (
-          <button className={`btn btn-primary btn-block ${result && !result.correct ? 'btn-danger' : ''}`} disabled={!result && !ready} onClick={onCheck}>
+          <button
+            className={`btn btn-primary btn-block ${result && !result.correct ? 'btn-danger' : ''} ${autoNext ? 'auto-next' : ''}`}
+            style={autoNext ? { ['--auto-ms' as string]: `${AUTO_NEXT_MS}ms` } : undefined}
+            disabled={!result && !ready}
+            onClick={onCheck}
+          >
             {result ? 'Weiter' : ex.kind === 'guess' ? 'Auflösen' : ex.kind === 'intro' || ex.kind === 'tip' || ex.kind === 'newwords' || ex.kind === 'baustein' ? 'Verstanden' : 'Prüfen'}
           </button>
         )}

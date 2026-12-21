@@ -295,6 +295,7 @@ export function SettingsScreen() {
             ))}
           </div>
         </div>
+        <Toggle label="Schnell antworten" desc="Bei Auswahlaufgaben prüft schon das Antippen, richtige Antworten gehen von selbst weiter" value={st.quickAnswer !== false} onChange={(v) => set({ quickAnswer: v })} />
         <Toggle label="Schreibübungen" desc="Schriftzeichen mit dem Finger nachschreiben" value={st.writingExercises} onChange={(v) => set({ writingExercises: v })} />
         {st.writingExercises && (
           <Toggle

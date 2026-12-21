@@ -127,15 +127,6 @@ export function LearnScreen() {
         </button>
       )}
 
-      {!started && (
-        <button className="banner card banner-alt" onClick={() => navigate('/pinyin')}>
-          <span className="banner-emoji">🎵</span>
-          <span>
-            <strong>Neu hier?</strong> Starte mit den Tönen & der Aussprache (Pinyin).
-          </span>
-          <Icon name="chev" />
-        </button>
-      )}
 
       <h3 className="section-title course-title">Dein Kurs</h3>
       {LEVELS.map((lvl) => {
@@ -241,6 +232,8 @@ export function UnitScreen({ id }: { id: string }) {
   const unlocked = unitUnlocked(state, unit);
   const ui = getUnitIndex(unit.id);
   const prevUnit = UNITS[ui - 1];
+  const nxt = nextItem(state);
+  const nextId = nxt?.unit.id === unit.id ? nxt.item.id : null;
   return (
     <div className="screen">
       <Header title={`${lvl.title} · Einheit ${lvl.units.indexOf(unit.id) + 1}`} onBack={() => navigate('/')} />
@@ -271,12 +264,15 @@ export function UnitScreen({ id }: { id: string }) {
           const done = isDone(state, it.id);
           const lesson = it.kind === 'lesson' ? unit.lessons.find((l) => l.id === it.id) || null : null;
           return (
-            <button key={it.id} className={`item card ${open ? '' : 'locked'} ${done ? 'done' : ''}`} disabled={!open} onClick={() => navigate(itemRoute(unit.id, it))}>
+            <button key={it.id} className={`item card ${open ? '' : 'locked'} ${done ? 'done' : ''} ${it.id === nextId ? 'is-next' : ''}`} style={{ ['--lc' as string]: lvl.color }} disabled={!open} onClick={() => navigate(itemRoute(unit.id, it))}>
               <span className="item-icon" style={{ background: done ? lvl.color : undefined }}>
                 {open ? <Icon name={done ? 'check' : KIND_ICON[it.kind]} /> : <Icon name="lock" />}
               </span>
               <span className="item-text">
-                <span className="item-title">{it.label}</span>
+                <span className="item-title">
+                  {it.label}
+                  {it.id === nextId && <span className="next-badge">Als Nächstes</span>}
+                </span>
                 <span className="small muted">
                   {it.kind === 'basics'
                     ? 'Was ist Pinyin? Wie funktionieren die vier Töne?'

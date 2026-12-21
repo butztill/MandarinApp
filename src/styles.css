@@ -3193,3 +3193,42 @@ button.level-head {
   gap: 10px;
   text-align: left;
 }
+/* Richtige Antwort geht von selbst weiter: Balken läuft durch den Knopf */
+.btn.auto-next {
+  position: relative;
+  overflow: hidden;
+}
+.btn.auto-next::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.55);
+  transform-origin: left;
+  animation: auto-next var(--auto-ms, 1.3s) linear forwards;
+}
+@keyframes auto-next {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.item.is-next {
+  border: 2px solid var(--lc, var(--accent));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--lc, var(--accent)) 18%, transparent);
+}
+.next-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--lc, var(--accent));
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  vertical-align: 2px;
+}

@@ -56,6 +56,8 @@ export interface Settings {
   expSeed: string;
   /** Gedächtnis-Himmel (3D) auf der Startseite */
   homeSky: boolean;
+  /** Auswahlaufgaben: Antippen prüft sofort, richtige Antworten gehen von selbst weiter */
+  quickAnswer: boolean;
   /** Tägliche Wort-Erinnerung (Android) */
   reminder: boolean;
   reminderHour: number;
@@ -138,6 +140,7 @@ export const DEFAULT_SETTINGS: Settings = {
   experiment: false,
   expSeed: '',
   homeSky: true,
+  quickAnswer: true,
   duelName: '',
   reminder: false,
   reminderHour: 18,
