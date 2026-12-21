@@ -1,4 +1,4 @@
-name: Apps bauen (Android + Linux)
+name: Apps bauen (Android, Linux, Windows)
 
 on:
   push:
@@ -69,6 +69,8 @@ jobs:
 
             **Linux (PC):** Die `.AppImage` herunterladen, ausführbar machen (`chmod +x HanziWeg-*.AppImage` oder Rechtsklick → Eigenschaften → „Als Programm ausführen“) und doppelklicken. Eine chinesische Stimme ist eingebaut. Falls sie nicht startet: Paket `libfuse2` installieren (Ubuntu: `sudo apt install libfuse2t64`).
 
+            **Windows (PC):** `HanziWeg-Setup-*.exe` herunterladen und ausführen. Da das Programm nicht signiert ist, warnt Windows („Der Computer wurde durch Windows geschützt“) → „Weitere Informationen“ → „Trotzdem ausführen“. Eine chinesische Stimme ist eingebaut.
+
             **Synchronisieren:** In beiden Apps unter Einstellungen → Synchronisierung denselben GitHub-Token eintragen.
 
   linux:
@@ -112,3 +114,48 @@ jobs:
         with:
           tag_name: v1.${{ github.run_number }}
           files: desktop/release/*.AppImage
+
+  windows:
+    needs: apk
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+
+      - name: Web-App bauen
+        shell: bash
+        run: |
+          npm ci
+          npm run build
+
+      - name: Offline-Stimme laden
+        shell: bash
+        run: desktop/fetch-voice.sh
+
+      - name: Windows-Installer bauen
+        shell: bash
+        working-directory: desktop
+        run: |
+          npm ci
+          npm run prepare-app
+          npx electron-builder --win nsis --x64 --publish never -c.extraMetadata.version=1.${{ github.run_number }}.0
+          ls -la release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HanziWeg-Windows
+          path: desktop/release/*.exe
+
+      - name: Zum Release hinzufügen
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          files: desktop/release/*.exe
