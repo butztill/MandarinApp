@@ -611,7 +611,7 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
       </div>
       {!lit && !sel && <div className="sky-hint">Jedes Zeichen, das du lernst, wird hier ein Stern. Die roten Laternen sind deine nächste Lektion.</div>}
       {due > 0 && !sel && (
-        <button className="sky-refresh" onClick={() => navigate('/learn/review')}>
+        <button className="sky-refresh" onClick={() => navigate('/learn/today')}>
           <Icon name="refresh" size={16} /> {due} auffrischen
         </button>
       )}

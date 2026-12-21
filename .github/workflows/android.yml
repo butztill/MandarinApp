@@ -29,9 +29,10 @@ jobs:
           java-version: 21
           cache: gradle
 
-      - name: Web-App bauen
+      - name: Web-App bauen und testen
         run: |
           npm ci
+          npm test
           npm run build
 
       - name: Android-Projekt aktualisieren
