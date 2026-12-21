@@ -43,12 +43,32 @@ Sie läuft als installierbare Web-App (PWA) auf Android, iPhone, Tablet und PC.
 
 Bei jedem Push auf `main` baut GitHub Actions automatisch eine Android-App (`.github/workflows/android.yml`) und veröffentlicht sie unter **Releases**.
 
-1. Auf dem Handy bei GitHub anmelden (Browser oder GitHub-App) und im Repository **Releases** öffnen.
+1. Auf dem Handy im Repository **Releases** öffnen (keine Anmeldung nötig).
 2. Die neueste Datei `HanziWeg-1.x.apk` herunterladen und öffnen.
 3. Android fragt beim ersten Mal, ob die App (Browser/Dateien) „unbekannte Apps installieren“ darf → **erlauben** → **Installieren**.
 4. **Updates:** neue APK einfach über die alte installieren – der Lernfortschritt bleibt erhalten (alle Versionen sind mit demselben Schlüssel signiert).
+   *Einmalige Ausnahme:* Versionen bis 1.15 wurden mit einem alten Schlüssel signiert. Wer so eine Version hat, synchronisiert vorher (oder exportiert eine Sicherung), deinstalliert die alte App einmal und installiert dann die neue.
 
 Die App enthält alle Inhalte und funktioniert komplett offline. Vorlesen nutzt die Android-Sprachausgabe (siehe unten).
+
+### Signierschlüssel (für den automatischen Build)
+
+Der Schlüssel liegt **nicht** im Repository, sondern in den Repo-Secrets (Settings → Secrets and variables → Actions). Einmalig anlegen:
+
+```bash
+keytool -genkeypair -v -keystore hanziweg-release.keystore -alias hanziweg \
+  -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 hanziweg-release.keystore   # macOS: base64 -i hanziweg-release.keystore
+```
+
+| Secret | Inhalt |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | Ausgabe von `base64` oben |
+| `ANDROID_KEYSTORE_PASSWORD` | Passwort des Keystores |
+| `ANDROID_KEY_PASSWORD` | Passwort des Schlüssels (optional, sonst wie oben) |
+| `ANDROID_KEY_ALIAS` | `hanziweg` (optional) |
+
+Die Keystore-Datei gut sichern (z. B. Passwortmanager): Geht sie verloren, lassen sich Updates nicht mehr über die alte App installieren. Lokal ohne diese Variablen entsteht eine unsignierte APK.
 
 ### Alternativ: als Web-App
 
@@ -109,10 +129,15 @@ Bedeutungen einzelner Zeichen stehen in `content/chars-de.txt` (`字 = Bedeutung
 
 `npm run data` (läuft automatisch bei `dev`/`build`) prüft alle Sätze (unbekannte Wörter, Reihenfolge), erzeugt Pinyin mit Tonsandhi, bildet die Lektionen und bündelt die Strichfolgen-Daten.
 
+## Lizenz
+
+Code und selbst erstellte Kursinhalte: [MIT](LICENSE). Ausgenommen sind die unten genannten Daten mit eigener Lizenz – insbesondere die Silben-Audios und die Stimme (nur nicht-kommerziell).
+
 ## Lizenzen der Daten
 
 * HSK-Wortliste, Zählwörter und Radikale: [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT) – siehe `vendor/`
-* Strichfolgen: [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data) / Make Me a Hanzi (Arphic Public License) – siehe `public/strokes/LICENSE-ARPHICPL.txt`
+* Englische Bedeutungen im Wörterbuch (aus dieser Liste): [CC-CEDICT](https://cc-cedict.org/wiki/) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/))
+* Strichfolgen und Zeichen im App-Symbol: [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data) / Make Me a Hanzi (Arphic Public License) – siehe `public/strokes/LICENSE-ARPHICPL.txt` (wird bei `npm run data` erzeugt)
 * Pinyin-Hilfe beim Build: [pinyin-pro](https://github.com/zh-lx/pinyin-pro) (MIT)
 * Deutsche Übersetzungen, Sätze, Dialoge und Grammatik: für dieses Projekt erstellt
 * Stimme der Linux-App und Silben in `public/syl/`: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0), Modell „matcha-icefall-zh-baker“, trainiert auf dem Databaker-Korpus (nur nicht-kommerzielle Nutzung). Die Silben sind daraus erzeugt und per Praat/parselmouth (GPL) im Tonverlauf korrigiert, siehe `scripts/syllables/`.

@@ -18,21 +18,25 @@ android {
         }
     }
     signingConfigs {
-        // Fester Schlüssel für diese privat verteilte App: so lassen sich neue Versionen
-        // über die alte installieren, ohne dass der Lernfortschritt verloren geht.
-        hanziweg {
-            storeFile file('hanziweg.keystore')
-            storePassword 'hanziweg-app'
-            keyAlias 'hanziweg'
-            keyPassword 'hanziweg-app'
+        // Signierschlüssel kommt NICHT aus dem Repo, sondern aus Umgebungsvariablen
+        // (in GitHub Actions aus den Repo-Secrets, siehe .github/workflows/android.yml).
+        // Immer derselbe Schlüssel → neue Versionen lassen sich über die alte installieren.
+        def ksPath = System.getenv("ANDROID_KEYSTORE_PATH")
+        if (ksPath) {
+            release {
+                storeFile file(ksPath)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS") ?: "hanziweg"
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD") ?: System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            }
         }
     }
     buildTypes {
-        debug {
-            signingConfig signingConfigs.hanziweg
-        }
         release {
-            signingConfig signingConfigs.hanziweg
+            // Ohne Schlüssel (z. B. lokal) entsteht eine unsignierte APK.
+            if (signingConfigs.findByName("release")) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

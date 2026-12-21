@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Hànzì Weg – Chinesisch lernen (HSK 1–4)",
   "author": "Hanzi Weg",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": true,
   "main": "main.cjs",
   "scripts": {

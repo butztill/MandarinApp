@@ -5,3 +5,7 @@ src/data/generated/
 public/strokes/
 *.log
 graphify-out/
+
+# Signierschlüssel nie einchecken
+*.keystore
+*.jks
