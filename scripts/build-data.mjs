@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 // Baut aus content/*.txt + vendor/hsk2-words.json die App-Daten.
 // Aufruf: node scripts/build-data.mjs [--strict]
 import fs from 'node:fs';
@@ -6,7 +7,7 @@ import { createRequire } from 'node:module';
 import { pinyin } from 'pinyin-pro';
 
 const require = createRequire(import.meta.url);
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'src/data/generated');
 const STROKES_OUT = path.join(ROOT, 'public/strokes');
 const strict = process.argv.includes('--strict');
