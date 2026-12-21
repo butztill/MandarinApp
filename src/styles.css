@@ -3232,3 +3232,79 @@ button.level-head {
   font-weight: 700;
   vertical-align: 2px;
 }
+
+/* ---------- Heute-Knopf, Zeitbudget, gestufte Hilfe ---------- */
+.today-card.today-finished {
+  border-color: var(--line-strong);
+  background: var(--surface);
+}
+.today-card.today-finished .hero-icon {
+  color: var(--ok, #2e9d5b);
+  font-weight: 800;
+}
+.course-shortcut {
+  display: block;
+  margin: -4px auto 4px;
+  text-align: center;
+}
+.today-done .today-more {
+  max-width: 420px;
+  text-align: left;
+  margin: 8px 0 12px;
+}
+.help-ex .ex-kicker {
+  color: var(--accent);
+}
+.help-note {
+  margin: 10px 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+.help-own {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.help-input {
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+.conf-card {
+  margin-top: 12px;
+}
+.conf-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-around;
+  gap: 8px;
+  margin-top: 8px;
+}
+.conf-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  flex: 1;
+}
+.conf-hz {
+  font-size: 2.2rem;
+}
+.conf-diff {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.conf-vs {
+  font-size: 1.6rem;
+  color: var(--muted);
+}

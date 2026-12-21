@@ -63,6 +63,8 @@ export interface Settings {
   reminderHour: number;
   /** Name, der beim Freund-Duell angezeigt wird */
   duelName: string;
+  /** Lernzeit pro Tag in Minuten: daraus ergeben sich Wiederholungs-Deckel und Zahl neuer Wörter */
+  minutesPerDay: number;
 }
 
 export interface LessonRecord {
@@ -106,9 +108,21 @@ export interface AppState {
   lensTexts?: Record<string, { text: string; at: number }>;
   /** Freund-Duelle, nach Wortsatz */
   duels?: Record<string, import('./duel').DuelRecord>;
+  /** Bewertungsverlauf: [Zeit, Wort, Note 0–3, Antwortzeit ms (−1 = unbekannt), Übungsart] */
+  revlog?: RevEntry[];
+  /** letzte Antwortzeiten richtiger Antworten je Übungsart (ms), für die stille Bewertung */
+  rtSamples?: Record<string, number[]>;
+  /** Sekunden pro neuem Wort in Lektionen (gleitender Mittelwert) */
+  paceNew?: number;
+  /** Verwechslungen: Wort → falsch gewähltes Wort → Anzahl */
+  confusions?: Record<string, Record<string, number>>;
+  /** eigene Eselsbrücken zu Wörtern */
+  notes?: Record<string, string>;
   /** Datenmigrationen */
   migrations: Record<string, boolean>;
 }
+
+export type RevEntry = [number, string, number, number, string];
 
 export interface MistakeEntry {
   tokens: string[];
@@ -144,6 +158,7 @@ export const DEFAULT_SETTINGS: Settings = {
   duelName: '',
   reminder: false,
   reminderHour: 18,
+  minutesPerDay: 15,
 };
 
 const KEY = 'hanzi-weg-state-v1';

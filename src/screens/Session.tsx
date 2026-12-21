@@ -10,9 +10,10 @@ import { CharParts, hasParts } from '../components/CharParts';
 import { speak, speakSyllable, hasSyllable, onSpeaking, stopSpeaking, getRecognition, recognizeOnce, ttsSupported } from '../lib/tts';
 import { playSound, vibrate } from '../lib/sound';
 import { recordCheck } from '../lib/experiment';
-import { recordAnswer, introduceWords, settleWord } from '../lib/srs';
+import { recordAnswer, introduceWords, settleWord, confusedWith, pauseWord } from '../lib/srs';
 import { addXp, markLesson, setState, useSettings, getState, markToday, addMistake, resolveMistake, pauseListening, pauseSpeaking, markTipSeen, markGlossSeen, markCharsSeen, writtenLevel, setWrittenLevel } from '../lib/store';
 import { applyPlacement } from '../lib/progress';
+import { navigate } from '../lib/router';
 import { evaluateAchievements, type Achievement } from '../lib/achievements';
 import { checkPinyin, TONE_NAMES, stripTones, toneOf, applyTone, splitSyllables, numericToMarks, TONE_COLORS } from '../lib/pinyin';
 
@@ -25,6 +26,8 @@ export interface Result {
   skipFeedback?: boolean;
   ungraded?: boolean;
   speakText?: string;
+  /** bei falscher Auswahl: das gewählte Wort (für „nicht verwechseln“) */
+  picked?: string;
 }
 
 interface ExProps<E extends Exercise = Exercise> {
@@ -91,8 +94,23 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
   const stats = useRef({ graded: 0, firstCorrect: 0, answers: 0, correct: 0, combo: 0, maxCombo: 0 });
   const start = useRef(Date.now());
   const recorded = useRef(new Set<string>());
+  const helped = useRef(new Set<string>());
+  // Antwortzeit: ab Anzeige der Aufgabe; war die App zwischendurch im Hintergrund, zählt sie nicht
+  const shownAt = useRef(Date.now());
+  const wasHidden = useRef(false);
 
   const item = queue[pos];
+  useEffect(() => {
+    shownAt.current = Date.now();
+    wasHidden.current = document.hidden;
+  }, [item?.key]);
+  useEffect(() => {
+    const h = () => {
+      if (document.hidden) wasHidden.current = true;
+    };
+    document.addEventListener('visibilitychange', h);
+    return () => document.removeEventListener('visibilitychange', h);
+  }, []);
   const total = queue.length;
 
   const registerCheck = useCallback((fn: (() => Result) | null) => {
@@ -115,6 +133,9 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
       const noSpeak = (getState().speakPausedUntil || 0) > start.current;
       const arms = Object.fromEntries(Object.entries(spec.arms || {}).map(([w, x]) => [w, noSpeak ? { ...x, say: undefined } : x]));
       introduceWords(spec.introduce, arms);
+      // Tempo für das Zeitbudget: Sekunden pro neuem Wort (gleitender Mittelwert)
+      const per = seconds / Math.max(1, spec.introduce.length);
+      if (per > 5 && per < 600) setState((s) => ({ ...s, paceNew: s.paceNew ? Math.round(s.paceNew * 0.7 + per * 0.3) : Math.round(per) }));
     }
     if (spec.id && passed) {
       if (spec.kind === 'lesson') markLesson(spec.id, stars);
@@ -163,7 +184,7 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
     (r: Result) => {
       if (!item) return;
       const st = stats.current;
-      if (!r.ungraded && item.ex.kind !== 'intro' && item.ex.kind !== 'guess' && item.ex.kind !== 'tip' && item.ex.kind !== 'newwords') {
+      if (!r.ungraded && item.ex.kind !== 'intro' && item.ex.kind !== 'guess' && item.ex.kind !== 'tip' && item.ex.kind !== 'newwords' && item.ex.kind !== 'help') {
         st.answers++;
         if (r.correct) st.correct++;
         if (!item.retry) {
@@ -173,6 +194,10 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
         st.combo = r.correct ? st.combo + 1 : 0;
         st.maxCombo = Math.max(st.maxCombo, st.combo);
         // SRS: nur einmal pro Wort und Sitzung beim ersten Versuch zählen
+        const ms = wasHidden.current ? undefined : Date.now() - shownAt.current;
+        const exk0 = item.ex;
+        const kind = exk0.kind === 'mc' ? `mc:${exk0.mode}` : exk0.kind;
+        const helpFor: { word: string; level: number }[] = [];
         for (const w of exerciseWords(item.ex)) {
           const key = w;
           if (item.retry || recorded.current.has(key)) continue;
@@ -180,7 +205,13 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
           if (!getState().srs[w]) continue;
           recorded.current.add(key);
           if (spec.kind === 'check') recordCheck(w, r.correct);
-          recordAnswer(w, r.correct);
+          recordAnswer(w, r.correct, { ms, kind, picked: r.picked });
+          // Gestufte Hilfe: ab dem zweiten Vergessen gibt es mehr Unterstützung
+          const lapses = getState().srs[w]?.lapses || 0;
+          if (!r.correct && lapses >= 2 && !helped.current.has(w) && spec.kind !== 'check' && spec.kind !== 'placement') {
+            helped.current.add(w);
+            helpFor.push({ word: w, level: Math.min(4, lapses) });
+          }
         }
         const exam = spec.kind === 'exam';
         if (exam) {
@@ -196,7 +227,15 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
         }
         // Abfragen, bis es einmal richtig war (mit Obergrenze, damit niemand festhängt)
         if (!r.correct && item.tries < MAX_RETRIES && !exam) {
-          setQueue((q) => [...q, { ex: item.ex, retry: true, tries: item.tries + 1, key: q.length + 1000 }]);
+          setQueue((q) => {
+            const out = [...q];
+            // Hilfekarte direkt nach der Rückmeldung
+            helpFor.forEach((h, i) => out.splice(pos + 1 + i, 0, { ex: { kind: 'help', word: h.word, level: h.level }, retry: false, tries: 0, key: q.length + 2000 + i }));
+            out.push({ ex: item.ex, retry: true, tries: item.tries + 1, key: q.length + 1000 });
+            // Ab dem dritten Vergessen: mehrmals mit Abstand abfragen (Nakata 2017: 5–7 Abrufe schlagen 1–3)
+            if (helpFor.some((h) => h.level >= 3)) out.push({ ex: item.ex, retry: true, tries: item.tries + 1, key: q.length + 3000 });
+            return out;
+          });
         }
         if (r.correct && item.retry) exerciseWords(item.ex).forEach(settleWord);
         playSound(r.correct ? 'correct' : 'wrong');
@@ -209,7 +248,7 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
       setResult(r);
       if (r.speakText && getState().settings.autoplay) void speak(r.speakText);
     },
-    [item, next, spec],
+    [item, next, spec, pos],
   );
 
   const onCheck = () => {
@@ -310,7 +349,7 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
             disabled={!result && !ready}
             onClick={onCheck}
           >
-            {result ? 'Weiter' : ex.kind === 'guess' ? 'Auflösen' : ex.kind === 'intro' || ex.kind === 'tip' || ex.kind === 'newwords' || ex.kind === 'baustein' ? 'Verstanden' : 'Prüfen'}
+            {result ? 'Weiter' : ex.kind === 'guess' ? 'Auflösen' : ex.kind === 'intro' || ex.kind === 'tip' || ex.kind === 'newwords' || ex.kind === 'baustein' || ex.kind === 'help' ? 'Verstanden' : 'Prüfen'}
           </button>
         )}
       </div>
@@ -429,6 +468,16 @@ function SessionDone({ spec, done, onExit, onRestart }: { spec: SessionSpec; don
           ))}
         </div>
       )}
+      {spec.flow === 'today' && !failed ? (
+        <div className="done-actions">
+          <button className="btn btn-block" onClick={onExit}>
+            Für heute aufhören
+          </button>
+          <button className="btn btn-primary btn-block" onClick={() => navigate('/learn/today', true)} autoFocus>
+            Weiter
+          </button>
+        </div>
+      ) : (
       <div className="done-actions">
         {(failed || spec.kind === 'practice' || spec.kind === 'review') && onRestart && (
           <button className="btn btn-block" onClick={onRestart}>
@@ -439,6 +488,7 @@ function SessionDone({ spec, done, onExit, onRestart }: { spec: SessionSpec; don
           Weiter
         </button>
       </div>
+      )}
     </div>
   );
 }
@@ -481,6 +531,8 @@ function ExerciseView(props: ExProps) {
       return <BausteinEx {...(props as ExProps<typeof ex>)} />;
     case 'bquiz':
       return <BQuizEx {...(props as ExProps<typeof ex>)} />;
+    case 'help':
+      return <HelpEx {...(props as ExProps<typeof ex>)} />;
   }
 }
 
@@ -1127,6 +1179,125 @@ function IntroEx({ ex, setReady, registerCheck }: ExProps<Extract<Exercise, { ki
   );
 }
 
+// ---------- Gestufte Hilfe für hartnäckige Wörter ----------
+const HELP_KICKER = ['', '', 'Zum 2. Mal vergessen: kleine Hilfe', 'Zum 3. Mal vergessen: genau hinsehen', 'Dieses Wort ist hartnäckig'];
+
+function HelpEx({ ex, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'help' }>>) {
+  const w = WORDS[ex.word];
+  const settings = useSettings();
+  const chars = [...w.h];
+  const example = EXAMPLES[w.id]?.[0];
+  const other = ex.level >= 3 ? confusedWith(w.id) : null;
+  const [note, setNote] = useState(() => getState().notes?.[w.id] || '');
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    setReady(true);
+    registerCheck(() => ({ correct: true, skipFeedback: true }));
+  }, [setReady, registerCheck]);
+  const saveNote = (v: string) => {
+    setNote(v);
+    setState((s) => {
+      const notes = { ...s.notes };
+      if (v.trim()) notes[w.id] = v;
+      else delete notes[w.id];
+      return { ...s, notes };
+    });
+  };
+  const savedNote = getState().notes?.[w.id];
+  return (
+    <div className="ex help-ex">
+      <div className="ex-kicker">🛟 {HELP_KICKER[ex.level] || HELP_KICKER[4]}</div>
+      <div className="intro-card card">
+        <div className="intro-top">
+          <div className="intro-hz hz" lang="zh-CN">
+            {w.h}
+          </div>
+          <div className="intro-audio">
+            <AudioButton text={w.h} size="lg" autoplay={settings.autoplay} />
+          </div>
+        </div>
+        <Pinyin p={w.p} className="intro-py" />
+        <div className="intro-gloss">{w.g}</div>
+        {ex.level < 4 && savedNote && (
+          <div className="help-note">
+            <span className="tiny muted">Deine Eselsbrücke</span>
+            <div>{savedNote}</div>
+          </div>
+        )}
+        <CharBreakdown word={w} />
+        {chars.some(hasParts) && <CharParts chars={chars} title="Bausteine & Merkhilfe" />}
+        {example && (
+          <div className="intro-example">
+            <div className="row">
+              <ChineseText tokens={example.tokens} pinyin={example.pinyin} size="sm" highlight={[w.id]} />
+              <AudioButton text={sentenceText(example)} size="sm" />
+            </div>
+            <div className="small muted">{example.de}</div>
+          </div>
+        )}
+      </div>
+      {other && <ConfusionCard a={w.id} b={other} />}
+      {ex.level >= 4 && (
+        <div className="card help-own">
+          <label className="small">
+            <strong>Bau dir eine eigene Eselsbrücke.</strong> Ein Bild, eine Geschichte oder ein Klang, der dich an „{shortGloss(w.g)}“ erinnert. Selbst
+            ausgedachte Merkhilfen halten besonders gut.
+          </label>
+          <textarea
+            className="input help-input"
+            rows={2}
+            value={note}
+            placeholder={`z. B. „${chars[0]} sieht aus wie …“`}
+            onChange={(e) => saveNote(e.target.value)}
+          />
+          <button
+            className="link-btn small"
+            disabled={paused}
+            onClick={() => {
+              pauseWord(w.id, 14);
+              setPaused(true);
+            }}
+          >
+            {paused ? '✓ Pausiert: kommt in 2 Wochen wieder' : 'Wort 2 Wochen pausieren'}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Zwei leicht verwechselte Wörter nebeneinander, Unterschiede markiert */
+function ConfusionCard({ a, b }: { a: string; b: string }) {
+  const wa = WORDS[a];
+  const wb = WORDS[b];
+  const ca = [...wa.h];
+  const cb = [...wb.h];
+  const col = (w: typeof wa, mine: string[], theirs: string[]) => (
+    <div className="conf-col">
+      <div className="hz conf-hz" lang="zh-CN">
+        {mine.map((c, i) => (
+          <span key={i} className={theirs.includes(c) ? '' : 'conf-diff'}>
+            {c}
+          </span>
+        ))}
+      </div>
+      <Pinyin p={w.p} />
+      <div className="small">{shortGloss(w.g)}</div>
+      <AudioButton text={w.h} size="sm" />
+    </div>
+  );
+  return (
+    <div className="card conf-card">
+      <div className="small muted">Nicht verwechseln: Damit hast du es am häufigsten vertauscht</div>
+      <div className="conf-row">
+        {col(wa, ca, cb)}
+        <div className="conf-vs">≠</div>
+        {col(wb, cb, ca)}
+      </div>
+    </div>
+  );
+}
+
 // ---------- Multiple Choice ----------
 function McEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'mc' }>>) {
   const settings = useSettings();
@@ -1139,6 +1310,7 @@ function McEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise,
         ? null
         : () => ({
             correct: sel === ex.answer,
+            picked: sel !== ex.answer && ex.mode !== 'pinyin' ? sel : undefined,
             solution: <WordSolution id={ex.word} />,
             speakText: ex.mode !== 'listen' ? w.h : undefined,
           }),

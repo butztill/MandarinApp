@@ -1,3 +1,4 @@
+import { steadyNewPerDay } from '../lib/today';
 import { enableReminders, remindersAvailable, scheduleReminders } from '../lib/reminder';
 import { useEffect, useRef, useState } from 'react';
 import { LEVELS } from '../data';
@@ -216,6 +217,21 @@ export function SettingsScreen() {
           ))}
         </div>
         <p className="tiny muted">Eine Lektion bringt ca. 15–30 XP.</p>
+      </div>
+
+      <div className="card">
+        <h3>Lernzeit pro Tag</h3>
+        <div className="seg seg-wide">
+          {[5, 10, 15, 20, 30, 45, 60].map((m) => (
+            <button key={m} className={st.minutesPerDay === m ? 'on' : ''} onClick={() => set({ minutesPerDay: m })}>
+              {m}
+            </button>
+          ))}
+        </div>
+        <p className="tiny muted">
+          Minuten. Der Heute-Knopf teilt die Zeit auf: erst Wiederholungen, dann so viele neue Wörter, wie auf Dauer hineinpassen. Bei {st.minutesPerDay} Minuten sind das
+          etwa {steadyNewPerDay(st.minutesPerDay)} neue Wörter am Tag. Mehr geht immer, aber jedes neue Wort bringt in den Wochen danach Wiederholungen mit.
+        </p>
       </div>
 
       {remindersAvailable && <ReminderCard />}

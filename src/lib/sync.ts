@@ -255,8 +255,25 @@ export function mergeData(base: SyncData | null, a: SyncData, b: SyncData): Sync
     written: mergeMap(undefined, a.written, b.written, maxNum),
     lensTexts: mergeMap(bs?.lensTexts, a.lensTexts, b.lensTexts, newerAt),
     duels: mergeMap(bs?.duels, a.duels, b.duels, (x, y) => ({ ...x, ...y, me: x.me || y.me, them: newerAt(x, y).them || x.them || y.them, at: Math.max(x.at, y.at) })),
+    revlog: mergeLog(a.revlog, b.revlog),
+    confusions: mergeMap(undefined, a.confusions, b.confusions, (x, y) => mergeMap(undefined, x, y, maxNum)),
+    notes: mergeMap(bs?.notes, a.notes, b.notes, (x, y) => (y.length > x.length ? y : x)),
     migrations: { ...(b.migrations || {}), ...(a.migrations || {}) },
   };
+}
+
+/** Bewertungsverläufe beider Geräte zusammenführen (ohne Doppelte, nach Zeit, höchstens 4000) */
+function mergeLog(a: AppState['revlog'], b: AppState['revlog']): AppState['revlog'] {
+  if (!a?.length) return b;
+  if (!b?.length) return a;
+  const seen = new Set<string>();
+  const out = [...a, ...b].filter((e) => {
+    const k = e[0] + '|' + e[1];
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  return out.sort((x, y) => x[0] - y[0]).slice(-4000);
 }
 
 // ---------------------------------------------------------------------------

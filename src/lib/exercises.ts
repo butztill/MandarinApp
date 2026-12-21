@@ -38,7 +38,9 @@ export type Exercise =
   | { kind: 'tip'; tip: TipId }
   | { kind: 'newwords'; words: string[] }
   | { kind: 'baustein'; b: string; first?: boolean }
-  | { kind: 'bquiz'; mode: 'meaning' | 'find'; b: string; char?: string; options: string[] };
+  | { kind: 'bquiz'; mode: 'meaning' | 'find'; b: string; char?: string; options: string[] }
+  /** Gestufte Hilfe für ein Wort, das man immer wieder vergisst (Stufe = Zahl der Fehler, höchstens 4) */
+  | { kind: 'help'; word: string; level: number };
 
 export type TipId = 'bausteine' | 'welcome' | 'intro' | 'pinyin' | 'tone' | 'listen' | 'match' | 'build' | 'fill' | 'write' | 'speak' | 'type' | 'measure';
 
@@ -202,6 +204,8 @@ export interface SessionSpec {
   /** Vergleichstest: Gruppe je neuem Wort */
   arms?: Record<string, Arms>;
   passMark?: number;
+  /** Teil des „Heute“-Ablaufs: Am Ende geht es mit dem nächsten Schritt weiter */
+  flow?: 'today';
 }
 
 // ---------- Hilfen ----------
@@ -357,6 +361,7 @@ export function exerciseWords(ex: Exercise): string[] {
     case 'newwords':
     case 'baustein':
     case 'bquiz':
+    case 'help':
       return [];
   }
 }
