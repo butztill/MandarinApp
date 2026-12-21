@@ -7,6 +7,12 @@ const config: CapacitorConfig = {
   android: {
     backgroundColor: '#fbf6ee',
   },
+  plugins: {
+    LocalNotifications: {
+      smallIcon: 'ic_stat_hanzi',
+      iconColor: '#d7263d',
+    },
+  },
 };
 
 export default config;

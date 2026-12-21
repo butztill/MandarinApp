@@ -54,6 +54,9 @@ export interface Settings {
   /** Vergleichstest: neue Wörter zufällig mit oder ohne Methode einführen */
   experiment: boolean;
   expSeed: string;
+  /** Tägliche Wort-Erinnerung (Android) */
+  reminder: boolean;
+  reminderHour: number;
   /** Name, der beim Freund-Duell angezeigt wird */
   duelName: string;
 }
@@ -133,6 +136,8 @@ export const DEFAULT_SETTINGS: Settings = {
   experiment: false,
   expSeed: '',
   duelName: '',
+  reminder: false,
+  reminderHour: 18,
 };
 
 const KEY = 'hanzi-weg-state-v1';
