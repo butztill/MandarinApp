@@ -28,7 +28,12 @@ export interface Result {
   speakText?: string;
   /** bei falscher Auswahl: das gewählte Wort (für „nicht verwechseln“) */
   picked?: string;
+  /** Aufgaben mit mehreren Wörtern (Paare): nur diese Wörter waren falsch, die übrigen richtig */
+  wrongWords?: string[];
 }
+
+/** Satzaufgaben: Ein Fehler in Satzbau oder Übersetzung heißt nicht, dass jedes Wort darin vergessen ist */
+const SENTENCE_KINDS = new Set(['build', 'translate', 'speak']);
 
 interface ExProps<E extends Exercise = Exercise> {
   ex: E;
@@ -196,19 +201,23 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
         // SRS: nur einmal pro Wort und Sitzung beim ersten Versuch zählen
         const ms = wasHidden.current ? undefined : Date.now() - shownAt.current;
         const exk0 = item.ex;
-        const kind = exk0.kind === 'mc' ? `mc:${exk0.mode}` : exk0.kind;
+        // Töne: Wörter mit mehr Silben brauchen länger, deshalb getrennte Vergleichswerte je Silbenzahl
+        const kind = exk0.kind === 'mc' ? `mc:${exk0.mode}` : exk0.kind === 'tone' ? `tone${WORDS[exk0.word]?.s.length || 1}` : exk0.kind;
         const helpFor: { word: string; level: number }[] = [];
         for (const w of exerciseWords(item.ex)) {
           const key = w;
           if (item.retry || recorded.current.has(key)) continue;
           if (spec.kind === 'lesson' && spec.introduce?.includes(w)) continue; // neue Wörter erst nach der Lektion
           if (!getState().srs[w]) continue;
+          const ok = r.wrongWords ? !r.wrongWords.includes(w) : r.correct;
+          // Falscher Satz: nicht jedes Wort als vergessen werten, es kann in einer späteren Aufgabe zählen
+          if (!ok && SENTENCE_KINDS.has(item.ex.kind)) continue;
           recorded.current.add(key);
-          if (spec.kind === 'check') recordCheck(w, r.correct);
-          recordAnswer(w, r.correct, { ms, kind, picked: r.picked });
+          if (spec.kind === 'check') recordCheck(w, ok);
+          recordAnswer(w, ok, { ms, kind, picked: r.picked });
           // Gestufte Hilfe: ab dem zweiten Vergessen gibt es mehr Unterstützung
           const lapses = getState().srs[w]?.lapses || 0;
-          if (!r.correct && lapses >= 2 && !helped.current.has(w) && spec.kind !== 'check' && spec.kind !== 'placement') {
+          if (!ok && lapses >= 2 && !helped.current.has(w) && spec.kind !== 'check' && spec.kind !== 'placement') {
             helped.current.add(w);
             helpFor.push({ word: w, level: Math.min(4, lapses) });
           }
@@ -356,7 +365,7 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
       {confirmExit && (
         <Modal onClose={() => setConfirmExit(false)}>
           <h2>Wirklich beenden?</h2>
-          <p className="muted">Dein Fortschritt in dieser Lektion geht verloren.</p>
+          <p className="muted">{spec.introduce ? 'Die neuen Wörter dieser Lektion werden dann nicht gespeichert.' : 'Deine Antworten bis hierher zählen trotzdem für die Wiederholungen.'}</p>
           <div className="modal-actions">
             <button className="btn" onClick={() => setConfirmExit(false)}>
               Weiterlernen
@@ -1434,6 +1443,8 @@ function MatchEx({ ex, finish }: ExProps<Extract<Exercise, { kind: 'match' }>>) 
   const [matched, setMatched] = useState<string[]>([]);
   const [wrong, setWrong] = useState<string | null>(null);
   const mistakes = useRef(0);
+  /** Wörter, deren Bedeutung falsch zugeordnet wurde */
+  const missed = useRef(new Set<string>());
 
   useEffect(() => {
     if (selL && selR) {
@@ -1444,10 +1455,19 @@ function MatchEx({ ex, finish }: ExProps<Extract<Exercise, { kind: 'match' }>>) 
         setSelL(null);
         setSelR(null);
         if (m.length === ex.words.length) {
-          setTimeout(() => finish({ correct: mistakes.current <= 1, note: mistakes.current ? `${mistakes.current} Fehler beim Zuordnen` : undefined }), 350);
+          setTimeout(
+            () =>
+              finish({
+                correct: mistakes.current <= 1,
+                note: mistakes.current ? `${mistakes.current} Fehler beim Zuordnen` : undefined,
+                wrongWords: mistakes.current <= 1 ? [] : [...missed.current],
+              }),
+            350,
+          );
         }
       } else {
         mistakes.current++;
+        missed.current.add(selL);
         playSound('wrong');
         setWrong(selL + '|' + selR);
         setTimeout(() => {

@@ -254,9 +254,7 @@ export function mcExercise(word: string, mode: McMode, pool: string[]): Exercise
     return { kind: 'mc', mode, word, options, answer: w.p };
   }
   const ds = distractorWords(word, pool, 3, { sameLength: mode !== 'meaning' });
-  const ids = shuffle([word, ...ds]);
-  if (mode === 'meaning') return { kind: 'mc', mode, word, options: ids, answer: word };
-  return { kind: 'mc', mode, word, options: ids, answer: word };
+  return { kind: 'mc', mode, word, options: shuffle([word, ...ds]), answer: word };
 }
 
 /** „Erst raten“: Bedeutung eines noch unbekannten Wortes aus seinen Teilen erschließen */

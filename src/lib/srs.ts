@@ -106,8 +106,21 @@ export function retrievability(card: SrsCard, now = Date.now()): number {
   return getScheduler().get_retrievability(memoryOf(card, now), new Date(now), false) as number;
 }
 
-/** Übungsarten, bei denen die Antwortzeit etwas über das Gedächtnis sagt (Auswahl, kein langes Tippen) */
-const TIMED_KINDS = /^(mc:|fill|tone|measure)/;
+/**
+ * Richtig beantwortet, aber noch nicht fällig: zählt nur für die Statistik.
+ * Das gilt auch für ein heute neu gelerntes Wort, das in einer anderen Übung schon wieder auftaucht:
+ * Seine erste echte Wiederholung bleibt am nächsten Morgen, also nach einmal Schlafen.
+ * Ausnahme: ein gerade vergessenes Wort (fällig in Minuten), das darf früher wieder zählen.
+ */
+function notDueYet(c: SrsCard, now: number) {
+  return c.due > now && (c.reps > 0 || c.lapses === 0);
+}
+
+/**
+ * Übungsarten, bei denen die Antwortzeit etwas über das Gedächtnis sagt (Auswahl, kein langes Tippen).
+ * Nicht dabei: Hören (die Antwortzeit hängt an der Länge der Aufnahme).
+ */
+const TIMED_KINDS = /^(mc:(?!listen)|fill|tone|measure)/;
 const MAX_LOG = 4000;
 
 function median(a: number[]) {
@@ -149,7 +162,7 @@ export function recordAnswer(wordId: string, correct: boolean, info: AnswerInfo 
     const grade = gradeFromTime(s, correct, info);
     let next: SrsCard;
     if (!correct) next = schedule(cur, 0, now, s.srs);
-    else if (cur.due > now && cur.reps > 0) {
+    else if (notDueYet(cur, now)) {
       // nicht fällig: nur Statistik, kein Intervallsprung
       next = { ...cur, seen: cur.seen + 1, correct: cur.correct + 1, last: now };
     } else next = schedule(cur, grade, now, s.srs);
@@ -199,10 +212,18 @@ export function settleWord(wordId: string) {
   });
 }
 
+/** Selbstbewertung (Karteikarten): wie recordAnswer, nur mit der Note, die man selbst wählt */
 export function gradeCard(wordId: string, grade: Grade) {
+  if (!WORDS[wordId]) return;
   setState((s) => {
     const cur = s.srs[wordId] || newCard();
-    return { ...s, srs: { ...s.srs, [wordId]: schedule(cur, grade, Date.now(), s.srs) } };
+    const now = Date.now();
+    const next =
+      grade > 0 && notDueYet(cur, now)
+        ? { ...cur, seen: cur.seen + 1, correct: cur.correct + 1, last: now }
+        : schedule(cur, grade, now, s.srs);
+    const entry: RevEntry = [now, wordId, grade, -1, 'flash'];
+    return { ...s, srs: { ...s.srs, [wordId]: next }, revlog: [...(s.revlog || []).slice(-(MAX_LOG - 1)), entry] };
   });
 }
 

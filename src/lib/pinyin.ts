@@ -66,10 +66,15 @@ export function checkPinyin(input: string, syllables: string[]): 'exact' | 'tone
   return 'wrong';
 }
 
+/** Silben zusammenschreiben wie im Wörterbuch: vor a, e, o im Wortinneren steht ein Apostroph (nǚ'ér) */
+export function joinSyllables(syllables: string[]): string {
+  return syllables.map((s, i) => (i > 0 && /^[aeoāáǎàēéěèōóǒò]/i.test(s) ? "'" + s : s)).join('');
+}
+
 /** Falsche Tonvarianten eines Wortes für Multiple-Choice */
 export function toneVariants(syllables: string[], count = 3): string[] {
   const results = new Set<string>();
-  const orig = syllables.join('');
+  const orig = joinSyllables(syllables);
   let guard = 0;
   while (results.size < count && guard++ < 60) {
     const changed = syllables.map((s) => {
@@ -81,7 +86,7 @@ export function toneVariants(syllables: string[], count = 3): string[] {
       }
       return s;
     });
-    const joined = changed.join('');
+    const joined = joinSyllables(changed);
     if (joined !== orig) results.add(joined);
   }
   return [...results];
