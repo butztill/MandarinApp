@@ -86,6 +86,8 @@ jobs:
 
             **Windows (PC):** `HanziWeg-Setup-*.exe` herunterladen und ausführen. Da das Programm nicht signiert ist, warnt Windows („Der Computer wurde durch Windows geschützt“) → „Weitere Informationen“ → „Trotzdem ausführen“. Die Installation läuft ohne weitere Fragen durch (nur für den aktuellen Benutzer, keine Admin-Rechte nötig) und startet die App danach. Eine chinesische Stimme ist eingebaut.
 
+            **Windows ohne Installation:** `HanziWeg-*-Windows-portable.zip` herunterladen, mit Rechtsklick → „Alle extrahieren“ entpacken (nicht direkt aus der ZIP starten!) und im entpackten Ordner `Hanzi Weg.exe` doppelklicken.
+
             **Synchronisieren:** In beiden Apps unter Einstellungen → Synchronisierung denselben GitHub-Token eintragen.
 
   linux:
@@ -160,17 +162,21 @@ jobs:
         run: |
           npm ci
           npm run prepare-app
-          npx electron-builder --win nsis --x64 --publish never -c.extraMetadata.version=1.${{ github.run_number }}.0
+          npx electron-builder --win nsis zip --x64 --publish never -c.extraMetadata.version=1.${{ github.run_number }}.0
           ls -la release
 
       - uses: actions/upload-artifact@v4
         with:
           name: HanziWeg-Windows
-          path: desktop/release/*.exe
+          path: |
+            desktop/release/*.exe
+            desktop/release/*.zip
 
       - name: Zum Release hinzufügen
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.${{ github.run_number }}
-          files: desktop/release/*.exe
+          files: |
+            desktop/release/*.exe
+            desktop/release/*.zip
