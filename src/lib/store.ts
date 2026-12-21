@@ -54,6 +54,8 @@ export interface Settings {
   /** Vergleichstest: neue Wörter zufällig mit oder ohne Methode einführen */
   experiment: boolean;
   expSeed: string;
+  /** Gedächtnis-Himmel (3D) auf der Startseite */
+  homeSky: boolean;
 }
 
 export interface LessonRecord {
@@ -126,6 +128,7 @@ export const DEFAULT_SETTINGS: Settings = {
   retention: 0.9,
   experiment: false,
   expSeed: '',
+  homeSky: true,
 };
 
 const KEY = 'hanzi-weg-state-v1';

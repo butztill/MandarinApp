@@ -2725,3 +2725,187 @@ ul.plain li {
 .exp-arm {
   margin-bottom: 10px;
 }
+
+/* ---------- Gedächtnis-Himmel ---------- */
+.sky {
+  position: relative;
+  height: clamp(220px, 62vw, 340px);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #090a17;
+  box-shadow: var(--shadow);
+  color: #eef0ff;
+  isolation: isolate;
+}
+.sky-full {
+  height: calc(100dvh - var(--tabbar-h) - 190px - env(safe-area-inset-top));
+  min-height: 360px;
+}
+.sky-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.sky-full .sky-canvas {
+  touch-action: none;
+}
+.sky-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 10px 10px 18px 12px;
+  background: linear-gradient(rgba(9, 10, 23, 0.85), rgba(9, 10, 23, 0));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  font-size: 0.85rem;
+  text-shadow: 0 1px 6px #000;
+}
+.sky-fade {
+  color: #a9b4ff;
+}
+.sky-btn,
+.sky-refresh,
+.sky-close {
+  pointer-events: auto;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(20, 22, 45, 0.6);
+  backdrop-filter: blur(6px);
+  color: inherit;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.sky-btn {
+  width: 34px;
+  height: 34px;
+  justify-content: center;
+}
+.sky-refresh {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  padding: 7px 12px;
+  font-size: 0.85rem;
+  border-color: rgba(140, 160, 255, 0.5);
+}
+.sky-hint {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  font-size: 0.85rem;
+  opacity: 0.85;
+  pointer-events: none;
+  text-shadow: 0 1px 6px #000;
+}
+.sky-card {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  max-width: 360px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(16, 18, 38, 0.78);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 220, 160, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: sky-in 0.25s ease-out;
+}
+@keyframes sky-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.sky-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  justify-content: center;
+}
+.sky-card-hz {
+  font-size: 2.6rem;
+  line-height: 1;
+  color: #ffe8bd;
+  text-shadow: 0 0 18px rgba(255, 190, 90, 0.6);
+}
+.sky-card-text {
+  flex: 1;
+  min-width: 0;
+}
+.sky-card-py {
+  font-weight: 600;
+}
+.sky-meter {
+  margin-top: 6px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.sky-meter span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #5c74ff, #ffc46b);
+}
+.sky-next {
+  color: #ff8d96;
+  margin-top: 4px;
+}
+.sky-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sky-word {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  border-radius: 8px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.sky-open {
+  align-self: flex-start;
+}
+.sky-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.sky-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+.lg-warm {
+  background: #ffc46b;
+  box-shadow: 0 0 6px #ffc46b;
+}
+.lg-cool {
+  background: #5c74ff;
+}
+.lg-red {
+  background: #ff4d5e;
+}
+.lg-dust {
+  background: #6c75a8;
+  transform: scale(0.6);
+}

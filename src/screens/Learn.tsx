@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LEVELS, UNITS, WORDS, BAUSTEIN_GROUPS, getUnit, getUnitIndex, levelOf, shortGloss } from '../data';
+import { LEVELS, UNITS, WORDS, BAUSTEIN_GROUPS, getUnit, getUnitIndex, levelOf, shortGloss, type Unit } from '../data';
 import { useAppState, dayKey, type AppState } from '../lib/store';
 import { STORIES } from '../data';
 import { unitItems, unitUnlocked, itemUnlocked, isDone, unitProgress, nextItem, unitComplete, type UnitItem } from '../lib/progress';
@@ -7,10 +7,18 @@ import { navigate } from '../lib/router';
 import { Icon, Ring, Header, ProgressBar, AudioButton, Pinyin, Modal } from '../components/common';
 import { checkWords } from '../lib/experiment';
 import { dueWords, eveningNow, morningWords } from '../lib/srs';
+import { MemorySky } from '../components/MemorySky';
 
 function itemRoute(unitId: string, it: UnitItem) {
   if (it.kind === 'lesson') return `/learn/lesson/${it.id}`;
   return `/learn/${it.kind}/${unitId}`;
+}
+
+/** Wörter der Lektion, die als Nächstes dran ist (für die Laternen im Himmel) */
+function nextLessonWords(unit: Unit, item: UnitItem): string[] {
+  const lessons = unit.lessons;
+  const at = item.kind === 'lesson' ? lessons.findIndex((l) => l.id === item.id) : 0;
+  return (lessons[Math.max(0, at)] || lessons[0])?.words || [];
 }
 
 const KIND_ICON: Record<string, string> = { basics: 'music', bausteine: 'cards', lesson: 'book', grammar: 'puzzle', dialogue: 'chat', test: 'target' };
@@ -57,6 +65,8 @@ export function LearnScreen() {
         </div>
         <TopStats />
       </header>
+
+      {state.settings.homeSky !== false && <MemorySky nextWords={nxt ? nextLessonWords(nxt.unit, nxt.item) : []} />}
 
       {nxt && (
         <button className="hero card" onClick={() => navigate(itemRoute(nxt.unit.id, nxt.item))}>

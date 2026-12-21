@@ -293,6 +293,7 @@ export function SettingsScreen() {
             </button>
           ))}
         </div>
+        <Toggle label="Gedächtnis-Himmel" desc="Gelernte Zeichen als Sterne auf der Startseite" value={st.homeSky !== false} onChange={(v) => set({ homeSky: v })} />
       </div>
 
       <SyncCard />
