@@ -30,7 +30,7 @@ import {
   type SessionSpec,
   type PracticeMode,
 } from './lib/exercises';
-import { dueWords, learnedWords, weakWords } from './lib/srs';
+import { dueWords, learnedWords, morningWords, weakWords } from './lib/srs';
 import { UNITS, WORD_LIST, WORDS, getLessonInfo } from './data';
 import { getState } from './lib/store';
 
@@ -61,6 +61,10 @@ function buildSession(parts: string[]): { spec: SessionSpec | null; exit: string
       const due = dueWords().slice(0, 15);
       const words = due.length ? due : shuffle(learnedWords()).slice(0, 12);
       return { spec: words.length ? reviewSession(words) : null, exit: '/practice' };
+    }
+    case 'morning': {
+      const words = morningWords().slice(0, 15);
+      return { spec: words.length ? reviewSession(words, 'Morgen-Auffrischung') : null, exit: '/' };
     }
     case 'story':
       return { spec: storySession(a), exit: `/story/${a}` };

@@ -14,6 +14,7 @@ import {
   type Unit,
 } from '../data';
 import { getState, listeningEnabled } from './store';
+import { GUESS_WORDS } from './guessWords';
 import { toneVariants } from './pinyin';
 import { STROKE_MAP, STORIES, BAUSTEIN_GROUPS, CHARS, type Story, type Baustein } from '../data';
 
@@ -21,6 +22,7 @@ export type McMode = 'meaning' | 'hanzi' | 'listen' | 'pinyin';
 
 export type Exercise =
   | { kind: 'intro'; word: string }
+  | { kind: 'guess'; word: string; options: string[] }
   | { kind: 'mc'; mode: McMode; word: string; options: string[]; answer: string }
   | { kind: 'match'; words: string[] }
   | { kind: 'build'; mode: 'zh' | 'de' | 'listen'; sentence: Sentence; bank: string[]; answer: string[] }
@@ -250,6 +252,12 @@ export function mcExercise(word: string, mode: McMode, pool: string[]): Exercise
   return { kind: 'mc', mode, word, options: ids, answer: word };
 }
 
+/** „Erst raten“: Bedeutung eines noch unbekannten Wortes aus seinen Teilen erschließen */
+function guessExercise(word: string, pool: string[]): Exercise | null {
+  if (!GUESS_WORDS.has(word) || getState().srs[word]) return null;
+  return { kind: 'guess', word, options: shuffle([word, ...distractorWords(word, pool, 2)]) };
+}
+
 function germanWords(de: string): string[] {
   return de
     .replace(/[„“"()–—]/g, ' ')
@@ -341,6 +349,7 @@ export function exerciseWords(ex: Exercise): string[] {
     case 'measure':
       return [ex.word];
     case 'question':
+    case 'guess':
     case 'tip':
     case 'newwords':
     case 'baustein':
@@ -362,7 +371,14 @@ export function lessonSession(lessonId: string): SessionSpec | null {
   const ex: Exercise[] = [];
 
   // Phase 1: Wörter einführen
+  let guesses = 0;
   W.forEach((w, i) => {
+    // Raten direkt vor der Auflösung, höchstens zweimal pro Lektion
+    const guess = s.guessFirst && guesses < 2 ? guessExercise(w, pool) : null;
+    if (guess) {
+      guesses++;
+      ex.push(guess);
+    }
     ex.push({ kind: 'intro', word: w });
     ex.push(mcExercise(w, i % 2 ? 'hanzi' : 'meaning', pool));
     if (i % 2 === 1) ex.push(mcExercise(W[i - 1], listeningEnabled() ? 'listen' : 'meaning', pool));
