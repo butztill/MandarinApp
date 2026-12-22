@@ -311,9 +311,11 @@ export function MemorySky({ full = false, orb = false, nextWords = [] }: Props) 
 
     /** Nach so langer Ruhe bleibt das Bild stehen, bis man den Himmel wieder anfasst (spart Akku) */
     const sleepAfter = full ? 60000 : 15000;
+    // Am PC fällt das Stocken der Eigendrehung im großen Himmel auf, dort läuft sie mit voller Bildrate
+    const smooth = full && 'hanziDesktop' in window;
     const draw = (ms: number) => {
       raf = requestAnimationFrame(draw);
-      const active = ms - lastInput < 1500 || ms - t0 < 6000;
+      const active = smooth || ms - lastInput < 1500 || ms - t0 < 6000;
       // im Ruhezustand reichen 20 Bilder pro Sekunde für die langsame Drehung
       if (!active && ms - lastFrame < 48) return;
       const dt = Math.min(0.05, (ms - (lastFrame || ms)) / 1000);
