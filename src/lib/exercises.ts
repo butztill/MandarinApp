@@ -14,6 +14,7 @@ import {
   type Unit,
 } from '../data';
 import { getState, listeningEnabled } from './store';
+import { SETTLED_IVL } from './srs';
 import { armOf, type Arms } from './experiment';
 import { GUESS_WORDS } from './guessWords';
 import { toneVariants } from './pinyin';
@@ -555,7 +556,7 @@ export function reviewSession(words: string[], title = 'Wiederholung'): SessionS
   const ex: Exercise[] = [];
   words.forEach((w, i) => {
     const card = srs[w];
-    const lvl = card ? (card.ivl >= 7 ? 2 : card.ivl >= 2 ? 1 : 0) : 0;
+    const lvl = card ? (card.ivl >= SETTLED_IVL ? 2 : card.ivl >= 2 ? 1 : 0) : 0;
     const options: Array<() => Exercise | null> =
       lvl === 0
         ? [() => mcExercise(w, 'meaning', pool), () => mcExercise(w, 'hanzi', pool), () => (listeningEnabled() ? mcExercise(w, 'listen', pool) : null)]

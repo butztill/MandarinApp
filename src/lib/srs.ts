@@ -100,6 +100,14 @@ export function balancedInterval(ivl: number, now: number, srs: Record<string, S
   return best;
 }
 
+/** Ab diesem Abstand (Tage) sitzt ein Wort: Fragen zeigen sein Pinyin dann erst auf Antippen */
+export const SETTLED_IVL = 7;
+
+/** Zeigt eine Frage das Pinyin von Anfang an? Ja, solange eines ihrer Wörter noch nicht sitzt (auch nach dem Vergessen wieder) */
+export function needsPinyin(words: string[], srs: Record<string, SrsCard> = getState().srs): boolean {
+  return words.some((w) => WORDS[w] && !((srs[w]?.ivl ?? 0) >= SETTLED_IVL));
+}
+
 /** Abrufwahrscheinlichkeit jetzt (0..1) nach FSRS */
 export function retrievability(card: SrsCard, now = Date.now()): number {
   if (!card.reps && !card.lapses) return 1;
