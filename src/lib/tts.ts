@@ -41,7 +41,9 @@ let voices: SpeechSynthesisVoice[] = [];
 let nativeVoices: SpeechSynthesisVoice[] = [];
 const voiceListeners = new Set<() => void>();
 
-export const ttsSupported = isNative || isDesktop || (typeof window !== 'undefined' && 'speechSynthesis' in window);
+/** Sprachausgabe des Browsers; fehlt z. B. im WebKitGTK der Linux-Desktop-App */
+const webSpeech = typeof window !== 'undefined' && !!window.speechSynthesis;
+export const ttsSupported = isNative || isDesktop || webSpeech;
 
 function refreshVoices() {
   if (isDesktop) return;
@@ -55,12 +57,12 @@ function refreshVoices() {
       .catch(() => undefined);
     return;
   }
-  if (!ttsSupported) return;
+  if (!webSpeech) return;
   voices = window.speechSynthesis.getVoices();
   voiceListeners.forEach((l) => l());
 }
 
-if (ttsSupported) {
+if (isNative || webSpeech) {
   refreshVoices();
   if (!isNative) window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices);
   // manche Systeme liefern die Liste verzögert
@@ -182,6 +184,7 @@ export function speak(text: string, opts: { rate?: number; slow?: boolean } = {}
     });
   }
 
+  if (!webSpeech) return Promise.resolve();
   const synth = window.speechSynthesis;
   synth.cancel();
   return new Promise((resolve) => {
@@ -215,7 +218,7 @@ export function stopSpeaking() {
   }
   if (isDesktop) stopDesktop();
   else if (isNative) void TextToSpeech.stop().catch(() => undefined);
-  else if (ttsSupported) window.speechSynthesis.cancel();
+  else if (webSpeech) window.speechSynthesis.cancel();
   speakingId++;
 }
 

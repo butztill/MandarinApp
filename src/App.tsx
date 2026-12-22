@@ -79,7 +79,9 @@ function buildSessionInner(parts: string[], flow: boolean): { spec: SessionSpec 
         const words = todayPlan().reviews.slice(0, ROUND_SIZE);
         return { spec: words.length ? reviewSession(words, 'Heute: Wiederholen') : null, exit: '/' };
       }
-      const due = dueWords().slice(0, 15);
+      // Üben außer der Reihe: zuerst, was der Heute-Plan vorsieht, dann alles andere Fällige
+      const planned = todayPlan().reviews;
+      const due = [...planned, ...dueWords().filter((w) => !planned.includes(w))].slice(0, 15);
       const words = due.length ? due : shuffle(learnedWords()).slice(0, 12);
       return { spec: words.length ? reviewSession(words) : null, exit: '/practice' };
     }

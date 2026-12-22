@@ -1,0 +1,56 @@
+# Arch-Pakete für Hànzì Weg (Tauri-Desktop-App mit Offline-Stimme).
+# Baut aus dem Repository, in dem diese Datei liegt:  cd desktop/arch && makepkg -s
+# Ergebnis: zwei Pakete, die sich nur in der Stimme unterscheiden. Eins davon installieren:
+#   hanzi-weg          volle Qualität (~140 MB Stimme)
+#   hanzi-weg-kompakt  kleinere Stimme (~55 MB), klingt etwas rauer
+# pkgver wird in der CI durch die Build-Nummer ersetzt.
+pkgbase=hanzi-weg
+pkgname=('hanzi-weg' 'hanzi-weg-kompakt')
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Chinesisch lernen von HSK 1 bis HSK 4, offline, mit eingebauter chinesischer Stimme"
+arch=('x86_64')
+url="https://github.com/butztill/MandarinApp"
+license=('MIT' 'LicenseRef-custom')
+# gst-plugins-*: WebKitGTK spielt Ton über GStreamer ab
+depends=('webkit2gtk-4.1' 'gtk3' 'gst-plugins-base' 'gst-plugins-good' 'hicolor-icon-theme')
+makedepends=('rust' 'cargo' 'nodejs' 'npm' 'curl' 'tar' 'bzip2' 'python')
+options=('!lto' '!debug')
+
+_root="$(realpath "$startdir/../..")"
+
+build() {
+  cd "$_root"
+  npm ci --no-audit --no-fund
+  npm run build
+  desktop/fetch-voice.sh voll
+  VOICE_DIR=voice-kompakt desktop/fetch-voice.sh kompakt
+  cd desktop
+  npm ci --no-audit --no-fund
+  npx tauri build --no-bundle --config "{\"version\":\"$pkgver\"}"
+}
+
+_common() {
+  cd "$_root/desktop"
+  install -Dm755 src-tauri/target/release/hanzi-weg "$pkgdir/usr/bin/hanzi-weg"
+  install -Dm644 arch/hanzi-weg.desktop "$pkgdir/usr/share/applications/hanzi-weg.desktop"
+  install -Dm644 src-tauri/icons/32x32.png "$pkgdir/usr/share/icons/hicolor/32x32/apps/hanzi-weg.png"
+  install -Dm644 src-tauri/icons/128x128.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/hanzi-weg.png"
+  install -Dm644 src-tauri/icons/icon.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/hanzi-weg.png"
+  install -Dm644 "$_root/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -d "$pkgdir/usr/share/hanzi-weg"
+}
+
+package_hanzi-weg() {
+  conflicts=('hanzi-weg-kompakt')
+  _common
+  cp -r "$_root/desktop/voice" "$pkgdir/usr/share/hanzi-weg/voice"
+}
+
+package_hanzi-weg-kompakt() {
+  pkgdesc="$pkgdesc (kompakte Stimme)"
+  provides=('hanzi-weg')
+  conflicts=('hanzi-weg')
+  _common
+  cp -r "$_root/desktop/voice-kompakt" "$pkgdir/usr/share/hanzi-weg/voice"
+}

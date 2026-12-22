@@ -113,6 +113,19 @@ export function todayPlan(now = Date.now(), s: AppState = getState()): TodayPlan
   return { reviews: picked, due: due.length, deferred, siblingsHeld, newAllowed, newToday, minutesLeft, secReview, secNew };
 }
 
+/**
+ * Passt die nächste Lektion heute noch? Erst, wenn mindestens die Hälfte ihrer Wörter ins Budget passt.
+ * Sonst würde schon ein einziger freier Platz eine ganze Lektion starten.
+ */
+export function lessonFits(plan: Pick<TodayPlan, 'newAllowed'>, lessonWords: number): boolean {
+  return plan.newAllowed > 0 && plan.newAllowed >= Math.ceil(lessonWords / 2);
+}
+
+/** Wörter der Lektion, die als Nächstes dran ist */
+export function lessonWordCount(nxt: { unit: { lessons: { id: string; words: string[] }[] }; item: { id: string } }): number {
+  return nxt.unit.lessons.find((l) => l.id === nxt.item.id)?.words.length || 5;
+}
+
 /** Wie viele Wiederholungen kommen im nächsten Monat ungefähr dazu, wenn man heute n Wörter mehr lernt? */
 export function extraReviewsFor(n: number) {
   return Math.round(n * REVIEWS_PER_WORD_MONTH);

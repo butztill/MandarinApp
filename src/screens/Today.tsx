@@ -3,7 +3,7 @@ import { navigate } from '../lib/router';
 import { getState } from '../lib/store';
 import { nextItem } from '../lib/progress';
 import { dayStart } from '../lib/srs';
-import { todayPlan, reviewsDoneToday, extraReviewsFor } from '../lib/today';
+import { todayPlan, reviewsDoneToday, extraReviewsFor, lessonFits, lessonWordCount } from '../lib/today';
 import { itemRoute } from './Learn';
 
 const MORE_KEY = 'hanzi-heute-mehr';
@@ -16,8 +16,7 @@ export function todayNextRoute(force = moreToday()): string | null {
   if (plan.reviews.length) return '/learn/review/heute';
   const nxt = nextItem(getState());
   if (!nxt) return null;
-  const introducesWords = nxt.item.kind === 'lesson';
-  if (introducesWords && plan.newAllowed <= 0 && !force) return null;
+  if (nxt.item.kind === 'lesson' && !force && !lessonFits(plan, lessonWordCount(nxt))) return null;
   return itemRoute(nxt.unit.id, nxt.item) + '/heute';
 }
 
@@ -33,7 +32,7 @@ export function TodayHost() {
   const plan = todayPlan();
   const done = reviewsDoneToday();
   const nxt = nextItem(s);
-  const nextWords = nxt?.item.kind === 'lesson' ? nxt.unit.lessons.find((l) => l.id === nxt.item.id)?.words.length || 5 : 0;
+  const nextWords = nxt?.item.kind === 'lesson' ? lessonWordCount(nxt) : 0;
   return (
     <div className="screen center-screen today-done">
       <div className="done-emoji">🌙</div>

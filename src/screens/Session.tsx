@@ -32,8 +32,12 @@ export interface Result {
   wrongWords?: string[];
 }
 
-/** Satzaufgaben: Ein Fehler in Satzbau oder Übersetzung heißt nicht, dass jedes Wort darin vergessen ist */
-const SENTENCE_KINDS = new Set(['build', 'translate', 'speak']);
+/**
+ * Aufgaben, bei denen ein Fehler nicht heißt, dass das Wort vergessen ist:
+ * Satzbau und Übersetzung (ein Fehler betrifft nicht jedes Wort im Satz) und Schreiben
+ * (wer ein Zeichen nicht aus dem Kopf schreiben kann, erkennt es trotzdem beim Lesen).
+ */
+const NO_LAPSE_KINDS = new Set(['build', 'translate', 'speak', 'write']);
 
 interface ExProps<E extends Exercise = Exercise> {
   ex: E;
@@ -210,8 +214,8 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
           if (spec.kind === 'lesson' && spec.introduce?.includes(w)) continue; // neue Wörter erst nach der Lektion
           if (!getState().srs[w]) continue;
           const ok = r.wrongWords ? !r.wrongWords.includes(w) : r.correct;
-          // Falscher Satz: nicht jedes Wort als vergessen werten, es kann in einer späteren Aufgabe zählen
-          if (!ok && SENTENCE_KINDS.has(item.ex.kind)) continue;
+          // Kein Vergessen werten; das Wort kann in einer späteren Aufgabe zählen
+          if (!ok && NO_LAPSE_KINDS.has(item.ex.kind)) continue;
           recorded.current.add(key);
           if (spec.kind === 'check') recordCheck(w, ok);
           recordAnswer(w, ok, { ms, kind, picked: r.picked });

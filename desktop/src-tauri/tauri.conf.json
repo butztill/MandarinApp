@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Hanzi Weg",
+  "mainBinaryName": "hanzi-weg",
+  "version": "1.0.0",
+  "identifier": "de.hanziweg.app",
+  "build": {
+    "frontendDist": "../../dist"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["appimage", "nsis"],
+    "category": "Education",
+    "shortDescription": "Chinesisch lernen, HSK 1–4, offline",
+    "longDescription": "Hànzì Weg: Chinesisch lernen von HSK 1 bis HSK 4 mit Wiederholplan, Schreibtraining und eingebauter Offline-Stimme.",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png", "icons/icon.ico"],
+    "resources": {
+      "../voice/": "voice/"
+    },
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": true
+      }
+    },
+    "windows": {
+      "nsis": {
+        "languages": ["German"],
+        "installMode": "currentUser"
+      }
+    }
+  }
+}

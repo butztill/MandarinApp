@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { LEVELS, UNITS, WORDS, BAUSTEIN_GROUPS, getUnit, getUnitIndex, levelOf, shortGloss, type Unit } from '../data';
 import { useAppState, dayKey, type AppState } from '../lib/store';
-import { STORIES } from '../data';
 import { unitItems, unitUnlocked, itemUnlocked, isDone, unitProgress, nextItem, unitComplete, type UnitItem } from '../lib/progress';
 import { navigate } from '../lib/router';
 import { Icon, Ring, Header, ProgressBar, AudioButton, Pinyin, Modal } from '../components/common';
 import { checkWords } from '../lib/experiment';
 import { dueWords, eveningNow, morningWords } from '../lib/srs';
-import { todayPlan, type TodayPlan } from '../lib/today';
+import { todayPlan, lessonFits, lessonWordCount, type TodayPlan } from '../lib/today';
 import { MemorySky } from '../components/MemorySky';
 
 export function itemRoute(unitId: string, it: UnitItem) {
@@ -37,7 +36,7 @@ export function TopStats() {
       <button className={`stat-pill ${activeToday ? 'flame-on' : ''}`} onClick={() => navigate('/profile')} title="Tage in Folge">
         <Icon name="flame" size={18} /> {streak.current} <span className="pill-unit">{streak.current === 1 ? 'Tag' : 'Tage'}</span>
       </button>
-      <button className="stat-pill" onClick={() => navigate('/practice')} title="Fällige Wiederholungen">
+      <button className="stat-pill" onClick={() => navigate('/learn/today')} title="Fällige Wiederholungen">
         <Icon name="refresh" size={18} /> {due} <span className="pill-unit">fällig</span>
       </button>
       <button className="stat-pill goal" onClick={() => navigate('/profile')} title="Tagesziel">
@@ -108,10 +107,8 @@ export function LearnScreen() {
         </button>
       )}
 
-      {started && <DailyPlan state={state} due={plan!.reviews.length} nextRoute={nxt ? itemRoute(nxt.unit.id, nxt.item) : null} />}
-
       {!started && due > morning && (
-        <button className="banner card" onClick={() => navigate('/learn/review')}>
+        <button className="banner card" onClick={() => navigate('/learn/today')}>
           <Icon name="refresh" />
           <span>
             <strong>{due} Wörter</strong> sind zur Wiederholung fällig
@@ -203,8 +200,9 @@ export function LearnScreen() {
 function TodayCard({ plan, morning, nxt }: { plan: TodayPlan; morning: number; nxt: ReturnType<typeof nextItem> }) {
   const lessonNext = nxt?.item.kind === 'lesson';
   // Der Heute-Ablauf startet die Lektion, sobald noch Platz für neue Wörter ist, und sie bringt alle ihre Wörter mit
-  const newWords = lessonNext && plan.newAllowed > 0 ? nxt!.unit.lessons.find((l) => l.id === nxt!.item.id)?.words.length || 5 : 0;
-  const nothing = !plan.reviews.length && (!nxt || (lessonNext && plan.newAllowed <= 0));
+  const fits = lessonNext && lessonFits(plan, lessonWordCount(nxt!));
+  const newWords = fits ? lessonWordCount(nxt!) : 0;
+  const nothing = !plan.reviews.length && (!nxt || (lessonNext && !fits));
   const minutes = Math.max(1, Math.round((plan.reviews.length * plan.secReview + newWords * plan.secNew + (nxt && !lessonNext ? 180 : 0)) / 60));
   const parts: string[] = [];
   if (plan.reviews.length) parts.push(`${plan.reviews.length} ${plan.reviews.length === 1 ? 'Wiederholung' : 'Wiederholungen'}`);
@@ -230,32 +228,6 @@ function TodayCard({ plan, morning, nxt }: { plan: TodayPlan; morning: number; n
         <Icon name="play" />
       </span>
     </button>
-  );
-}
-
-function DailyPlan({ state, due, nextRoute }: { state: AppState; due: number; nextRoute: string | null }) {
-  const today = state.today?.day === dayKey() ? state.today : { review: false, lesson: false, story: false };
-  const story = STORIES.find((s) => !state.readStories[s.id]) || STORIES[0];
-  const tasks = [
-    { done: today.review, label: due ? `${due} Wörter wiederholen` : 'Wörter wiederholen', route: '/learn/review', icon: 'refresh' },
-    { done: today.lesson, label: eveningNow() ? '🌙 Neue Wörter am Abend' : 'Eine neue Lektion', route: nextRoute || '/', icon: 'book' },
-    { done: today.story, label: `Lesen: ${story.title}`, route: `/story/${story.id}`, icon: 'chat' },
-  ];
-  const n = tasks.filter((t) => t.done).length;
-  return (
-    <div className="card daily">
-      <div className="row between">
-        <h3>Tagesplan</h3>
-        <span className="small muted">{n === 3 ? 'Alles erledigt! 🎉' : `${n}/3 erledigt`}</span>
-      </div>
-      {tasks.map((t) => (
-        <button key={t.label} className={`daily-task ${t.done ? 'done' : ''}`} onClick={() => navigate(t.route)}>
-          <span className="daily-check">{t.done ? <Icon name="check" size={16} /> : <Icon name={t.icon} size={16} />}</span>
-          <span>{t.label}</span>
-          <Icon name="chev" size={16} />
-        </button>
-      ))}
-    </div>
   );
 }
 

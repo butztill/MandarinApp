@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Hànzì Weg
+GenericName=Chinesisch lernen
+Comment=Chinesisch lernen von HSK 1 bis HSK 4, offline
+Exec=hanzi-weg
+Icon=hanzi-weg
+Terminal=false
+Categories=Education;Languages;
+Keywords=Chinesisch;Mandarin;HSK;Hanzi;Vokabeln;
+StartupWMClass=hanzi-weg

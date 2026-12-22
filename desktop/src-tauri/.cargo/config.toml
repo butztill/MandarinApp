@@ -1,0 +1,5 @@
+# Die sherpa-onnx-Bibliothek für Windows ist mit statischer C-Laufzeit (/MT) gebaut.
+# Rust muss dann ebenfalls statisch linken, sonst passen die Laufzeiten nicht zusammen
+# (und die App braucht so auch kein Visual-C++-Paket).
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

@@ -1,84 +1,15 @@
 {
   "name": "hanzi-weg-desktop",
-  "productName": "Hanzi Weg",
-  "version": "1.0.0",
-  "description": "Hànzì Weg – Chinesisch lernen (HSK 1–4)",
-  "author": "Hanzi Weg",
-  "license": "MIT",
   "private": true,
-  "main": "main.cjs",
+  "version": "1.0.0",
+  "description": "Hànzì Weg – Desktop-App (Tauri) mit Offline-Stimme",
+  "license": "MIT",
   "scripts": {
-    "prepare-app": "node -e \"const fs=require('fs');fs.rmSync('app',{recursive:true,force:true});fs.cpSync('../dist','app',{recursive:true})\"",
-    "start": "npm run prepare-app && electron .",
-    "dist": "npm run prepare-app && electron-builder --linux AppImage --publish never",
-    "dist:win": "npm run prepare-app && electron-builder --win nsis zip --x64 --publish never"
-  },
-  "dependencies": {
-    "sherpa-onnx-node": "2.0.4"
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
   },
   "devDependencies": {
-    "electron": "45.8.2",
-    "electron-builder": "26.0.12"
-  },
-  "build": {
-    "appId": "de.hanziweg.app",
-    "productName": "Hanzi Weg",
-    "artifactName": "HanziWeg-${version}-x86_64.${ext}",
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "main.cjs",
-      "preload.cjs",
-      "icon.png",
-      "app/**/*",
-      "package.json"
-    ],
-    "asarUnpack": [
-      "node_modules/sherpa-onnx-*/**"
-    ],
-    "extraResources": [
-      {
-        "from": "voice",
-        "to": "voice"
-      }
-    ],
-    "linux": {
-      "target": [
-        "AppImage"
-      ],
-      "category": "Education",
-      "icon": "icon.png",
-      "synopsis": "Chinesisch lernen – HSK 1–4, offline"
-    },
-    "publish": null,
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "zip",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "icon.png",
-      "artifactName": "HanziWeg-${version}-Windows-portable.${ext}"
-    },
-    "nsis": {
-      "oneClick": true,
-      "perMachine": false,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "Hanzi Weg",
-      "runAfterFinish": true,
-      "artifactName": "HanziWeg-Setup-${version}.${ext}"
-    }
-  },
-  "homepage": "https://github.com/butztill/MandarinApp"
+    "@tauri-apps/cli": "2.13.1"
+  }
 }

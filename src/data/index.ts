@@ -126,7 +126,8 @@ const course = courseJson as unknown as { levels: Level[]; units: Unit[]; storie
 const wdata = wordsJson as unknown as {
   words: Record<string, Word>;
   glossary: Record<string, GlossEntry>;
-  examples: Record<string, Example[]>;
+  /** Verweise auf Sätze in course.json, siehe scripts/build-data.mjs */
+  examples: Record<string, number[][]>;
 };
 
 export const LEVELS: Level[] = course.levels;
@@ -141,7 +142,18 @@ export const getStory = (id: string) => STORIES.find((s) => s.id === id);
 export const WORDS: Record<string, Word> = wdata.words;
 export const WORD_LIST: Word[] = UNITS.flatMap((u) => u.words.map((w) => WORDS[w]));
 export const GLOSSARY: Record<string, GlossEntry> = wdata.glossary;
-export const EXAMPLES: Record<string, Example[]> = wdata.examples;
+/** Beispielsätze je Wort (dieselben Objekte wie in den Einheiten, nichts doppelt im Speicher) */
+export const EXAMPLES: Record<string, Example[]> = Object.fromEntries(
+  Object.entries(wdata.examples).map(([w, refs]) => [
+    w,
+    refs.map(([ui, kind, a, b]) => {
+      const u = UNITS[ui];
+      if (kind === 0) return u.sentences[a];
+      if (kind === 1) return u.dialogues[a].lines[b];
+      return (u.grammar[a].blocks[b] as { ex: Sentence }).ex;
+    }),
+  ]),
+);
 export const SYLLABLES: Record<string, Record<string, string>> = syllablesJson as Record<string, Record<string, string>>;
 export const STROKE_MAP: Record<string, number> = strokeMapJson as Record<string, number>;
 

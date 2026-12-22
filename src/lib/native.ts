@@ -5,6 +5,11 @@ import { Share } from '@capacitor/share';
 
 export const isNativeApp = Capacitor.isNativePlatform();
 
+/** Desktop-App (Tauri): Dateien und Links gehen über die Hülle, weil das Web-Fenster dort keine Downloads oder neuen Fenster kennt */
+const desktopShell = typeof window !== 'undefined'
+  ? (window as unknown as { hanziDesktop?: { saveFile?: (name: string, content: string) => Promise<string>; openUrl?: (url: string) => Promise<void> } }).hanziDesktop
+  : undefined;
+
 /** Android-Zurück-Taste: im Verlauf zurück, auf der Startseite die App schließen */
 export function setupNative() {
   if (!isNativeApp) return;
@@ -28,6 +33,7 @@ export async function saveTextFile(name: string, content: string): Promise<strin
     await Share.share({ title: name, text: 'Hànzì Weg – Sicherung', url: res.uri, dialogTitle: 'Sicherung speichern oder senden' });
     return 'Wähle im Teilen-Menü z. B. „In Drive speichern“ oder „Dateien“.';
   }
+  if (desktopShell?.saveFile) return `Gespeichert unter ${await desktopShell.saveFile(name, content)}`;
   const blob = new Blob([content], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -40,5 +46,6 @@ export async function saveTextFile(name: string, content: string): Promise<strin
 /** Link im System-Browser öffnen (Android: externer Browser, Desktop: Standardbrowser) */
 export function openExternal(url: string) {
   if (isNativeApp) window.location.href = url;
+  else if (desktopShell?.openUrl) void desktopShell.openUrl(url);
   else window.open(url, '_blank', 'noopener');
 }
