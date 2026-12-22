@@ -1,3 +1,4 @@
+import { Tile } from '../components/Tokens';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { WORDS, getUnit, shortGloss } from '../data';
 import { addXp, markLesson, markTried } from '../lib/store';
@@ -27,7 +28,7 @@ export function BlitzScreen({ unitId, flow }: { unitId: string; flow: boolean })
     <div className="screen">
       <Header title="Blitzrunde" onBack={() => navigate(flow ? '/' : exit, true)} />
       <div className="card station-intro">
-        <div className="done-emoji">{boss.icon}</div>
+        <Tile c={boss.icon} size="l" />
         <h1>{boss.name}</h1>
         <p>
           Besiege ihn in {BLITZ_MS / 1000} Sekunden mit Wörtern aus den letzten Einheiten und ein paar älteren. Ohne Ton.
@@ -150,7 +151,7 @@ function BlitzPlay({ unitId, flow, exit, onRestart }: { unitId: string; flow: bo
   if (end)
     return (
       <StationDone
-        emoji={end.won ? '🏆' : boss.icon}
+        glyph={end.won ? '胜' : boss.icon}
         title={end.won ? `${boss.name} besiegt!` : 'Die Zeit ist um'}
         text={end.won ? `Mit ${BLITZ_MS / 1000 - end.secs} Sekunden Vorsprung.` : `Es fehlten noch ${hp} von ${BOSS_HP} Lebenspunkten. Gleich noch einmal?`}
         stars={end.stars}
@@ -189,7 +190,7 @@ function BlitzPlay({ unitId, flow, exit, onRestart }: { unitId: string; flow: bo
       />
       <div className="blitz-boss">
         <span key={hp} className={`blitz-face ${hp < BOSS_HP ? 'hit' : ''}`}>
-          {boss.icon}
+          <Tile c={boss.icon} />
         </span>
         <div className="blitz-bars">
           <div className="small">
@@ -198,7 +199,7 @@ function BlitzPlay({ unitId, flow, exit, onRestart }: { unitId: string; flow: bo
               {' '}
               {hp}/{BOSS_HP}
             </span>
-            {combo >= COMBO_FROM && <span className="combo blitz-combo">🔥 {combo} · doppelt</span>}
+            {combo >= COMBO_FROM && <span className="combo blitz-combo">{combo} · doppelt</span>}
           </div>
           <ProgressBar value={hp / BOSS_HP} color="var(--bad)" />
           <ProgressBar value={left / BLITZ_MS} color="var(--tone4)" />

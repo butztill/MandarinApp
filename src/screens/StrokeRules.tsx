@@ -22,7 +22,7 @@ function RuleCard({ rule, n }: { rule: StrokeRule; n: number }) {
           size={140}
           mode={mode}
           guided={mode === 'quiz'}
-          onQuizComplete={(m) => setDone(m ? `Geschafft – ${m} Fehlstriche` : 'Perfekt! 🎉')}
+          onQuizComplete={(m) => setDone(m ? `Geschafft – ${m} Fehlstriche` : 'Perfekt!')}
         />
         <div className="rule-demo-side">
           <div className="row gap">

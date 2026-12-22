@@ -1,3 +1,4 @@
+import { Coin, Tile } from '../components/Tokens';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { WORDS, EXAMPLES, CHARS, TEILE, BAUSTEIN_GROUPS, lookup, sentenceText, shortGloss, getStory, type Sentence } from '../data';
 import { type Exercise, type SectionedExercise, type SessionSpec, type TipId, exerciseSentence, exerciseWords, shuffle, withTips, withNewWords, courseKnown } from '../lib/exercises';
@@ -318,9 +319,9 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
         </button>
         <ProgressBar value={progress} />
         {spec.timed ? (
-          <span className="timer">⏱ {fmtTime(elapsed)}</span>
+          <span className="timer">{fmtTime(elapsed)}</span>
         ) : (
-          stats.current.combo >= 3 && <span className="combo">🔥 {stats.current.combo}</span>
+          stats.current.combo >= 3 && <span className="combo"><Icon name="flame" size={18} /> {stats.current.combo}</span>
         )}
       </div>
       {spec.kind === 'exam' && item.ex.section && (
@@ -336,7 +337,7 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
         {result && (
           <div className="feedback">
             <div className="feedback-title">
-              {result.title ? result.title : result.ungraded ? '👍 Weiter so!' : result.correct ? pickPraise() : 'Nicht ganz …'}
+              {result.title ? result.title : result.ungraded ? 'Weiter so!' : result.correct ? pickPraise() : 'Nicht ganz …'}
               {result.speakText && <AudioButton text={result.speakText} size="sm" />}
             </div>
             {result.solution && <div className="feedback-solution">{result.solution}</div>}
@@ -352,7 +353,7 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
               handleResult({ correct: true, ungraded: true, skipFeedback: true });
             }}
           >
-            🔇 Kann gerade nicht hören
+            Kann gerade nicht hören
           </button>
         )}
         {(!selfManaged || result) && (
@@ -389,7 +390,7 @@ function isListening(ex: Exercise) {
   return (ex.kind === 'mc' && ex.mode === 'listen') || (ex.kind === 'build' && ex.mode === 'listen') || ex.kind === 'tone' || (ex.kind === 'translate' && !!ex.hideText);
 }
 
-const PRAISE = ['Richtig! 🎉', 'Super! ✨', 'Sehr gut! 👏', 'Klasse! 💪', '太好了！', 'Genau! ✅', '对！'];
+const PRAISE = ['Richtig!', 'Super!', 'Sehr gut!', 'Klasse!', '太好了！', 'Genau!', '对！'];
 const pickPraise = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
 
 function fmtTime(s: number) {
@@ -401,7 +402,7 @@ function SessionDone({ spec, done, onExit, onRestart }: { spec: SessionSpec; don
   const failed = !done.passed;
   return (
     <div className="session-done">
-      <div className="done-emoji">{failed ? '💪' : done.stars === 3 ? '🏆' : done.stars === 2 ? '🎉' : '👍'}</div>
+      <Coin c={failed ? '再' : done.stars === 3 ? '棒' : '好'} size="l" />
       <h1>{failed ? (spec.kind === 'exam' ? 'Noch nicht bestanden' : 'Fast geschafft!') : spec.kind === 'placement' || spec.kind === 'exam' ? 'Bestanden!' : 'Geschafft!'}</h1>
       <p className="muted">
         {failed
@@ -472,7 +473,7 @@ function SessionDone({ spec, done, onExit, onRestart }: { spec: SessionSpec; don
         <div className="done-ach">
           {done.achievements.map((a) => (
             <div key={a.id} className="ach-toast">
-              <span className="ach-icon">{a.icon}</span>
+              <Coin c={a.icon} />
               <div>
                 <strong>Erfolg freigeschaltet: {a.title}</strong>
                 <div className="small muted">{a.desc}</div>
@@ -498,7 +499,7 @@ function SessionDone({ spec, done, onExit, onRestart }: { spec: SessionSpec; don
           </button>
         )}
         <button className="btn btn-primary btn-block" onClick={onExit} autoFocus>
-          {spec.kind === 'exam' && !failed ? '🎓 Zur Urkunde' : 'Weiter'}
+          {spec.kind === 'exam' && !failed ? 'Zur Urkunde' : 'Weiter'}
         </button>
       </div>
       )}
@@ -569,7 +570,7 @@ function SayBtn({ text, label, syl }: { text: string; label: ReactNode; syl?: st
 
 const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }> = {
   bausteine: {
-    icon: '🧩',
+    icon: '部',
     title: 'Zeichen bestehen aus Bausteinen',
     body: () => (
       <>
@@ -586,7 +587,7 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
     ),
   },
   welcome: {
-    icon: '👋',
+    icon: '你',
     title: 'Willkommen beim Chinesischlernen!',
     body: () => (
       <>
@@ -601,7 +602,7 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
     ),
   },
   intro: {
-    icon: '🆕',
+    icon: '新',
     title: 'Neue Wörter',
     body: () => (
       <p>
@@ -610,7 +611,7 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
     ),
   },
   pinyin: {
-    icon: '🔤',
+    icon: '拼',
     title: 'Pinyin – die Lautschrift',
     body: () => (
       <>
@@ -630,7 +631,7 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
     ),
   },
   tone: {
-    icon: '🎵',
+    icon: '调',
     title: 'Die vier Töne',
     body: () => (
       <>
@@ -662,7 +663,7 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
     ),
   },
   listen: {
-    icon: '🎧',
+    icon: '听',
     title: 'Hörübungen',
     body: () => (
       <p>
@@ -671,12 +672,12 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
     ),
   },
   match: {
-    icon: '🧩',
+    icon: '对',
     title: 'Paare finden',
     body: () => <p>Tippe links ein chinesisches Wort an und dann rechts die passende Bedeutung. Richtige Paare verschwinden.</p>,
   },
   build: {
-    icon: '🧱',
+    icon: '句',
     title: 'Sätze bauen',
     body: () => (
       <>
@@ -688,12 +689,12 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
     ),
   },
   fill: {
-    icon: '✏️',
+    icon: '空',
     title: 'Lückentext',
     body: () => <p>Im Satz fehlt ein Wort. Die deutsche Übersetzung darunter hilft dir. Wähle das Wort, das in die Lücke passt.</p>,
   },
   write: {
-    icon: '🖌️',
+    icon: '写',
     title: 'Schriftzeichen schreiben',
     body: () => (
       <>
@@ -708,12 +709,12 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
     ),
   },
   speak: {
-    icon: '🎤',
+    icon: '说',
     title: 'Sprechen',
     body: () => <p>Hör dir den Satz an und sprich ihn nach. Nimm dich auf und vergleiche deine Aussprache mit dem Original. Geht gerade nicht? Tippe auf „Gerade nicht sprechen“.</p>,
   },
   type: {
-    icon: '⌨️',
+    icon: '打',
     title: 'Pinyin tippen',
     body: () => (
       <p>
@@ -722,7 +723,7 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
     ),
   },
   measure: {
-    icon: '🔢',
+    icon: '个',
     title: 'Zählwörter',
     body: () => (
       <p>
@@ -743,7 +744,7 @@ function TipEx({ ex, setReady, registerCheck }: ExProps<Extract<Exercise, { kind
     <div className="ex">
       <div className="ex-kicker">Kurz erklärt</div>
       <div className="card tip-card">
-        <div className="tip-icon">{tip.icon}</div>
+        <Tile c={tip.icon} />
         <h2>{tip.title}</h2>
         {tip.body()}
       </div>
@@ -905,7 +906,7 @@ function QuestionEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exe
         <div className="card story-box">
           <button className="row between story-toggle" onClick={() => setOpen(!open)}>
             <strong>
-              {story.icon} {story.title}
+              {story.title}
             </strong>
             <span className="small muted">{open ? 'Text ausblenden' : 'Text anzeigen'}</span>
           </button>
@@ -1048,7 +1049,7 @@ function GuessEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exerci
         : () => ({
             correct: true,
             ungraded: true,
-            title: sel === ex.word ? 'Gut kombiniert! 🕵️' : 'Knapp daneben, zählt nicht als Fehler',
+            title: sel === ex.word ? 'Gut kombiniert!' : 'Knapp daneben, zählt nicht als Fehler',
             solution: (
               <span>
                 <span className="hz">{w.h}</span> <Pinyin p={w.p} /> = {shortGloss(w.g)}
@@ -1139,7 +1140,7 @@ function IntroEx({ ex, setReady, registerCheck }: ExProps<Extract<Exercise, { ki
         <div className="intro-gloss">{w.g}</div>
         {sayIt && (
           <div className="say-aloud">
-            <span>🗣️ Hör zu und sag es <strong>einmal laut</strong> nach.</span>
+            <span>Hör zu und sag es <strong>einmal laut</strong> nach.</span>
             <button
               className="link-btn small"
               onClick={() => {
@@ -1221,7 +1222,7 @@ function HelpEx({ ex, setReady, registerCheck }: ExProps<Extract<Exercise, { kin
   const savedNote = getState().notes?.[w.id];
   return (
     <div className="ex help-ex">
-      <div className="ex-kicker">🛟 {HELP_KICKER[ex.level] || HELP_KICKER[4]}</div>
+      <div className="ex-kicker">{HELP_KICKER[ex.level] || HELP_KICKER[4]}</div>
       <div className="intro-card card">
         <div className="intro-top">
           <div className="intro-hz hz" lang="zh-CN">
@@ -1273,7 +1274,7 @@ function HelpEx({ ex, setReady, registerCheck }: ExProps<Extract<Exercise, { kin
               setPaused(true);
             }}
           >
-            {paused ? '✓ Pausiert: kommt in 2 Wochen wieder' : 'Wort 2 Wochen pausieren'}
+            {paused ? 'Pausiert: kommt in 2 Wochen wieder' : 'Wort 2 Wochen pausieren'}
           </button>
         </div>
       )}
@@ -2266,7 +2267,7 @@ function SpeakEx({ ex, finish, locked }: ExProps<Extract<Exercise, { kind: 'spea
                   Nochmal aufnehmen
                 </button>
                 <button className="btn btn-sm btn-primary" onClick={() => finish({ correct: true, ungraded: true, solution: <SentenceSolution s={s} /> })}>
-                  Klingt gut ✓
+                  Klingt gut
                 </button>
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { Coin } from '../components/Tokens';
 import { steadyNewPerDay } from '../lib/today';
 import { enableReminders, remindersAvailable, scheduleReminders } from '../lib/reminder';
 import { useEffect, useRef, useState } from 'react';
@@ -124,7 +125,7 @@ export function ProfileScreen() {
             const got = s.achievements[a.id];
             return (
               <div key={a.id} className={`ach ${got ? 'got' : ''}`} title={a.desc}>
-                <span className="ach-icon">{a.icon}</span>
+                <Coin c={a.icon} off={!got} />
                 <span className="ach-title">{a.title}</span>
                 <span className="tiny muted">{a.desc}</span>
               </div>
@@ -379,7 +380,7 @@ export function SettingsScreen() {
               try {
                 importState(await f.text());
                 forgetSyncBase();
-                setMsg('Sicherung erfolgreich geladen ✓');
+                setMsg('Sicherung erfolgreich geladen');
               } catch (err) {
                 setMsg('Fehler: ' + (err as Error).message);
               }

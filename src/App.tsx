@@ -1,3 +1,4 @@
+import { Coin } from './components/Tokens';
 import { useEffect, useMemo, useState } from 'react';
 import { useRoute, navigate } from './lib/router';
 import { MissionScreen } from './screens/Mission';
@@ -139,7 +140,7 @@ function SessionHost({ parts }: { parts: string[] }) {
   if (!spec || !spec.exercises.length)
     return (
       <div className="screen center-screen">
-        <div className="done-emoji">🌤️</div>
+        <Coin c="好" size="l" />
         <h2>Gerade nichts zu tun</h2>
         <p className="muted">Hier gibt es im Moment keine Aufgaben. Lerne zuerst neue Wörter in einer Lektion.</p>
         <button className="btn btn-primary" onClick={() => navigate(exit, true)}>
@@ -269,7 +270,7 @@ export default function App() {
       <WordPopover />
       {offlineReady && (
         <div className="toast" onClick={() => setOfflineReady(false)}>
-          ✓ Die App ist jetzt offline verfügbar.
+          Die App ist jetzt offline verfügbar.
         </div>
       )}
     </div>

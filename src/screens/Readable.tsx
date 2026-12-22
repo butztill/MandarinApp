@@ -1,3 +1,5 @@
+import { Tile } from '../components/Tokens';
+import { STORY_GLYPHS } from '../lib/unitGlyphs';
 import { useMemo, useState } from 'react';
 import { STORIES } from '../data';
 import { useAppState } from '../lib/store';
@@ -39,7 +41,7 @@ export function ReadableList() {
         </div>
       </div>
       <button className="list-item card" onClick={() => navigate('/lens')}>
-        <span className="list-icon">🔍</span>
+        <Tile c="查" size="s" />
         <span className="list-text">
           <span className="list-title">Text-Lupe</span>
           <span className="small muted">Eigenen chinesischen Text einfügen und sehen, was du schon verstehst</span>
@@ -77,7 +79,7 @@ export function ReadableList() {
       <div className="list">
         {stories.map(({ s, cov }) => (
           <button key={s.id} className="list-item card" onClick={() => navigate(`/story/${s.id}`)}>
-            <span className="list-icon">{s.icon}</span>
+            <Tile c={STORY_GLYPHS[s.id]} size="s" />
             <span className="list-text">
               <span className="list-title">{s.title}</span>
               <span className="small muted">HSK {s.level} · {cov >= 0.98 ? 'liest sich flüssig' : cov >= 0.9 ? 'fast alles bekannt' : cov >= 0.75 ? 'einige neue Wörter' : 'noch viele neue Wörter'}</span>

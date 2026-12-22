@@ -620,6 +620,233 @@ h3 {
   color: var(--muted);
 }
 
+/* ---------- Zeichen statt Emojis: Steine und Münzen in drei Größen ---------- */
+.mj-size-s {
+  width: 36px;
+  height: 43px;
+  margin-bottom: 6px;
+  font-size: 22px;
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 2px rgba(120, 105, 70, 0.25), 0 2px 0 #cfc7b1, 0 5px 0 var(--jade-edge), 0 6px 0 var(--jade-deep), 0 10px 9px -4px var(--cast);
+}
+.mj-size-l {
+  width: 88px;
+  height: 106px;
+  margin-bottom: 14px;
+  font-size: 56px;
+  border-radius: 17px;
+  box-shadow: inset 0 2px 0 #fff, inset 0 -2px 4px rgba(120, 105, 70, 0.25), 0 5px 0 #cfc7b1, 0 13px 0 var(--jade-edge), 0 14px 0 var(--jade-deep), 0 28px 22px -9px var(--cast);
+}
+.coin {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Tile', var(--hz-font);
+  font-size: 25px;
+  line-height: 1;
+  color: #4a3208;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.7);
+  background: radial-gradient(circle at 34% 26%, #fbe7ad, #d3a548 48%, #94681e);
+  box-shadow: inset 0 0 0 3px rgba(255, 238, 190, 0.45), inset 0 0 0 4px rgba(90, 58, 10, 0.35), 0 3px 0 #74500f, 0 10px 12px -5px var(--cast);
+}
+.coin.off {
+  color: color-mix(in srgb, var(--muted) 60%, transparent);
+  text-shadow: none;
+  background: linear-gradient(160deg, var(--surface-2), var(--surface));
+  box-shadow: inset 0 2px 4px var(--groove-shade), 0 1px 0 var(--surface);
+}
+.coin-size-l {
+  width: 116px;
+  height: 116px;
+  margin: 4px 0 14px;
+  font-size: 62px;
+  box-shadow: inset 0 0 0 6px rgba(255, 238, 190, 0.45), inset 0 0 0 8px rgba(90, 58, 10, 0.35), 0 6px 0 #74500f, 0 26px 24px -10px var(--cast);
+  animation: pop 0.4s;
+}
+.combo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+}
+
+/* ---------- Üben, Lesen, Wörter, Profil ---------- */
+.screen-title {
+  font-size: 1.9rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.section-title {
+  margin-top: 14px;
+  font-weight: 600;
+}
+.seg {
+  border-radius: 999px;
+  background: var(--groove);
+  box-shadow: inset 0 1px 3px var(--groove-shade);
+}
+.seg button {
+  border-radius: 999px;
+}
+.seg button.on {
+  box-shadow: 0 1px 3px var(--groove-shade), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.search {
+  border: 0;
+  border-radius: 999px;
+  min-height: 50px;
+  background: var(--surface);
+  box-shadow: inset 0 2px 5px var(--groove-shade), inset 0 0 0 1px var(--line);
+}
+.search:focus-within {
+  box-shadow: inset 0 2px 5px var(--groove-shade), inset 0 0 0 2px var(--ok);
+}
+.mode {
+  gap: 6px;
+}
+.mode .mj {
+  margin-bottom: 12px;
+}
+.focus-grid .mini-card {
+  gap: 14px;
+}
+.mini-card:disabled,
+.mode:disabled {
+  opacity: 1;
+  box-shadow: none;
+  background: none;
+}
+.mini-card:disabled strong,
+.mode:disabled .mode-title {
+  color: var(--muted);
+}
+/* Noch nichts da: der Stein liegt verdeckt */
+.mini-card:disabled .mj,
+.mode:disabled .mj,
+.dimmed .mj {
+  color: transparent;
+  text-shadow: none;
+  background: linear-gradient(160deg, #3fa878, #14734c 55%, #0c5a3a);
+}
+.list-item.dimmed {
+  opacity: 1;
+}
+.list-item.dimmed .list-title {
+  color: var(--muted);
+}
+.review-num {
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.lens-cov.lens-cov {
+  border: 1px solid var(--line);
+}
+.lens-cov-num {
+  min-width: 0;
+  margin-right: 6px;
+}
+/* Die Stufenfarbe steckt im Balken, Text bleibt gut lesbar */
+.lvl-progress strong,
+.section-title[style] {
+  color: var(--ink) !important;
+}
+.lvl-progress .progress {
+  flex: none;
+  height: 10px;
+}
+.progress-fill {
+  /* Glanz bleibt auch, wenn eine Stufe ihre eigene Farbe mitbringt */
+  box-shadow: inset 0 2px 1px -1px rgba(255, 255, 255, 0.55), inset 0 -3px 3px -2px rgba(0, 0, 0, 0.3), 0 1px 2px var(--groove-shade);
+}
+.hm-cell {
+  background: var(--groove);
+  box-shadow: inset 0 1px 1px var(--groove-shade);
+}
+.hm-cell.l1,
+.hm-cell.l2,
+.hm-cell.l3 {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.ach-grid {
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 20px 10px;
+  margin-top: 14px;
+}
+.ach,
+.ach.got {
+  align-items: center;
+  text-align: center;
+  padding: 4px;
+  background: none;
+  opacity: 1;
+  filter: none;
+}
+.ach .coin {
+  margin-bottom: 10px;
+}
+.ach:not(.got) .ach-title {
+  color: var(--muted);
+}
+.ach-toast {
+  background: var(--surface);
+  border: 0;
+  box-shadow: var(--shadow);
+}
+.switch {
+  background: var(--groove);
+  box-shadow: inset 0 1px 4px var(--groove-shade);
+}
+.switch:checked {
+  background: linear-gradient(#0c6a43, #1f9360);
+}
+.switch::after {
+  background: linear-gradient(160deg, #fffefa, #e6dfcc);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 1px 0 #fff;
+}
+input[type='range'] {
+  accent-color: var(--ok);
+}
+/* Löschen bleibt rot; nur „Weiter“ nach einer falschen Antwort ist schwarz wie sonst */
+.btn-danger {
+  background: linear-gradient(#d8452f, #ab2412);
+  color: #fff6ee;
+}
+.session-foot .btn-danger {
+  background: var(--tusche);
+  color: var(--tusche-ink);
+}
+/* Karteikarte: ein großer Stein */
+.flashcard {
+  border: 0;
+  border-radius: 26px;
+  margin-bottom: 26px;
+  color: var(--bone-ink);
+  background: var(--bone);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 5px 0 var(--bone-edge), 0 14px 0 var(--jade-edge), 0 15px 0 var(--jade-deep), 0 34px 28px -14px var(--cast);
+}
+.unit-hero {
+  border-top: 1px solid var(--line);
+  gap: 24px;
+}
+.item-icon {
+  border-radius: 50%;
+}
+.item.is-next {
+  border: 1px solid transparent;
+  box-shadow: 0 0 0 2px var(--ink), var(--shadow);
+}
+.next-badge {
+  background: var(--accent);
+}
+.blitz-face {
+  font-size: inherit;
+}
+
 /* Hinweis auf eine neue Version */
 .update {
   display: flex;
@@ -828,5 +1055,29 @@ h3 {
     align-self: center;
     max-width: 380px;
     min-height: 56px;
+  }
+  /* Listen nutzen die Breite */
+  .word-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .word-grid .word-row:nth-child(odd) {
+    border-right: 1px solid var(--line);
+  }
+  .list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  }
+  .mode-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+  .ach-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+  .heatmap {
+    max-width: 560px;
+  }
+  .flashcard {
+    min-height: 420px;
   }
 }

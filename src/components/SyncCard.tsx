@@ -31,7 +31,7 @@ export function SyncCard() {
         <p className="small muted">
           {status === 'syncing' ? 'Synchronisiere …' : `Zuletzt synchronisiert: ${ago(cfg.lastSync)}`}
         </p>
-        {status === 'error' && cfg.lastError && <p className="small sync-error">⚠️ {cfg.lastError}</p>}
+        {status === 'error' && cfg.lastError && <p className="small sync-error">{cfg.lastError}</p>}
         <div className="row gap wrap">
           <button className="btn btn-sm" disabled={status === 'syncing'} onClick={() => void syncNow()}>
             Jetzt synchronisieren
@@ -87,7 +87,7 @@ export function SyncCard() {
           {busy ? '…' : 'Verbinden'}
         </button>
       </div>
-      {err && <p className="small sync-error">⚠️ {err}</p>}
+      {err && <p className="small sync-error">{err}</p>}
       <p className="tiny muted">Der Token bleibt nur auf diesem Gerät und landet nicht in Sicherungsdateien. Er erlaubt nur den Zugriff auf deine Gists.</p>
     </div>
   );

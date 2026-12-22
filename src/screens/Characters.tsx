@@ -68,7 +68,7 @@ export function CharScreen({ c }: { c: string }) {
       />
       <div className="card char-hero">
         <div className="center">
-          <StrokeWriter ref={writer} key={c + (quiz ? 'q' : 'a')} char={c} size={size} mode={quiz ? 'quiz' : 'animate'} onQuizComplete={(m) => setMsg(m === 0 ? 'Perfekt! 🎉' : `Fertig – ${m} Fehlstriche`)} />
+          <StrokeWriter ref={writer} key={c + (quiz ? 'q' : 'a')} char={c} size={size} mode={quiz ? 'quiz' : 'animate'} onQuizComplete={(m) => setMsg(m === 0 ? 'Perfekt!' : `Fertig – ${m} Fehlstriche`)} />
         </div>
         <div className="row center gap">
           <button className="btn btn-sm" onClick={() => { setQuiz(false); setMsg(''); setTimeout(() => writer.current?.animate(), 50); }}>
