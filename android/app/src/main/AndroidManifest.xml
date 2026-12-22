@@ -40,6 +40,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Updater: heruntergeladene neue Version an den Installer von Android geben -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Zugriff auf die Text-to-Speech-Engine (Android 11+) -->
     <queries>
