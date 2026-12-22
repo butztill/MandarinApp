@@ -69,12 +69,41 @@ jobs:
         with:
           name: HanziWeg-APK
           path: out/*.apk
+          if-no-files-found: error
+          compression-level: 0
 
-  # Desktop-Apps: Tauri-Hülle (Rust) um dieselbe Web-App, Offline-Stimme über sherpa-onnx
+  # Auf Branches werden die PC-Versionen nur gebaut, wenn sich an der Desktop-Hülle oder an diesem Bauplan etwas
+  # geändert hat. Die Web-App selbst prüft dort schon der Job „apk“. Auf main (Release) wird immer alles gebaut.
+  umfang:
+    runs-on: ubuntu-latest
+    outputs:
+      pc: ${{ steps.pc.outputs.pc }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.ref != 'refs/heads/main' && github.event_name == 'push'
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - id: pc
+        run: |
+          pc=true
+          if [ "$GITHUB_REF" != refs/heads/main ] && [ "$GITHUB_EVENT_NAME" = push ] \
+            && git diff --quiet origin/main...HEAD -- desktop tests/fixtures/update .github/workflows/android.yml; then
+            pc=false
+          fi
+          echo "PC-Versionen bauen: $pc"
+          echo "pc=$pc" >> "$GITHUB_OUTPUT"
+
+  # Desktop-Apps: Tauri-Hülle (Rust) um dieselbe Web-App, Offline-Stimme über sherpa-onnx.
+  # Das Programm wird je System einmal übersetzt, die Stimme (voll/kompakt) kommt erst beim Verpacken dazu.
   linux:
-    needs: apk
+    needs: umfang
+    if: needs.umfang.outputs.pc == 'true'
     # älteres Ubuntu, damit das AppImage auch auf älteren Systemen läuft (glibc)
     runs-on: ubuntu-22.04
+    env:
+      SHERPA_ONNX_LIB_DIR: ${{ github.workspace }}/desktop/sherpa/lib
     steps:
       - uses: actions/checkout@v4
 
@@ -90,13 +119,36 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
+          prefix-key: v1-rust
           workspaces: desktop/src-tauri
+
+      - name: Stimmen aus dem Zwischenspeicher
+        uses: actions/cache@v4
+        with:
+          path: |
+            desktop/voice
+            desktop/voice-kompakt
+          key: stimmen-${{ hashFiles('desktop/fetch-voice.sh') }}
+          enableCrossOsArchive: true
+
+      - name: sherpa-onnx aus dem Zwischenspeicher
+        uses: actions/cache@v4
+        with:
+          path: desktop/sherpa
+          key: sherpa-${{ runner.os }}-${{ hashFiles('desktop/src-tauri/Cargo.lock', 'desktop/fetch-sherpa.sh') }}
 
       - name: Systempakete
         run: |
-          sudo apt-get update
+          # Der Paketspiegel hängt manchmal minutenlang an einem Paket: dann abbrechen und weiterladen
+          holen() {
+            for i in 1 2 3 4; do
+              sudo timeout 90 apt-get update && sudo timeout 90 apt-get install -y --download-only "$@" && break
+              echo "Paketspiegel zu langsam, neuer Versuch ($i)"
+            done
+            sudo apt-get install -y "$@"
+          }
           # GStreamer-Plugins kommen fürs Abspielen von Ton mit ins AppImage (die -dev-Pakete braucht es dafür nicht)
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf libfuse2 \
+          holen libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf libfuse2 \
             gstreamer1.0-plugins-base gstreamer1.0-plugins-good
 
       - name: Web-App bauen
@@ -104,66 +156,95 @@ jobs:
           npm ci
           npm run build
 
-      - name: Offline-Stimme laden (voll und kompakt)
-        run: |
-          desktop/fetch-voice.sh voll
-          VOICE_DIR=voice-kompakt desktop/fetch-voice.sh kompakt
-
-      - name: Updater testen
-        working-directory: desktop/src-tauri
+      - name: Stimmen und sherpa-onnx laden, falls nicht zwischengespeichert
         shell: bash
         run: |
-          # rust-cache leert diesen Ordner, lässt aber die Unterordner stehen; sherpa-onnx hält ihn dann für vollständig
-          rm -rf target/sherpa-onnx-prebuilt
-          cargo clean -p sherpa-onnx-sys
-          cargo test
+          desktop/fetch-sherpa.sh
+          desktop/fetch-voice.sh voll
+          VOICE_DIR=voice-kompakt desktop/fetch-voice.sh kompakt
 
       - name: AppImages bauen
         working-directory: desktop
         run: |
           npm ci
-          V='{"version":"1.${{ github.run_number }}.0"}'
+          N=${{ github.run_number }}
           mkdir -p release
-          npx tauri build --bundles appimage --config "$V"
-          mv src-tauri/target/release/bundle/appimage/*.AppImage "release/HanziWeg-1.${{ github.run_number }}-x86_64.AppImage"
-          # Zweites AppImage mit der kompakten Stimme (das Programm ist dasselbe)
-          mv voice voice-voll && mv voice-kompakt voice
-          npx tauri build --bundles appimage --config "$V"
-          mv src-tauri/target/release/bundle/appimage/*.AppImage "release/HanziWeg-1.${{ github.run_number }}-kompakt-x86_64.AppImage"
+          npx tauri build --bundles appimage --config "{\"version\":\"1.$N.0\"}"
+          mv src-tauri/target/release/bundle/appimage/*.AppImage "release/HanziWeg-1.$N-x86_64.AppImage"
+          ./swap-appimage-voice.sh voice-kompakt "release/HanziWeg-1.$N-kompakt-x86_64.AppImage"
           ls -la release
 
       - uses: actions/upload-artifact@v4
         with:
           name: HanziWeg-Linux
           path: desktop/release/*.AppImage
+          if-no-files-found: error
+          compression-level: 0
 
   arch:
-    needs: apk
+    needs: umfang
+    if: needs.umfang.outputs.pc == 'true'
     runs-on: ubuntu-latest
     container: archlinux:base-devel
+    env:
+      CARGO_HOME: /opt/cargo
     steps:
       - name: Systempakete
         run: pacman -Syu --noconfirm --needed git nodejs npm rust python webkit2gtk-4.1 gtk3 gst-plugins-base gst-plugins-good hicolor-icon-theme curl
 
       - uses: actions/checkout@v4
 
+      - uses: Swatinem/rust-cache@v2
+        with:
+          prefix-key: v1-rust
+          workspaces: desktop/src-tauri
+
+      - name: Stimmen aus dem Zwischenspeicher
+        uses: actions/cache@v4
+        with:
+          path: |
+            desktop/voice
+            desktop/voice-kompakt
+          key: stimmen-${{ hashFiles('desktop/fetch-voice.sh') }}
+          enableCrossOsArchive: true
+
+      - name: sherpa-onnx aus dem Zwischenspeicher
+        uses: actions/cache@v4
+        with:
+          path: desktop/sherpa
+          key: sherpa-${{ runner.os }}-${{ hashFiles('desktop/src-tauri/Cargo.lock', 'desktop/fetch-sherpa.sh') }}
+
+      - name: Stimmen und sherpa-onnx laden, falls nicht zwischengespeichert
+        shell: bash
+        run: |
+          desktop/fetch-sherpa.sh
+          desktop/fetch-voice.sh voll
+          VOICE_DIR=voice-kompakt desktop/fetch-voice.sh kompakt
+
       - name: Arch-Paket bauen
         run: |
           useradd -m builder
-          chown -R builder "$GITHUB_WORKSPACE"
+          mkdir -p "$CARGO_HOME"
+          chown -R builder "$GITHUB_WORKSPACE" "$CARGO_HOME"
           cd desktop/arch
           sed -i "s/^pkgver=.*/pkgver=1.${{ github.run_number }}.0/" PKGBUILD
-          sudo -u builder makepkg -f --noconfirm
+          sudo -u builder env CARGO_HOME="$CARGO_HOME" SHERPA_ONNX_LIB_DIR="$GITHUB_WORKSPACE/desktop/sherpa/lib" \
+            makepkg -f --noconfirm
           ls -la *.pkg.tar.zst
 
       - uses: actions/upload-artifact@v4
         with:
           name: HanziWeg-Arch
           path: desktop/arch/*.pkg.tar.zst
+          if-no-files-found: error
+          compression-level: 0
 
   windows:
-    needs: apk
+    needs: umfang
+    if: needs.umfang.outputs.pc == 'true'
     runs-on: windows-latest
+    env:
+      SHERPA_ONNX_LIB_DIR: ${{ github.workspace }}/desktop/sherpa/lib
     steps:
       - uses: actions/checkout@v4
 
@@ -179,7 +260,23 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
+          prefix-key: v1-rust
           workspaces: desktop/src-tauri
+
+      - name: Stimmen aus dem Zwischenspeicher
+        uses: actions/cache@v4
+        with:
+          path: |
+            desktop/voice
+            desktop/voice-kompakt
+          key: stimmen-${{ hashFiles('desktop/fetch-voice.sh') }}
+          enableCrossOsArchive: true
+
+      - name: sherpa-onnx aus dem Zwischenspeicher
+        uses: actions/cache@v4
+        with:
+          path: desktop/sherpa
+          key: sherpa-${{ runner.os }}-${{ hashFiles('desktop/src-tauri/Cargo.lock', 'desktop/fetch-sherpa.sh') }}
 
       - name: Web-App bauen
         shell: bash
@@ -187,20 +284,12 @@ jobs:
           npm ci
           npm run build
 
-      - name: Offline-Stimme laden (voll und kompakt)
+      - name: Stimmen und sherpa-onnx laden, falls nicht zwischengespeichert
         shell: bash
         run: |
+          desktop/fetch-sherpa.sh
           desktop/fetch-voice.sh voll
           VOICE_DIR=voice-kompakt desktop/fetch-voice.sh kompakt
-
-      - name: Updater testen
-        working-directory: desktop/src-tauri
-        shell: bash
-        run: |
-          # rust-cache leert diesen Ordner, lässt aber die Unterordner stehen; sherpa-onnx hält ihn dann für vollständig
-          rm -rf target/sherpa-onnx-prebuilt
-          cargo clean -p sherpa-onnx-sys
-          cargo test
 
       - name: Windows-Installer bauen
         shell: bash
@@ -208,18 +297,33 @@ jobs:
         run: |
           npm ci
           N=${{ github.run_number }}
-          V="{\"version\":\"1.$N.0\"}"
+          V="\"version\":\"1.$N.0\""
           mkdir -p release
-          npx tauri build --bundles nsis --config "$V"
-          mv src-tauri/target/release/bundle/nsis/*.exe "release/HanziWeg-Setup-1.$N.exe"
-          mkdir -p portable/HanziWeg && cp src-tauri/target/release/hanzi-weg.exe portable/HanziWeg/ && cp -r voice portable/HanziWeg/voice
-          (cd portable && 7z a -tzip "../release/HanziWeg-1.$N-Windows-portable.zip" HanziWeg)
-          # Dasselbe mit der kompakten Stimme
-          mv voice voice-voll && mv voice-kompakt voice
-          npx tauri build --bundles nsis --config "$V"
-          mv src-tauri/target/release/bundle/nsis/*.exe "release/HanziWeg-Setup-1.$N-kompakt.exe"
-          rm -rf portable/HanziWeg/voice && cp -r voice portable/HanziWeg/voice
-          (cd portable && 7z a -tzip "../release/HanziWeg-1.$N-kompakt-Windows-portable.zip" HanziWeg)
+          npx tauri build --no-bundle --config "{$V}"
+          EXE=src-tauri/target/release/hanzi-weg.exe
+
+          # Beide Stimmen gleichzeitig verpacken. Die kompakte bekommt einen eigenen Zielordner samt eigenem
+          # NSIS (useLocalToolsDir), damit sich die beiden Läufe nicht in die Quere kommen.
+          mkdir -p src-tauri/target-kompakt/release && cp "$EXE" src-tauri/target-kompakt/release/
+          for v in voice voice-kompakt; do
+            mkdir -p "portable/$v/HanziWeg" && cp "$EXE" "portable/$v/HanziWeg/" && cp -r "$v" "portable/$v/HanziWeg/voice"
+          done
+
+          voll() {
+            npx tauri bundle --bundles nsis --config "{$V}" &&
+            mv src-tauri/target/release/bundle/nsis/*.exe "release/HanziWeg-Setup-1.$N.exe" &&
+            (cd portable/voice && 7z a -tzip "../../release/HanziWeg-1.$N-Windows-portable.zip" HanziWeg)
+          }
+          kompakt() {
+            CARGO_TARGET_DIR="$PWD/src-tauri/target-kompakt" npx tauri bundle --bundles nsis \
+              --config "{$V,\"bundle\":{\"useLocalToolsDir\":true,\"resources\":{\"../voice/\":null,\"../voice-kompakt/\":\"voice/\"}}}" &&
+            mv src-tauri/target-kompakt/release/bundle/nsis/*.exe "release/HanziWeg-Setup-1.$N-kompakt.exe" &&
+            (cd portable/voice-kompakt && 7z a -tzip "../../release/HanziWeg-1.$N-kompakt-Windows-portable.zip" HanziWeg)
+          }
+          kompakt > kompakt.log 2>&1 & K=$!
+          voll
+          wait $K || { cat kompakt.log; exit 1; }
+          cat kompakt.log
           ls -la release
 
       - uses: actions/upload-artifact@v4
@@ -228,12 +332,61 @@ jobs:
           path: |
             desktop/release/*.exe
             desktop/release/*.zip
+          if-no-files-found: error
+          compression-level: 0
+
+  # Tests des Updaters auf beiden Systemen, neben den Paketen her (brauchen weder Web-App noch Stimme)
+  updater-tests:
+    needs: umfang
+    if: needs.umfang.outputs.pc == 'true'
+    strategy:
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      SHERPA_ONNX_LIB_DIR: ${{ github.workspace }}/desktop/sherpa/lib
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          prefix-key: v1-rust
+          workspaces: desktop/src-tauri
+
+      - name: sherpa-onnx aus dem Zwischenspeicher
+        uses: actions/cache@v4
+        with:
+          path: desktop/sherpa
+          key: sherpa-${{ runner.os }}-${{ hashFiles('desktop/src-tauri/Cargo.lock', 'desktop/fetch-sherpa.sh') }}
+
+      - name: Systempakete
+        if: runner.os == 'Linux'
+        run: |
+          # Der Paketspiegel hängt manchmal minutenlang an einem Paket: dann abbrechen und weiterladen
+          holen() {
+            for i in 1 2 3 4; do
+              sudo timeout 90 apt-get update && sudo timeout 90 apt-get install -y --download-only "$@" && break
+              echo "Paketspiegel zu langsam, neuer Versuch ($i)"
+            done
+            sudo apt-get install -y "$@"
+          }
+          holen libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev
+
+      - name: Updater testen
+        shell: bash
+        run: |
+          desktop/fetch-sherpa.sh
+          # Platzhalter: Tauri verlangt beide Ordner schon beim Übersetzen
+          mkdir -p dist desktop/voice && touch dist/index.html desktop/voice/leer
+          cd desktop/src-tauri && cargo test
 
   # Erst wenn alles gebaut ist, entsteht das Release mit allen Dateien auf einmal. So findet der Updater nie ein
   # halbes Release, und update.json (signierte Prüfsummen) passt immer zu den Dateien daneben.
   release:
     if: github.ref == 'refs/heads/main'
-    needs: [apk, linux, arch, windows]
+    needs: [apk, linux, arch, windows, updater-tests]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

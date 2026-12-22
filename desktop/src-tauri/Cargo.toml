@@ -34,7 +34,8 @@ zip = { version = "9", default-features = false, features = ["deflate"] }
 
 [profile.release]
 codegen-units = 1
-lto = true
+# „thin“ übersetzt rund ein Drittel schneller als volles LTO, das Programm wird dabei nur 1 MB größer
+lto = "thin"
 opt-level = "s"
 panic = "abort"
 strip = true
