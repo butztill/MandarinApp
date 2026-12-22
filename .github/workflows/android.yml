@@ -111,7 +111,12 @@ jobs:
 
       - name: Updater testen
         working-directory: desktop/src-tauri
-        run: cargo test
+        shell: bash
+        run: |
+          # rust-cache leert diesen Ordner, lässt aber die Unterordner stehen; sherpa-onnx hält ihn dann für vollständig
+          rm -rf target/sherpa-onnx-prebuilt
+          cargo clean -p sherpa-onnx-sys
+          cargo test
 
       - name: AppImages bauen
         working-directory: desktop
@@ -190,7 +195,12 @@ jobs:
 
       - name: Updater testen
         working-directory: desktop/src-tauri
-        run: cargo test
+        shell: bash
+        run: |
+          # rust-cache leert diesen Ordner, lässt aber die Unterordner stehen; sherpa-onnx hält ihn dann für vollständig
+          rm -rf target/sherpa-onnx-prebuilt
+          cargo clean -p sherpa-onnx-sys
+          cargo test
 
       - name: Windows-Installer bauen
         shell: bash
