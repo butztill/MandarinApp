@@ -7,6 +7,7 @@ import './look.css';
 import { isNativeApp, setupNative } from './lib/native';
 import { initSync } from './lib/sync';
 import { setupReminders } from './lib/reminder';
+import { setupUpdates } from './lib/update';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -17,6 +18,7 @@ createRoot(document.getElementById('root')!).render(
 setupNative();
 setupReminders();
 initSync();
+setupUpdates();
 
 // In der Android-App liegen alle Dateien lokal – kein Service Worker nötig
 if ('serviceWorker' in navigator && !isNativeApp && !('hanziDesktop' in window)) {

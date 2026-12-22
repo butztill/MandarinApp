@@ -65,7 +65,7 @@ Bei jedem Push auf `main` baut GitHub Actions automatisch eine Android-App (`.gi
 1. Auf dem Handy im Repository **Releases** öffnen (keine Anmeldung nötig).
 2. Die neueste Datei `HanziWeg-1.x.apk` herunterladen und öffnen.
 3. Android fragt beim ersten Mal, ob die App (Browser/Dateien) „unbekannte Apps installieren“ darf → **erlauben** → **Installieren**.
-4. **Updates:** neue APK einfach über die alte installieren – der Lernfortschritt bleibt erhalten (alle Versionen sind mit demselben Schlüssel signiert).
+4. **Updates:** Die App meldet neue Versionen selbst (siehe [Updates](#updates)). Von Hand geht es auch: neue APK einfach über die alte installieren – der Lernfortschritt bleibt erhalten (alle Versionen sind mit demselben Schlüssel signiert).
    *Einmalige Ausnahme:* Versionen bis 1.15 wurden mit einem alten Schlüssel signiert. Wer so eine Version hat, synchronisiert vorher (oder exportiert eine Sicherung), deinstalliert die alte App einmal und installiert dann die neue.
 
 Die App enthält alle Inhalte und funktioniert komplett offline. Vorlesen nutzt die Android-Sprachausgabe (siehe unten).
@@ -126,6 +126,20 @@ cd desktop && npm ci && npx tauri build --bundles appimage   # oder unter Window
 Arch-Pakete aus dem Repository bauen: `cd desktop/arch && makepkg -s`, dann eines der beiden Pakete mit `sudo pacman -U` installieren
 
 Der Lernstand der früheren Electron-Version wird nicht automatisch übernommen: vorher unter *Profil → Einstellungen* synchronisieren oder eine Sicherung herunterladen und in der neuen App laden.
+
+## Updates
+
+Android- und Desktop-App fragen höchstens einmal am Tag bei GitHub nach, ob es ein neues Release gibt, und zeigen dann einen Hinweis auf der Startseite. Abschalten: *Einstellungen → Über → Auf Updates hinweisen*. Geladen und installiert wird erst auf Knopfdruck, immer dieselbe Paketart und Stimme wie installiert. Der Lernstand liegt getrennt vom Programm und bleibt erhalten.
+
+| Installiert als | Was beim Update passiert |
+|---|---|
+| Android | APK laden und prüfen, danach fragt Android selbst nach |
+| Arch-Paket | Paket laden und prüfen, `pkexec pacman -U` installiert es (Passwortabfrage des Systems) |
+| AppImage | die Datei wird an derselben Stelle ersetzt, auch ihr Name bleibt |
+| Windows-Installer | der neue Installer läuft ohne Rückfragen durch |
+| Windows portable | die Dateien im Ordner werden ausgetauscht, bei einem Fehler kommen die alten zurück |
+
+**Prüfung:** Jedes Release enthält `update.json` mit Größe und SHA-256-Summe aller Dateien, unterschrieben (RSA, SHA-256) mit dem Signierschlüssel der Android-App (`scripts/SignUpdate.java`, läuft in der CI). Die Android-App prüft mit dem Schlüssel aus ihrem eigenen Zertifikat, die Desktop-App mit `desktop/src-tauri/update-key.der`. Stimmt Signatur, Größe oder Prüfsumme nicht, wird nichts installiert. Ein neuer Signierschlüssel braucht also auch eine neue `update-key.der`, und Desktop-Nutzer müssen dann einmal von Hand aktualisieren.
 
 ## Synchronisierung
 

@@ -620,6 +620,24 @@ h3 {
   color: var(--muted);
 }
 
+/* Hinweis auf eine neue Version */
+.update {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.update-settings {
+  margin-bottom: 14px;
+}
+.update-settings .update {
+  padding-top: 10px;
+}
+.update-msg {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
 /* ============================================================
    Desktop
    ============================================================ */

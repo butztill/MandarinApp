@@ -57,7 +57,7 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace
+          ./gradlew testReleaseUnitTest assembleRelease --no-daemon --stacktrace
 
       - name: APK umbenennen
         run: |
@@ -69,31 +69,6 @@ jobs:
         with:
           name: HanziWeg-APK
           path: out/*.apk
-
-      - name: Release veröffentlichen
-        if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.${{ github.run_number }}
-          name: Hànzì Weg 1.${{ github.run_number }}
-          make_latest: true
-          files: out/*.apk
-          body: |
-            „Hànzì Weg“ – Chinesisch lernen (HSK 1–4), komplett offline.
-
-            **Android:** Die `.apk` unten auf dem Handy herunterladen und öffnen. Beim ersten Mal fragt Android, ob der Browser/die GitHub-App Apps installieren darf → erlauben. Update: einfach die neue APK über die alte installieren – der Lernfortschritt bleibt erhalten. (Ausnahme: Wer eine Version bis 1.15 hat, muss wegen des neuen Signierschlüssels einmal deinstallieren und neu installieren – vorher in den Einstellungen synchronisieren oder eine Sicherung exportieren.)
-
-            **Stimme: voll oder kompakt.** Alle PC-Versionen gibt es zweimal. Normal: beste Stimme, rund 140 MB. „kompakt“: rund 55 MB, die Stimme klingt etwas rauer. Sonst ist alles gleich.
-
-            **Arch Linux:** `hanzi-weg-1.*.pkg.tar.zst` (oder `hanzi-weg-kompakt-…`) herunterladen und mit `sudo pacman -U <datei>` installieren. Danach steht „Hànzì Weg“ im Startmenü.
-
-            **Linux (andere, PC):** Die `.AppImage` herunterladen, ausführbar machen (`chmod +x HanziWeg-*.AppImage` oder Rechtsklick → Eigenschaften → „Als Programm ausführen“) und doppelklicken. Eine chinesische Stimme ist eingebaut. Falls sie nicht startet: Paket `libfuse2` installieren (Ubuntu: `sudo apt install libfuse2t64`).
-
-            **Windows (PC):** `HanziWeg-Setup-*.exe` herunterladen und ausführen. Da das Programm nicht signiert ist, warnt Windows („Der Computer wurde durch Windows geschützt“) → „Weitere Informationen“ → „Trotzdem ausführen“. Die Installation läuft ohne weitere Fragen durch (nur für den aktuellen Benutzer, keine Admin-Rechte nötig) und startet die App danach. Eine chinesische Stimme ist eingebaut.
-
-            **Windows ohne Installation:** `HanziWeg-*-Windows-portable.zip` herunterladen, mit Rechtsklick → „Alle extrahieren“ entpacken (nicht direkt aus der ZIP starten!) und im entpackten Ordner `hanzi-weg.exe` doppelklicken.
-
-            **Synchronisieren:** In beiden Apps unter Einstellungen → Synchronisierung denselben GitHub-Token eintragen.
 
   # Desktop-Apps: Tauri-Hülle (Rust) um dieselbe Web-App, Offline-Stimme über sherpa-onnx
   linux:
@@ -134,6 +109,15 @@ jobs:
           desktop/fetch-voice.sh voll
           VOICE_DIR=voice-kompakt desktop/fetch-voice.sh kompakt
 
+      - name: Updater testen
+        working-directory: desktop/src-tauri
+        shell: bash
+        run: |
+          # rust-cache leert diesen Ordner, lässt aber die Unterordner stehen; sherpa-onnx hält ihn dann für vollständig
+          rm -rf target/sherpa-onnx-prebuilt
+          cargo clean -p sherpa-onnx-sys
+          cargo test
+
       - name: AppImages bauen
         working-directory: desktop
         run: |
@@ -152,13 +136,6 @@ jobs:
         with:
           name: HanziWeg-Linux
           path: desktop/release/*.AppImage
-
-      - name: Zum Release hinzufügen
-        if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.${{ github.run_number }}
-          files: desktop/release/*.AppImage
 
   arch:
     needs: apk
@@ -183,13 +160,6 @@ jobs:
         with:
           name: HanziWeg-Arch
           path: desktop/arch/*.pkg.tar.zst
-
-      - name: Zum Release hinzufügen
-        if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.${{ github.run_number }}
-          files: desktop/arch/*.pkg.tar.zst
 
   windows:
     needs: apk
@@ -223,6 +193,15 @@ jobs:
           desktop/fetch-voice.sh voll
           VOICE_DIR=voice-kompakt desktop/fetch-voice.sh kompakt
 
+      - name: Updater testen
+        working-directory: desktop/src-tauri
+        shell: bash
+        run: |
+          # rust-cache leert diesen Ordner, lässt aber die Unterordner stehen; sherpa-onnx hält ihn dann für vollständig
+          rm -rf target/sherpa-onnx-prebuilt
+          cargo clean -p sherpa-onnx-sys
+          cargo test
+
       - name: Windows-Installer bauen
         shell: bash
         working-directory: desktop
@@ -250,11 +229,61 @@ jobs:
             desktop/release/*.exe
             desktop/release/*.zip
 
-      - name: Zum Release hinzufügen
-        if: github.ref == 'refs/heads/main'
+  # Erst wenn alles gebaut ist, entsteht das Release mit allen Dateien auf einmal. So findet der Updater nie ein
+  # halbes Release, und update.json (signierte Prüfsummen) passt immer zu den Dateien daneben.
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: [apk, linux, arch, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Update-Liste unterschreiben
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_PATH"
+          java scripts/SignUpdate.java ${{ github.run_number }} out out/update.json desktop/src-tauri/update-key.der
+          rm "$ANDROID_KEYSTORE_PATH"
+
+      - name: Release veröffentlichen
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.${{ github.run_number }}
-          files: |
-            desktop/release/*.exe
-            desktop/release/*.zip
+          target_commitish: ${{ github.sha }}
+          name: Hànzì Weg 1.${{ github.run_number }}
+          make_latest: true
+          fail_on_unmatched_files: true
+          files: out/*
+          body: |
+            „Hànzì Weg“ – Chinesisch lernen (HSK 1–4), komplett offline.
+
+            **Android:** Die `.apk` unten auf dem Handy herunterladen und öffnen. Beim ersten Mal fragt Android, ob der Browser/die GitHub-App Apps installieren darf → erlauben. Update: einfach die neue APK über die alte installieren – der Lernfortschritt bleibt erhalten. (Ausnahme: Wer eine Version bis 1.15 hat, muss wegen des neuen Signierschlüssels einmal deinstallieren und neu installieren – vorher in den Einstellungen synchronisieren oder eine Sicherung exportieren.)
+
+            **Stimme: voll oder kompakt.** Alle PC-Versionen gibt es zweimal. Normal: beste Stimme, rund 140 MB. „kompakt“: rund 55 MB, die Stimme klingt etwas rauer. Sonst ist alles gleich.
+
+            **Arch Linux:** `hanzi-weg-1.*.pkg.tar.zst` (oder `hanzi-weg-kompakt-…`) herunterladen und mit `sudo pacman -U <datei>` installieren. Danach steht „Hànzì Weg“ im Startmenü.
+
+            **Linux (andere, PC):** Die `.AppImage` herunterladen, ausführbar machen (`chmod +x HanziWeg-*.AppImage` oder Rechtsklick → Eigenschaften → „Als Programm ausführen“) und doppelklicken. Eine chinesische Stimme ist eingebaut. Falls sie nicht startet: Paket `libfuse2` installieren (Ubuntu: `sudo apt install libfuse2t64`).
+
+            **Windows (PC):** `HanziWeg-Setup-*.exe` herunterladen und ausführen. Da das Programm nicht signiert ist, warnt Windows („Der Computer wurde durch Windows geschützt“) → „Weitere Informationen“ → „Trotzdem ausführen“. Die Installation läuft ohne weitere Fragen durch (nur für den aktuellen Benutzer, keine Admin-Rechte nötig) und startet die App danach. Eine chinesische Stimme ist eingebaut.
+
+            **Windows ohne Installation:** `HanziWeg-*-Windows-portable.zip` herunterladen, mit Rechtsklick → „Alle extrahieren“ entpacken (nicht direkt aus der ZIP starten!) und im entpackten Ordner `hanzi-weg.exe` doppelklicken.
+
+            **Updates:** Ab dieser Fassung meldet sich die App selbst, wenn es eine neue Version gibt (abschaltbar unter Einstellungen → Über). Geladen und installiert wird erst auf Knopfdruck. Dafür liegt `update.json` bei: eine signierte Liste mit den SHA-256-Prüfsummen aller Dateien.
+
+            **Synchronisieren:** In beiden Apps unter Einstellungen → Synchronisierung denselben GitHub-Token eintragen.

@@ -267,6 +267,18 @@ export function ChineseText({
 }
 
 // ---------- Kleine Bausteine ----------
+export function Toggle({ label, desc, value, onChange }: { label: string; desc?: string; value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="setting">
+      <span>
+        <span className="setting-label">{label}</span>
+        {desc && <span className="tiny muted block">{desc}</span>}
+      </span>
+      <input type="checkbox" className="switch" checked={value} onChange={(e) => onChange(e.target.checked)} />
+    </label>
+  );
+}
+
 export function ProgressBar({ value, color }: { value: number; color?: string }) {
   return (
     <div className="progress">

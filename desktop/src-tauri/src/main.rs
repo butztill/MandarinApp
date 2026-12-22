@@ -3,6 +3,8 @@
 // das Fenster und `window.hanziDesktop` (Sprachausgabe über sherpa-onnx, Matcha-TTS).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod updater;
+
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
@@ -20,6 +22,12 @@ const BRIDGE: &str = r#"
     ttsAvailable: () => invoke('tts_available'),
     saveFile: (name, content) => invoke('save_file', { name, content }),
     openUrl: (url) => invoke('open_url', { url }),
+    update: {
+      info: () => invoke('update_info'),
+      check: () => invoke('update_check'),
+      download: () => invoke('update_download'),
+      install: () => invoke('update_install'),
+    },
     tts: async (text, speed) => {
       const buf = await invoke('tts', { text, speed });
       if (!buf || buf.byteLength < 8) return null;
@@ -44,6 +52,11 @@ fn voice_dir(app: &AppHandle) -> Option<PathBuf> {
     cands.push(PathBuf::from("/usr/share/hanzi-weg/voice"));
     cands.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../voice"));
     cands.into_iter().find(|d| first_file(d, ACOUSTIC).is_some())
+}
+
+/// Ist die kompakte Stimme eingebaut? Der Updater bleibt dann bei dieser Variante.
+fn compact_voice(app: &AppHandle) -> bool {
+    voice_dir(app).is_some_and(|d| !d.join(ACOUSTIC[0]).is_file())
 }
 
 /// Volle Qualität oder kompakt (desktop/fetch-voice.sh kompakt): erkannt an den Dateinamen
@@ -167,8 +180,18 @@ fn main() {
             }
         }))
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![tts, tts_available, save_file, open_url])
+        .invoke_handler(tauri::generate_handler![
+            tts,
+            tts_available,
+            save_file,
+            open_url,
+            updater::update_info,
+            updater::update_check,
+            updater::update_download,
+            updater::update_install
+        ])
         .setup(|app| {
+            updater::init(app.handle());
             let handle = app.handle().clone();
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("Hànzì Weg")
