@@ -1,5 +1,6 @@
 import { getState } from './store';
 import { stripTones, toneOf } from './pinyin';
+import { timeStretch } from './stretch';
 import SYL_AUDIO from '../data/syl-audio.json';
 import { WORDS, CHARS } from '../data';
 import { Capacitor } from '@capacitor/core';
@@ -34,6 +35,58 @@ async function desktopBuffer(text: string, speed: number): Promise<AudioBuffer |
   if (audioCache.size > 300) audioCache.delete(audioCache.keys().next().value as string);
   audioCache.set(key, buf);
   return buf;
+}
+
+/**
+ * Unter Linux öffnet WebKitGTK das Audiogerät erst beim ersten echten Ton und verschluckt alles, was in dieser
+ * Zeit (rund 1 s) gespielt wird. Die Uhr des AudioContext steht so lange und springt dann vor.
+ * Deshalb öffnet ein unhörbar leiser Ton das Gerät, und das Wort kommt erst, wenn die Uhr gleichmäßig läuft.
+ */
+let audioReady: Promise<void> | null = null;
+function openAudio(): Promise<void> {
+  audioCtx ||= new AudioContext();
+  const ctx = audioCtx;
+  void ctx.resume();
+  if (desktop?.platform !== 'linux') return Promise.resolve();
+  return (audioReady ||= (async () => {
+    const buf = ctx.createBuffer(1, ctx.sampleRate / 10, ctx.sampleRate);
+    // nicht ganz null: reine Stille öffnet das Gerät nicht
+    buf.getChannelData(0).forEach((_, i, d) => (d[i] = i % 2 ? 1e-5 : -1e-5));
+    const opener = ctx.createBufferSource();
+    opener.buffer = buf;
+    opener.loop = true;
+    opener.connect(ctx.destination);
+    opener.start();
+    const deadline = performance.now() + 4000;
+    let last = ctx.currentTime;
+    let lastWall = performance.now();
+    for (let steady = 0; steady < 6 && lastWall < deadline; ) {
+      await new Promise((res) => setTimeout(res, 50));
+      const wall = performance.now();
+      const pace = ((ctx.currentTime - last) / (wall - lastWall)) * 1000;
+      last = ctx.currentTime;
+      lastWall = wall;
+      // steht: Gerät öffnet noch; schneller als die echte Zeit: Uhr holt auf
+      steady = pace > 0.5 && pace < 1.6 ? steady + 1 : 0;
+    }
+    opener.stop();
+  })());
+}
+/** Linux-Desktop-App: gemeinsamer, schon geöffneter AudioContext (auch für die Effekttöne), sonst null */
+export function openedAudioContext(): AudioContext | null {
+  return desktop?.platform === 'linux' ? audioCtx : null;
+}
+// Gerät schon beim Start öffnen, damit das erste Wort nicht warten muss
+if (desktop?.platform === 'linux') void openAudio();
+
+/** Puffer abspielen; `onEnd` kommt am Ende oder beim Abbrechen */
+function playBuffer(buf: AudioBuffer, onEnd: () => void) {
+  const src = audioCtx!.createBufferSource();
+  src.buffer = buf;
+  src.connect(audioCtx!.destination);
+  src.onended = onEnd;
+  currentSource = src;
+  src.start();
 }
 
 let voices: SpeechSynthesisVoice[] = [];
@@ -151,15 +204,10 @@ export function speak(text: string, opts: { rate?: number; slow?: boolean } = {}
       speakListeners.forEach((l) => l(true, text));
       // Matcha-Stimme: speed 1 = normal; die App-Rate (0.85 Standard) entspricht etwas langsamer
       desktopBuffer(text, rate / 0.85)
-        .then((buf) => {
-          if (!buf || id !== speakingId || !audioCtx) return finish(resolve);
-          void audioCtx.resume();
-          const src = audioCtx.createBufferSource();
-          src.buffer = buf;
-          src.connect(audioCtx.destination);
-          src.onended = () => finish(resolve);
-          currentSource = src;
-          src.start();
+        .then(async (buf) => {
+          await openAudio();
+          if (!buf || id !== speakingId) return finish(resolve);
+          playBuffer(buf, () => finish(resolve));
         })
         .catch(() => finish(resolve));
     });
@@ -295,6 +343,30 @@ const SYL_SET = new Set<string>(SYL_AUDIO as string[]);
 const sylAudio = new Map<string, HTMLAudioElement>();
 let currentSyl: HTMLAudioElement | null = null;
 
+/**
+ * WebKitGTK (Linux-Desktop-App) kann <audio> nicht aus dem App-eigenen tauri://-Protokoll laden und bleibt stumm.
+ * Dort die Silbe per fetch holen und über WebAudio abspielen.
+ */
+const sylViaWebAudio = desktop?.platform === 'linux';
+
+async function syllableBuffer(key: string, rate: number): Promise<AudioBuffer> {
+  const cacheKey = `syl|${rate}|${key}`;
+  const hit = audioCache.get(cacheKey);
+  if (hit) return hit;
+  const res = await fetch(`syl/${key}.mp3`);
+  if (!res.ok) throw new Error(`syl/${key}.mp3: ${res.status}`);
+  audioCtx ||= new AudioContext();
+  let buf = await audioCtx.decodeAudioData(await res.arrayBuffer());
+  if (rate !== 1) {
+    const slow = timeStretch(buf.getChannelData(0), buf.sampleRate, rate);
+    buf = audioCtx.createBuffer(1, slow.length, buf.sampleRate);
+    buf.getChannelData(0).set(slow);
+  }
+  if (audioCache.size > 300) audioCache.delete(audioCache.keys().next().value as string);
+  audioCache.set(cacheKey, buf);
+  return buf;
+}
+
 /** Schlüssel einer Pinyin-Silbe, z. B. „lǜ“ → „lv4“; null bei neutralem Ton / unbekannt */
 export function syllableKey(syl: string, tone?: number): string | null {
   const t = tone ?? toneOf(syl);
@@ -315,6 +387,30 @@ export function speakSyllable(syl: string, opts: { tone?: number; slow?: boolean
   stopSpeaking();
   const id = ++speakingId;
   const label = opts.fallbackText || syl;
+  const rate = opts.slow ? 0.7 : 1;
+  if (sylViaWebAudio) {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        if (id === speakingId) speakListeners.forEach((l) => l(false, label));
+        resolve();
+      };
+      speakListeners.forEach((l) => l(true, label));
+      syllableBuffer(key, rate)
+        .then(async (buf) => {
+          await openAudio();
+          if (id !== speakingId) return finish();
+          playBuffer(buf, finish);
+        })
+        .catch((e) => {
+          console.error('Silbe konnte nicht abgespielt werden', e);
+          finish();
+        });
+      setTimeout(finish, 6000);
+    });
+  }
   let a = sylAudio.get(key);
   if (!a) {
     a = new Audio(`syl/${key}.mp3`);
@@ -332,7 +428,7 @@ export function speakSyllable(syl: string, opts: { tone?: number; slow?: boolean
     };
     audio.onended = finish;
     audio.onerror = finish;
-    audio.playbackRate = opts.slow ? 0.7 : 1;
+    audio.playbackRate = rate;
     (audio as HTMLAudioElement & { preservesPitch?: boolean }).preservesPitch = true;
     audio.currentTime = 0;
     currentSyl = audio;
