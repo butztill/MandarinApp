@@ -70,6 +70,8 @@ export interface Settings {
   certName: string;
   /** Lernzeit pro Tag in Minuten: daraus ergeben sich Wiederholungs-Deckel und Zahl neuer Wörter */
   minutesPerDay: number;
+  /** Auf neue App-Versionen hinweisen (Android und Desktop) */
+  updateCheck: boolean;
 }
 
 export interface LessonRecord {
@@ -167,6 +169,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reminder: false,
   reminderHour: 18,
   minutesPerDay: 15,
+  updateCheck: true,
 };
 
 const KEY = 'hanzi-weg-state-v1';
@@ -229,7 +232,8 @@ let state: AppState = load();
 const listeners = new Set<() => void>();
 let saveTimer: number | undefined;
 
-function saveNow() {
+/** Sofort speichern, auch vor einem Neustart durch den Updater */
+export function saveNow() {
   window.clearTimeout(saveTimer);
   saveTimer = undefined;
   try {

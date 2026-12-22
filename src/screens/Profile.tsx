@@ -7,10 +7,11 @@ import { useAppState, dayKey, updateSettings, exportState, importState, resetSta
 import { wordsLearnedByLevel, unitComplete } from '../lib/progress';
 import { ACHIEVEMENTS } from '../lib/achievements';
 import { navigate, back } from '../lib/router';
-import { Header, Icon, Ring, ProgressBar, Modal } from '../components/common';
+import { Header, Icon, Ring, ProgressBar, Modal, Toggle } from '../components/common';
 import { chineseVoices, onVoicesChanged, speak, ttsSupported, isNative, isDesktop, openVoiceInstall, reloadVoices, nativeChineseSupported } from '../lib/tts';
 import { saveTextFile } from '../lib/native';
 import { SyncCard } from '../components/SyncCard';
+import { UpdateSettings } from '../components/UpdateCard';
 import { forgetSyncBase, syncInfo } from '../lib/sync';
 import { getUnit } from '../data';
 
@@ -133,18 +134,6 @@ export function ProfileScreen() {
         </div>
       </div>
     </div>
-  );
-}
-
-function Toggle({ label, desc, value, onChange }: { label: string; desc?: string; value: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <label className="setting">
-      <span>
-        <span className="setting-label">{label}</span>
-        {desc && <span className="tiny muted block">{desc}</span>}
-      </span>
-      <input type="checkbox" className="switch" checked={value} onChange={(e) => onChange(e.target.checked)} />
-    </label>
   );
 }
 
@@ -407,6 +396,7 @@ export function SettingsScreen() {
 
       <div className="card small muted">
         <h3>Über</h3>
+        <UpdateSettings />
         <p>Hànzì Weg · Kurs für HSK 1–4 (≈ A1–B1) mit {`>`}1200 Wörtern, Grammatik, Dialogen und Schreibtraining.</p>
         <p>
           Wortliste: „complete-hsk-vocabulary“ (MIT). Strichfolgen: Make Me a Hanzi / hanzi-writer-data (Arphic Public License). Pinyin-Hilfe: pinyin-pro.

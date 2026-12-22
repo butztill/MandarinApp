@@ -9,6 +9,7 @@ import { checkWords } from '../lib/experiment';
 import { dueWords, eveningNow, morningWords } from '../lib/srs';
 import { todayPlan, lessonFits, lessonWordCount, type TodayPlan } from '../lib/today';
 import { MemorySky } from '../components/MemorySky';
+import { UpdateBanner } from '../components/UpdateCard';
 import { UNIT_GLYPHS } from '../lib/unitGlyphs';
 import jade from '../assets/look/jade.webp';
 import siegel from '../assets/look/siegel.webp';
@@ -123,6 +124,7 @@ export function LearnScreen() {
       </section>
 
       <div className="course">
+      <UpdateBanner />
       {started && nxt && (
         <button className="next-row" onClick={() => navigate(itemRoute(nxt.unit.id, nxt.item))}>
           <UnitTile unit={nxt.unit} state="open" />
