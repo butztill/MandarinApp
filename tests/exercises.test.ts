@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { reviewSession } from '../src/lib/exercises';
 import { getState, setState, type SrsCard } from '../src/lib/store';
-import { recordAnswer } from '../src/lib/srs';
+import { needsPinyin, recordAnswer } from '../src/lib/srs';
 import { EXAMPLES, isPunct, WORDS, WORD_LIST } from '../src/data';
 import { clearState, reviewCard } from './helpers';
 
@@ -56,5 +56,18 @@ describe('Aufgedecktes Pinyin', () => {
       return getState().srs[w].ivl;
     };
     expect(run(true)).toBeLessThan(run(false));
+  });
+});
+
+describe('Pinyin in Fragen', () => {
+  const [a, b] = WORD_LIST.map((w) => w.id);
+  it('steht da, bis alle Wörter sitzen, und kommt nach dem Vergessen wieder', () => {
+    expect(needsPinyin([a])).toBe(true); // neu, noch keine Karte
+    setState((s) => ({ ...s, srs: { [a]: reviewCard(NOW, 7), [b]: reviewCard(NOW, 6) } }));
+    expect(needsPinyin([a])).toBe(false);
+    expect(needsPinyin([a, b])).toBe(true);
+    expect(needsPinyin([a, '。'])).toBe(false);
+    recordAnswer(a, false);
+    expect(needsPinyin([a])).toBe(true);
   });
 });

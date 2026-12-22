@@ -1,12 +1,13 @@
 import { Tile } from '../components/Tokens';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { WORDS, getUnit, shortGloss } from '../data';
-import { addXp, markLesson, markTried } from '../lib/store';
+import { addXp, getState, markLesson, markTried } from '../lib/store';
+import { needsPinyin } from '../lib/srs';
 import { evaluateAchievements, type Achievement } from '../lib/achievements';
 import { navigate } from '../lib/router';
 import { playSound, vibrate } from '../lib/sound';
 import { BLITZ_MS, BOSS_HP, COMBO_FROM, PENALTY_MS, blitzQuestions, blitzStars, bossOf, hitDamage } from '../lib/blitz';
-import { Header, Icon, ProgressBar } from '../components/common';
+import { Header, Icon, Pinyin, ProgressBar } from '../components/common';
 import { StationDone } from '../components/StationDone';
 import { Later } from './Mission';
 
@@ -181,6 +182,8 @@ function BlitzPlay({ unitId, flow, exit, onRestart }: { unitId: string; flow: bo
     );
 
   const zh = q.mode === 'meaning';
+  // Wie in den Übungen: Pinyin steht dabei, bis das Wort sitzt (an allen Antworten oder an keiner)
+  const py = getState().settings.showPinyin && needsPinyin([q.word]);
   return (
     <div className="screen blitz">
       <Header
@@ -208,12 +211,13 @@ function BlitzPlay({ unitId, flow, exit, onRestart }: { unitId: string; flow: bo
       <div className="card duel-q">
         <div className="small muted">{zh ? 'Was bedeutet das?' : 'Welches Wort ist das?'}</div>
         {zh ? <div className="hz duel-hz">{w.h}</div> : <div className="duel-de">{shortGloss(w.g)}</div>}
+        {zh && py && <Pinyin p={w.p} />}
       </div>
       <div className={`options ${zh ? 'options-text' : 'options-grid'}`}>
         {q.options.map((o, k) => (
           <button key={`${i}-${o}`} className={`option ${sel ? (o === q.answer ? 'correct' : o === sel ? 'wrong' : 'dim') : ''}`} onClick={() => choose(o)}>
             <span className="opt-num">{k + 1}</span>
-            <span className="opt-label">{zh ? shortGloss(WORDS[o].g) : <span className="opt-hz hz">{WORDS[o].h}</span>}</span>
+            <span className="opt-label">{zh ? shortGloss(WORDS[o].g) : <><span className="opt-hz hz">{WORDS[o].h}</span>{py && <span className="opt-py">{WORDS[o].p}</span>}</>}</span>
           </button>
         ))}
       </div>

@@ -11,7 +11,7 @@ import { CharParts, hasParts } from '../components/CharParts';
 import { speak, speakSyllable, hasSyllable, onSpeaking, stopSpeaking, getRecognition, recognizeOnce, ttsSupported } from '../lib/tts';
 import { playSound, vibrate } from '../lib/sound';
 import { recordCheck } from '../lib/experiment';
-import { recordAnswer, introduceWords, settleWord, confusedWith, pauseWord } from '../lib/srs';
+import { needsPinyin, recordAnswer, introduceWords, settleWord, confusedWith, pauseWord } from '../lib/srs';
 import { addXp, markLesson, setState, useSettings, getState, addMistake, resolveMistake, pauseListening, pauseSpeaking, markTipSeen, markGlossSeen, markCharsSeen, writtenLevel, setWrittenLevel } from '../lib/store';
 import { applyPlacement } from '../lib/progress';
 import { navigate } from '../lib/router';
@@ -31,6 +31,8 @@ export interface Result {
   picked?: string;
   /** Pinyin in der Frage aufgedeckt: richtig zählt dann nur als „schwer“ */
   hint?: boolean;
+  /** Pinyin stand von Anfang an da (eigene Vergleichszeiten, weil man damit schneller antwortet) */
+  open?: boolean;
   /** Aufgaben mit mehreren Wörtern (Paare): nur diese Wörter waren falsch, die übrigen richtig */
   wrongWords?: string[];
 }
@@ -206,7 +208,7 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
         const ms = wasHidden.current ? undefined : Date.now() - shownAt.current;
         const exk0 = item.ex;
         // Töne: Wörter mit mehr Silben brauchen länger, deshalb getrennte Vergleichswerte je Silbenzahl
-        const kind = exk0.kind === 'mc' ? `mc:${exk0.sentence ? 'context' : exk0.mode}` : exk0.kind === 'tone' ? `tone${WORDS[exk0.word]?.s.length || 1}` : exk0.kind;
+        const kind = (exk0.kind === 'mc' ? `mc:${exk0.sentence ? 'context' : exk0.mode}` : exk0.kind === 'tone' ? `tone${WORDS[exk0.word]?.s.length || 1}` : exk0.kind) + (r.open ? '+py' : '');
         const helpFor: { word: string; level: number }[] = [];
         for (const w of exerciseWords(item.ex)) {
           const key = w;
@@ -606,7 +608,7 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
     title: 'Neue Wörter',
     body: () => (
       <p>
-        Neue Wörter zeigen dir das Zeichen, darunter die Aussprache in <strong>Pinyin</strong> und die Bedeutung. Tippe auf <Icon name="speaker" size={14} />, um es zu hören, auf die Schildkröte für langsam. Unten siehst du, wie man das Zeichen schreibt. In den Fragen danach ist das Pinyin verdeckt, damit du das Zeichen selbst liest. Ein Tipp auf <strong>„Pinyin zeigen“</strong> deckt es auf.
+        Neue Wörter zeigen dir das Zeichen, darunter die Aussprache in <strong>Pinyin</strong> und die Bedeutung. Tippe auf <Icon name="speaker" size={14} />, um es zu hören, auf die Schildkröte für langsam. Unten siehst du, wie man das Zeichen schreibt. In Fragen steht das Pinyin dabei, bis ein Wort sitzt. Danach liest du das Zeichen selbst, und ein Tipp auf <strong>„Pinyin zeigen“</strong> hilft.
       </p>
     ),
   },
@@ -957,7 +959,7 @@ const MEASURE_USE: Record<string, string> = {
 
 function MeasureEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'measure' }>>) {
   const settings = useSettings();
-  const peek = usePeek(locked);
+  const peek = usePeek(locked, [ex.word]);
   const w = WORDS[ex.word];
   const accepted = w.cl || [];
   const [sel, setSel] = useState<string | null>(null);
@@ -1314,22 +1316,29 @@ function ConfusionCard({ a, b }: { a: string; b: string }) {
   );
 }
 
-/** Pinyin in Fragen: verdeckt, damit man das Zeichen liest; ein Tipp deckt es auf */
-function usePeek(locked: boolean) {
-  const [on, setOn] = useState(false);
+/**
+ * Pinyin in Fragen: Solange eines der Wörter noch nicht sitzt, steht es von Anfang an da.
+ * Danach ist es verdeckt, damit man das Zeichen liest; ein Tipp deckt es auf.
+ * Gilt immer für die ganze Aufgabe, damit einzelne Antworten mit Pinyin nichts verraten.
+ */
+function usePeek(locked: boolean, words: string[]) {
+  const settings = useSettings();
+  // nur beim Anzeigen entscheiden: Die Antwort selbst ändert den Stand des Wortes
+  const [auto] = useState(() => settings.showPinyin && needsPinyin(words));
+  const [tapped, setTapped] = useState(false);
   const button =
-    on || locked ? null : (
-      <button type="button" className="link-btn small peek-btn" onClick={() => setOn(true)}>
+    auto || tapped || locked ? null : (
+      <button type="button" className="link-btn small peek-btn" onClick={() => setTapped(true)}>
         Pinyin zeigen
       </button>
     );
-  return { on, button };
+  return { on: auto || tapped, auto, hint: tapped, button };
 }
 
 // ---------- Multiple Choice ----------
 function McEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'mc' }>>) {
   const settings = useSettings();
-  const peek = usePeek(locked);
+  const peek = usePeek(locked, [ex.word]);
   const w = WORDS[ex.word];
   const [sel, setSel] = useState<string | null>(null);
   useEffect(() => {
@@ -1339,13 +1348,14 @@ function McEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise,
         ? null
         : () => ({
             correct: sel === ex.answer,
-            hint: peek.on,
+            hint: peek.hint,
+            open: peek.auto && ex.mode !== 'pinyin',
             picked: sel !== ex.answer && ex.mode !== 'pinyin' ? sel : undefined,
             solution: <WordSolution id={ex.word} />,
             speakText: ex.mode !== 'listen' ? w.h : undefined,
           }),
     );
-  }, [sel, ex, w, peek.on, setReady, registerCheck]);
+  }, [sel, ex, w, peek.hint, peek.auto, setReady, registerCheck]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -1370,12 +1380,12 @@ function McEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise,
     );
   } else if (ex.mode === 'meaning') {
     title = 'Was bedeutet das?';
-    // Ton und Pinyin würden die Antwort verraten: beides erst auf Antippen oder nach der Antwort
+    // Wenn das Wort sitzt, würden Ton und Pinyin die Antwort verraten: beides erst auf Antippen oder nach der Antwort
     prompt = (
       <div className="prompt-word">
         <span className="hz prompt-hz" lang="zh-CN">{w.h}</span>
         {(peek.on || locked) && <Pinyin p={w.p} />}
-        {(peek.on || locked) && <AudioButton text={w.h} />}
+        {(peek.on || locked) && <AudioButton text={w.h} autoplay={peek.auto && !locked && settings.autoplay} />}
       </div>
     );
   } else if (ex.mode === 'hanzi') {
@@ -1418,7 +1428,7 @@ function McEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise,
     <div className="ex">
       <h2 className="ex-title">{title}</h2>
       {prompt}
-      {(ex.mode === 'meaning' || ex.mode === 'hanzi') && peek.button}
+      {ex.mode !== 'pinyin' && peek.button}
       <div className={`options ${ex.mode === 'meaning' ? 'options-text' : 'options-grid'}`}>
         {ex.options.map((o, i) => {
           const isAns = o === ex.answer;
@@ -1468,7 +1478,7 @@ function McEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise,
 // ---------- Paare zuordnen ----------
 function MatchEx({ ex, finish }: ExProps<Extract<Exercise, { kind: 'match' }>>) {
   const settings = useSettings();
-  const peek = usePeek(false);
+  const peek = usePeek(false, ex.words);
   const left = useMemo(() => shuffle(ex.words), [ex.words]);
   const right = useMemo(() => shuffle(ex.words), [ex.words]);
   const [selL, setSelL] = useState<string | null>(null);
@@ -1563,7 +1573,7 @@ function BuildEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exerci
   const [chosen, setChosen] = useState<number[]>([]);
   const s = ex.sentence;
   const isZh = ex.mode !== 'de';
-  const peek = usePeek(locked);
+  const peek = usePeek(locked, s.tokens);
   const py = peek.on || (locked && settings.showPinyin);
   const norm = (x: string) => x.toLowerCase().replace(/[.,!?;:„“"'…]/g, '');
 
@@ -1641,14 +1651,14 @@ function BuildEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exerci
 // ---------- Lückentext ----------
 function FillEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'fill' }>>) {
   const settings = useSettings();
-  const peek = usePeek(locked);
+  const peek = usePeek(locked, ex.sentence.tokens);
   const s = ex.sentence;
   const answer = s.tokens[ex.gap];
   const [sel, setSel] = useState<string | null>(null);
   useEffect(() => {
     setReady(sel !== null);
-    registerCheck(sel === null ? null : () => ({ correct: sel === answer, hint: peek.on, solution: <SentenceSolution s={s} />, speakText: sentenceText(s) }));
-  }, [sel, answer, s, peek.on, setReady, registerCheck]);
+    registerCheck(sel === null ? null : () => ({ correct: sel === answer, hint: peek.hint, open: peek.auto, solution: <SentenceSolution s={s} />, speakText: sentenceText(s) }));
+  }, [sel, answer, s, peek.hint, peek.auto, setReady, registerCheck]);
   return (
     <div className="ex">
       <h2 className="ex-title">Fülle die Lücke</h2>
@@ -1684,7 +1694,7 @@ function FillEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercis
 // ---------- Übersetzung wählen ----------
 function TranslateEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'translate' }>>) {
   const settings = useSettings();
-  const peek = usePeek(locked);
+  const peek = usePeek(locked, ex.sentence.tokens);
   const s = ex.sentence;
   const [sel, setSel] = useState<string | null>(null);
   useEffect(() => {
