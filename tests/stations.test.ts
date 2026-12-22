@@ -74,6 +74,24 @@ describe('Extra-Stationen im Pfad', () => {
   });
 });
 
+describe('Anfang des Kurses', () => {
+  it('erst Pinyin, dann die ersten Wörter, dann Bausteine', () => {
+    const first = getUnit('h1u1')!.lessons[0].id;
+    expect(nextItem(getState())!.item.id).toBe('h1u1-basics');
+    markLesson('h1u1-basics', 3);
+    expect(nextItem(getState())!.item.id).toBe(first);
+    markLesson(first, 3);
+    expect(nextItem(getState())!.item.id).toBe('h1u1-bausteine');
+  });
+
+  it('die Abschlussprüfung darf man jederzeit versuchen, vorgeschlagen wird sie erst am Ende', () => {
+    const last = getUnit(LEVELS[1].units.at(-1)!)!;
+    expect(itemUnlocked(getState(), last, item(last.id, 'exam'))).toBe(true);
+    LEVELS[0].units.slice(0, -1).forEach(finishUnit);
+    expect(nextItem(getState())!.item.kind).not.toBe('exam');
+  });
+});
+
 describe('Rollen-Missionen', () => {
   it('jeder Schritt hat genau eine passende Antwort und Hinweise zu den anderen', () => {
     for (const m of MISSIONS) {

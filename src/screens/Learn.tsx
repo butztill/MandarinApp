@@ -51,10 +51,10 @@ function Station({ unit, item, color, state }: { unit: Unit; item: UnitItem; col
 
 export function TopStats() {
   const streak = useAppState((s) => s.streak);
-  const daily = useAppState((s) => s.daily);
-  const goal = useAppState((s) => s.settings.dailyGoal);
+  const dailySec = useAppState((s) => s.dailySec);
+  const goal = useAppState((s) => s.settings.minutesPerDay);
   useAppState((s) => s.srs);
-  const today = daily[dayKey()] || 0;
+  const today = Math.floor((dailySec?.[dayKey()] || 0) / 60);
   const due = dueWords().length;
   const activeToday = streak.lastDay === dayKey();
   return (
@@ -68,7 +68,7 @@ export function TopStats() {
       <button className="stat-pill goal" onClick={() => navigate('/profile')} title="Tagesziel">
         <Ring value={today / goal} size={24} stroke={4} />
         <span>
-          {today}/{goal} XP
+          {today}/{goal} Min
         </span>
       </button>
     </div>

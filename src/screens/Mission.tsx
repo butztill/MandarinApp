@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { missionOf, sentenceText, type Mission } from '../data';
-import { addXp, getState, markLesson, markTipSeen, markToday } from '../lib/store';
+import { addXp, getState, markLesson, markTipSeen } from '../lib/store';
 import { evaluateAchievements, type Achievement } from '../lib/achievements';
 import { navigate } from '../lib/router';
 import { shuffle } from '../lib/exercises';
@@ -118,7 +118,6 @@ function MissionPlay({ mission, flow, onRestart }: { mission: Mission; flow: boo
     const stars = missionStars(mistakes.current);
     const xp = 5 + stars * 5;
     markLesson(`${mission.unit}-mission`, stars);
-    markToday('lesson');
     addXp(xp, Math.round((Date.now() - start.current) / 1000), steps + mistakes.current, steps);
     playSound('complete');
     setDone({ stars, xp, achievements: evaluateAchievements() });

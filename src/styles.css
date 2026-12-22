@@ -2057,28 +2057,6 @@ ul.plain li {
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
 }
-.exam-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.exam-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  text-align: left;
-  border-left: 6px solid var(--lc);
-}
-.exam-level {
-  font-weight: 800;
-  font-size: 1.1rem;
-  color: var(--lc);
-}
-.two-col {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
 .mini-card {
   display: flex;
   align-items: center;
@@ -3138,17 +3116,6 @@ button.level-head {
   flex: 1;
   min-width: 0;
 }
-.exam-block {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.exam-block .exam-grid {
-  grid-template-columns: repeat(4, 1fr);
-}
-.exam-block .exam-card {
-  padding: 10px;
-}
 .ink {
   color: var(--ink);
 }
@@ -3387,4 +3354,40 @@ button.level-head {
   .blitz-face.hit {
     animation: none;
   }
+}
+
+/* Aufklappbarer Abschnitt */
+.fold {
+  display: flex;
+  flex-direction: column;
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary .icon,
+.fold > summary svg {
+  flex-shrink: 0;
+  transition: transform 0.15s;
+}
+.fold[open] > summary svg {
+  transform: rotate(90deg);
+}
+.fold > summary ~ * {
+  margin-top: 12px;
+}
+.fold-link {
+  width: 100%;
+  padding: 12px 0 4px;
 }

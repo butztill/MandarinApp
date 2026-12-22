@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { WORDS, getUnit, shortGloss } from '../data';
-import { addXp, markLesson, markToday, markTried } from '../lib/store';
+import { addXp, markLesson, markTried } from '../lib/store';
 import { evaluateAchievements, type Achievement } from '../lib/achievements';
 import { navigate } from '../lib/router';
 import { playSound, vibrate } from '../lib/sound';
@@ -82,7 +82,6 @@ function BlitzPlay({ unitId, flow, exit, onRestart }: { unitId: string; flow: bo
       const xp = right + stars * 5;
       if (won) markLesson(`${unitId}-blitz`, stars);
       else markTried(`${unitId}-blitz`);
-      markToday('review');
       addXp(xp, secs, total, right);
       playSound(won ? 'complete' : 'wrong');
       setEnd({ won, stars, xp, secs, achievements: evaluateAchievements() });

@@ -41,23 +41,21 @@ Sie läuft als installierbare Web-App (PWA) auf Android, iPhone, Tablet und PC.
 * **Erst raten**: bei passenden neuen Wörtern erschließt du die Bedeutung aus den Teilen, bevor die Auflösung kommt
 * **Töne zeichnen**: beim Pinyin-Tippen und in Ton-Übungen wischst du den Tonverlauf (waagerecht, hoch, runter-hoch, runter, kurzer Tipp = neutral); Zahlen wie ni3hao3 gehen weiterhin
 * **Abfragen bis zum Treffer**: Falsch beantwortete Aufgaben und Karteikarten kommen in derselben Runde wieder, bis sie einmal richtig waren, und am nächsten Morgen noch einmal
-* **30-Tage-Vergleich** (Üben → Was wirkt bei dir?): führt neue Wörter zufällig mit oder ohne eine Methode ein und zeigt nach 30 Tagen, was besser sitzt (abschaltbar, Standard: aus)
+* **30-Tage-Vergleich** (Einstellungen → Erweitert → Was wirkt bei dir?): führt neue Wörter zufällig mit oder ohne eine Methode ein und zeigt nach 30 Tagen, was besser sitzt (abschaltbar, Standard: aus)
 * **Laut nachsprechen**: Erinnerung bei neuen Wörtern (abschaltbar)
 * **Trainingsmodi**: Hören, Satzbau, Töne, Schreiben, Pinyin, Sprechen, Zählwörter, schwache Wörter
 * **Rollen-Missionen** im Lernpfad: Gespräche, in denen du selbst antwortest (Texte in `content/missions.txt`)
 * **Blitzrunden** nach jeder dritten Einheit: 60 Sekunden gegen einen Endgegner
-* **Abschlussprüfung mit Urkunde** am Ende jeder Stufe
-* **HSK-Prüfungssimulation** für jede Stufe: Hören, Lesen, Schreiben mit Zeitmessung, Auswertung pro Prüfungsteil und Liste der Fehler
+* **Abschlussprüfung mit Urkunde** am Ende jeder Stufe: Hören, Lesen, Schreiben mit Zeitmessung, Auswertung pro Prüfungsteil und Liste der Fehler. Du kannst sie jederzeit versuchen
 * **Merkliste** (★) für eigene Wörter und **Fehlerheft**, das falsch beantwortete Sätze automatisch sammelt
 * **Text-Lupe**: beliebigen chinesischen Text einfügen (Nachricht, Speisekarte, Schild) – die App zerlegt ihn offline in Wörter, zeigt was du schon kannst, wie viel Prozent du verstehst, und nimmt neue Wörter mit einem Tipp in die Wiederholungen auf
 * **Jetzt lesbar**: Sätze aus der ganzen App, deren Wörter du alle schon kannst, zum stillen Mitlesen; Geschichten sortiert nach Lesbarkeit
 * **Freund-Duell**: 10-Wörter-Runde als Code über einen Messenger verschicken, der Freund spielt dieselben Fragen (auch am PC) – ohne Server und Anmeldung
 * **Wort des Tages** (Android-App): tägliche Benachrichtigung mit einem fälligen Wort zum kurzen Abfragen
-* **Tagesplan** auf der Startseite: Wiederholen, neue Lektion, Geschichte lesen
 * **Pinyin-Kurs**: die vier Töne, An- und Auslaute mit deutschen Ausspracheregeln, komplette Silbentabelle zum Anhören, Ton-Drills
 * **Lesen**: Geschichten, alle Dialoge und Sätze, Wörter antippen → Bedeutung, „Alles anhören“, Übersetzung ein-/ausblenden
 * **Wörterbuch**: Suche nach Zeichen, Pinyin (mit/ohne Töne) oder Deutsch; Wortdetails mit Strichfolgen-Animation und Schreibübung; Zeichen-Übersicht mit Radikalen
-* **Motivation**: XP, Tagesziel, Serie (Streak), 24 Erfolge, Aktivitätskalender, Niveau-Fortschritt
+* **Motivation**: XP, Tagesziel in Minuten, Serie (Streak), 32 Erfolge, Aktivitätskalender, Niveau-Fortschritt
 * **Einstellungen**: Stimme, Geschwindigkeit, Pinyin an/aus, Übungstypen, Dunkelmodus, Sicherung exportieren/importieren
 
 ## Installation aufs Handy (Android-App)
@@ -109,7 +107,7 @@ Die automatische Spracherkennung in Sprechübungen benötigt meist Internet – 
 
 ## Desktop-App (Linux, Windows)
 
-Die Desktop-App (`desktop/`) ist eine schlanke [Tauri](https://tauri.app)-Hülle um dieselbe Web-App: Sie nutzt das Web-Fenster des Systems (WebKitGTK unter Linux, WebView2 unter Windows) statt eines mitgelieferten Chromium und braucht deshalb deutlich weniger Arbeitsspeicher als die frühere Electron-Version. Eine Offline-Stimme ist eingebaut (sherpa-onnx, Matcha-TTS „zh-baker“), da Linux meist keine chinesische Sprachausgabe hat. Spracherkennung (Sprechübungen) gibt es am PC nicht – dort bewertet man sich selbst. Den größten Teil des Downloads macht die Stimme aus. Deshalb gibt es jede PC-Version zweimal: normal mit der besten Stimme (rund 140 MB) und „kompakt“ (rund 55 MB, Modell auf 8 Bit verkleinert und kleinerer Vocoder, klingt etwas rauer).
+Die Desktop-App (`desktop/`) ist eine schlanke [Tauri](https://tauri.app)-Hülle um dieselbe Web-App: Sie nutzt das Web-Fenster des Systems (WebKitGTK unter Linux, WebView2 unter Windows) statt eines mitgelieferten Chromium und braucht deshalb deutlich weniger Arbeitsspeicher als die frühere Electron-Version. Eine Offline-Stimme ist eingebaut (sherpa-onnx, Matcha-TTS „zh-baker“), da Linux meist keine chinesische Sprachausgabe hat. Spracherkennung (Sprechübungen) gibt es am PC nicht – dort bewertet man sich selbst. Den größten Teil des Downloads macht die Stimme aus. Deshalb gibt es jede PC-Version zweimal: normal mit der besten Stimme (rund 130 MB) und „kompakt“ (rund 50 MB, Modell auf 8 Bit verkleinert und kleinerer Vocoder, klingt etwas rauer). Die AppImages bringen zusätzlich ihr Web-Fenster mit und sind größer (rund 220 und 140 MB).
 
 Jedes Release enthält:
 

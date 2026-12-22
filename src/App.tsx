@@ -35,7 +35,7 @@ import {
   type SessionSpec,
   type PracticeMode,
 } from './lib/exercises';
-import { dueWords, learnedWords, morningWords, weakWords } from './lib/srs';
+import { dueWords, learnedWords, weakWords } from './lib/srs';
 import { checkWords } from './lib/experiment';
 import { nextItem } from './lib/progress';
 import { todayPlan, ROUND_SIZE } from './lib/today';
@@ -47,11 +47,11 @@ import { UNITS, WORD_LIST, WORDS, getLessonInfo } from './data';
 import { getState } from './lib/store';
 
 const TABS = [
-  { path: '/', match: ['', 'unit', 'sky'], icon: 'home', label: 'Lernen' },
-  { path: '/practice', match: ['practice', 'flashcards', 'strokes', 'bausteine', 'experiment', 'duel', 'exam'], icon: 'dumbbell', label: 'Üben' },
+  { path: '/', match: ['', 'unit', 'sky', 'exam'], icon: 'home', label: 'Lernen' },
+  { path: '/practice', match: ['practice', 'flashcards', 'strokes', 'bausteine', 'duel'], icon: 'dumbbell', label: 'Üben' },
   { path: '/read', match: ['read', 'grammar', 'story', 'lens'], icon: 'book', label: 'Lesen' },
   { path: '/dict', match: ['dict', 'word', 'char'], icon: 'search', label: 'Wörter' },
-  { path: '/profile', match: ['profile', 'settings'], icon: 'user', label: 'Profil' },
+  { path: '/profile', match: ['profile', 'settings', 'experiment'], icon: 'user', label: 'Profil' },
 ];
 
 function buildSession(allParts: string[]): { spec: SessionSpec | null; exit: string } {
@@ -92,10 +92,6 @@ function buildSessionInner(parts: string[], flow: boolean): { spec: SessionSpec 
     case 'check': {
       const words = checkWords().slice(0, 15);
       return { spec: words.length ? checkSession(words) : null, exit: '/experiment' };
-    }
-    case 'morning': {
-      const words = morningWords().slice(0, 15);
-      return { spec: words.length ? reviewSession(words, 'Morgen-Auffrischung') : null, exit: '/' };
     }
     case 'story':
       return { spec: storySession(a), exit: `/story/${a}` };
@@ -194,7 +190,7 @@ export default function App() {
   if (p0 === 'learn' && p1 === 'mission') return (<><MissionScreen key={p2} unitId={p2} flow={parts[3] === 'heute'} /><WordPopover /></>);
   if (p0 === 'learn' && p1 === 'blitz') return <BlitzScreen key={p2} unitId={p2} flow={parts[3] === 'heute'} />;
   if (p0 === 'learn') return (<><SessionHost parts={parts} /><WordPopover /></>);
-  if (p0 === 'flashcards') return <FlashcardsScreen source={p1 || 'due'} />;
+  if (p0 === 'flashcards') return <FlashcardsScreen />;
 
   let screen;
   switch (p0) {

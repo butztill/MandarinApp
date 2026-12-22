@@ -10,6 +10,7 @@ const PAGE = 8;
 
 export function ReadableList() {
   const srs = useAppState((s) => s.srs);
+  const read = useAppState((s) => s.readStories);
   const [py, setPy] = useState(false);
   const [round, setRound] = useState(0);
   const [open, setOpen] = useState<Record<number, boolean>>({});
@@ -71,7 +72,8 @@ export function ReadableList() {
       ) : (
         <p className="muted">Sobald du die ersten Wörter wiederholt hast, erscheinen hier Sätze, die du ganz lesen kannst.</p>
       )}
-      <h3 className="section-title">Geschichten nach Lesbarkeit</h3>
+      <h3 className="section-title">Geschichten</h3>
+      <p className="small muted">Mit Vorlesefunktion und Verständnisfragen. Oben steht, was du am besten lesen kannst.</p>
       <div className="list">
         {stories.map(({ s, cov }) => (
           <button key={s.id} className="list-item card" onClick={() => navigate(`/story/${s.id}`)}>
@@ -80,6 +82,7 @@ export function ReadableList() {
               <span className="list-title">{s.title}</span>
               <span className="small muted">HSK {s.level} · {cov >= 0.98 ? 'liest sich flüssig' : cov >= 0.9 ? 'fast alles bekannt' : cov >= 0.75 ? 'einige neue Wörter' : 'noch viele neue Wörter'}</span>
             </span>
+            {read[s.id] && <Icon name="check" size={18} />}
             <span className={`cov-badge ${cov >= 0.98 ? 'good' : cov >= 0.9 ? 'ok' : ''}`}>{Math.round(cov * 100)} %</span>
           </button>
         ))}

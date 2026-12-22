@@ -212,16 +212,16 @@ export function toSyncData(s: AppState): SyncData {
 
 export function mergeData(base: SyncData | null, a: SyncData, b: SyncData): SyncData {
   const bs = base || undefined;
-  const daily: Rec<number> = {};
-  for (const d of new Set([...Object.keys(a.daily || {}), ...Object.keys(b.daily || {})])) daily[d] = mergeCount(bs ? bs.daily?.[d] ?? 0 : undefined, a.daily?.[d] || 0, b.daily?.[d] || 0);
+  const mergeDays = (key: 'daily' | 'dailySec') => {
+    const out: Rec<number> = {};
+    for (const d of new Set([...Object.keys(a[key] || {}), ...Object.keys(b[key] || {})])) out[d] = mergeCount(bs ? bs[key]?.[d] ?? 0 : undefined, a[key]?.[d] || 0, b[key]?.[d] || 0);
+    return out;
+  };
   const statKeys = ['answers', 'correct', 'seconds', 'sessions'] as const;
   const stats = { ...a.stats };
   for (const k of statKeys) stats[k] = mergeCount(bs ? bs.stats?.[k] ?? 0 : undefined, a.stats?.[k] || 0, b.stats?.[k] || 0);
   const streak = (a.streak?.lastDay || '') >= (b.streak?.lastDay || '') ? { ...a.streak } : { ...b.streak };
   streak.best = Math.max(a.streak?.best || 0, b.streak?.best || 0, streak.current);
-  const today = a.today?.day === b.today?.day
-    ? { day: a.today.day, review: a.today.review || b.today.review, lesson: a.today.lesson || b.today.lesson, story: a.today.story || b.today.story }
-    : (a.today?.day || '') > (b.today?.day || '') ? a.today : b.today;
   return {
     ...a,
     version: Math.max(a.version || 1, b.version || 1),
@@ -234,7 +234,8 @@ export function mergeData(base: SyncData | null, a: SyncData, b: SyncData): Sync
     })),
     srs: mergeMap(bs?.srs, a.srs, b.srs, (x, y) => (y.last > x.last || (y.last === x.last && y.reps > x.reps) ? y : x)),
     xp: mergeCount(bs?.xp, a.xp, b.xp),
-    daily,
+    daily: mergeDays('daily'),
+    dailySec: mergeDays('dailySec'),
     streak,
     stats,
     achievements: mergeMap(undefined, a.achievements, b.achievements, minNum),
@@ -249,7 +250,6 @@ export function mergeData(base: SyncData | null, a: SyncData, b: SyncData): Sync
       passed: x.passed || y.passed,
       ...(x.passedAt || y.passedAt ? { passedAt: Math.min(x.passedAt || Infinity, y.passedAt || Infinity) } : {}),
     })),
-    today,
     seenTips: mergeMap(undefined, a.seenTips, b.seenTips, minNum),
     seenGloss: mergeMap(undefined, a.seenGloss, b.seenGloss, (x) => x),
     seenChars: mergeMap(undefined, a.seenChars, b.seenChars, (x) => x),

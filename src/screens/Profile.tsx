@@ -13,17 +13,21 @@ import { SyncCard } from '../components/SyncCard';
 import { forgetSyncBase, syncInfo } from '../lib/sync';
 import { getUnit } from '../data';
 
+/** Tagesziel in XP, bevor es in Minuten gemessen wurde */
+const OLD_XP_GOAL = 30;
+
 export function ProfileScreen() {
   const s = useAppState((st) => st);
   const byLvl = wordsLearnedByLevel(s);
-  const today = s.daily[dayKey()] || 0;
+  const goal = s.settings.minutesPerDay;
+  const today = Math.floor((s.dailySec?.[dayKey()] || 0) / 60);
   const learned = Object.keys(s.srs).length;
   const acc = s.stats.answers ? Math.round((s.stats.correct / s.stats.answers) * 100) : 0;
   const minutes = Math.round(s.stats.seconds / 60);
 
   // Aktivität der letzten 15 Wochen
   const weeks = 15;
-  const days: { key: string; xp: number; future: boolean }[] = [];
+  const days: { key: string; share: number; future: boolean }[] = [];
   const now = new Date();
   const startDay = new Date(now);
   startDay.setDate(now.getDate() - ((now.getDay() + 6) % 7) - (weeks - 1) * 7);
@@ -31,7 +35,9 @@ export function ProfileScreen() {
     const d = new Date(startDay);
     d.setDate(startDay.getDate() + i);
     const k = dayKey(d);
-    days.push({ key: k, xp: s.daily[k] || 0, future: d > now });
+    // Tage vor der Zeitmessung haben nur XP
+    const sec = s.dailySec?.[k];
+    days.push({ key: k, share: sec !== undefined ? sec / 60 / goal : (s.daily[k] || 0) / OLD_XP_GOAL, future: d > now });
   }
   const levelEst = (() => {
     const done = LEVELS.filter((l) => l.units.every((u) => unitComplete(s, getUnit(u)!))).length;
@@ -48,10 +54,10 @@ export function ProfileScreen() {
       </header>
 
       <div className="profile-top card">
-        <Ring value={today / s.settings.dailyGoal} size={92} stroke={9}>
+        <Ring value={today / goal} size={92} stroke={9}>
           <div className="center">
             <div className="ring-big">{today}</div>
-            <div className="tiny muted">/ {s.settings.dailyGoal} XP</div>
+            <div className="tiny muted">/ {goal} Min</div>
           </div>
         </Ring>
         <div className="profile-stats">
@@ -100,8 +106,8 @@ export function ProfileScreen() {
               {days.slice(w * 7, w * 7 + 7).map((d) => (
                 <div
                   key={d.key}
-                  className={`hm-cell ${d.future ? 'future' : ''} ${d.xp >= s.settings.dailyGoal ? 'l3' : d.xp >= s.settings.dailyGoal / 2 ? 'l2' : d.xp > 0 ? 'l1' : ''}`}
-                  title={`${d.key}: ${d.xp} XP`}
+                  className={`hm-cell ${d.future ? 'future' : ''} ${d.share >= 1 ? 'l3' : d.share >= 0.5 ? 'l2' : d.share > 0 ? 'l1' : ''}`}
+                  title={`${d.key}: ${Math.round(Math.min(1, d.share) * 100)} % vom Tagesziel`}
                 />
               ))}
             </div>
@@ -125,9 +131,6 @@ export function ProfileScreen() {
           })}
         </div>
       </div>
-      <button className="btn btn-block" onClick={() => navigate('/settings')}>
-        <Icon name="gear" size={18} /> Einstellungen
-      </button>
     </div>
   );
 }
@@ -210,18 +213,6 @@ export function SettingsScreen() {
       <div className="card">
         <h3>Tagesziel</h3>
         <div className="seg seg-wide">
-          {[10, 20, 30, 50, 80].map((g) => (
-            <button key={g} className={st.dailyGoal === g ? 'on' : ''} onClick={() => set({ dailyGoal: g })}>
-              {g} XP
-            </button>
-          ))}
-        </div>
-        <p className="tiny muted">Eine Lektion bringt ca. 15–30 XP.</p>
-      </div>
-
-      <div className="card">
-        <h3>Lernzeit pro Tag</h3>
-        <div className="seg seg-wide">
           {[5, 10, 15, 20, 30, 45, 60].map((m) => (
             <button key={m} className={st.minutesPerDay === m ? 'on' : ''} onClick={() => set({ minutesPerDay: m })}>
               {m}
@@ -229,7 +220,7 @@ export function SettingsScreen() {
           ))}
         </div>
         <p className="tiny muted">
-          Minuten. Der Heute-Knopf teilt die Zeit auf: erst Wiederholungen, dann so viele neue Wörter, wie auf Dauer hineinpassen. Bei {st.minutesPerDay} Minuten sind das
+          Minuten pro Tag. Der Heute-Knopf teilt die Zeit auf: erst Wiederholungen, dann so viele neue Wörter, wie auf Dauer hineinpassen. Bei {st.minutesPerDay} Minuten sind das
           etwa {steadyNewPerDay(st.minutesPerDay)} neue Wörter am Tag. Mehr geht immer, aber jedes neue Wort bringt in den Wochen danach Wiederholungen mit.
         </p>
       </div>
@@ -286,7 +277,6 @@ export function SettingsScreen() {
       <div className="card">
         <h3>Lernen</h3>
         <Toggle label="Pinyin anzeigen" desc="In Texten und Beispielen. In Fragen erscheint es auf Antippen oder nach der Antwort" value={st.showPinyin} onChange={(v) => set({ showPinyin: v })} />
-        <Toggle label="Lücken zwischen Wörtern" desc="In chinesischen Sätzen, werden mit jeder HSK-Stufe kleiner" value={st.wordGaps} onChange={(v) => set({ wordGaps: v })} />
         <Toggle label="Hörübungen" desc="Aufgaben, bei denen du nur hörst" value={st.listeningExercises} onChange={(v) => set({ listeningExercises: v })} />
         {listenPaused > Date.now() && (
           <div className="row between small">
@@ -296,34 +286,8 @@ export function SettingsScreen() {
             </button>
           </div>
         )}
-        <Toggle label="Bausteine & Merkhilfen" desc="Bei neuen Wörtern zeigen, aus welchen Teilen die Zeichen bestehen" value={st.charHints} onChange={(v) => set({ charHints: v })} />
-        <Toggle label="Erst raten" desc="Bei manchen neuen Wörtern zuerst die Bedeutung aus den Teilen erschließen" value={st.guessFirst} onChange={(v) => set({ guessFirst: v })} />
-        <Toggle label="Laut nachsprechen" desc="Bei neuen Wörtern daran erinnern, sie einmal laut zu sagen" value={st.sayAloud} onChange={(v) => set({ sayAloud: v })} />
-        <div className="setting">
-          <span>
-            <span className="setting-label">Wie viel willst du behalten?</span>
-            <span className="tiny muted block">Höher heißt öfter wiederholen. Gilt ab der nächsten Wiederholung eines Wortes.</span>
-          </span>
-          <div className="seg">
-            {[0.85, 0.9, 0.95].map((r) => (
-              <button key={r} className={st.retention === r ? 'on' : ''} onClick={() => set({ retention: r })}>
-                {`${Math.round(r * 100)}\u00a0%`}
-              </button>
-            ))}
-          </div>
-        </div>
-        <Toggle label="Schnell antworten" desc="Bei Auswahlaufgaben prüft schon das Antippen, richtige Antworten gehen von selbst weiter" value={st.quickAnswer !== false} onChange={(v) => set({ quickAnswer: v })} />
         <Toggle label="Schreibübungen" desc="Schriftzeichen mit dem Finger nachschreiben" value={st.writingExercises} onChange={(v) => set({ writingExercises: v })} />
-        {st.writingExercises && (
-          <Toggle
-            label="Aus dem Kopf schreiben"
-            desc="Aus: immer mit Vorlage nachschreiben, der Fokus liegt aufs Wiedererkennen"
-            value={st.writeFromMemory}
-            onChange={(v) => set({ writeFromMemory: v })}
-          />
-        )}
         <Toggle label="Sprechübungen" desc="Nachsprechen mit Aufnahme/Spracherkennung" value={st.speakingExercises} onChange={(v) => set({ speakingExercises: v })} />
-        <Toggle label="Töne beim Pinyin-Tippen verlangen" desc="Aus: Silben ohne Töne zählen als richtig" value={st.toneInput === 'marks'} onChange={(v) => set({ toneInput: v ? 'marks' : 'free' })} />
         <Toggle label="Soundeffekte" value={st.sounds} onChange={(v) => set({ sounds: v })} />
         <div className="row between small setting">
           <span>
@@ -334,7 +298,6 @@ export function SettingsScreen() {
             Zurücksetzen
           </button>
         </div>
-        <Toggle label="Alle Einheiten freischalten" desc="Frei durch den Kurs springen" value={st.unlockAll} onChange={(v) => set({ unlockAll: v })} />
       </div>
 
       <div className="card">
@@ -346,8 +309,55 @@ export function SettingsScreen() {
             </button>
           ))}
         </div>
-        <Toggle label="Gedächtnis-Himmel" desc="Gelernte Zeichen als Sterne auf der Startseite" value={st.homeSky !== false} onChange={(v) => set({ homeSky: v })} />
       </div>
+
+      <details className="fold">
+        <summary>
+          <span>
+            <strong>Erweitert</strong>
+            <span className="small muted block">Feinheiten beim Lernen, alle Einheiten freischalten</span>
+          </span>
+          <Icon name="chev" size={18} />
+        </summary>
+        <div className="card">
+          <Toggle label="Lücken zwischen Wörtern" desc="In chinesischen Sätzen, werden mit jeder HSK-Stufe kleiner" value={st.wordGaps} onChange={(v) => set({ wordGaps: v })} />
+          <Toggle label="Bausteine & Merkhilfen" desc="Bei neuen Wörtern zeigen, aus welchen Teilen die Zeichen bestehen" value={st.charHints} onChange={(v) => set({ charHints: v })} />
+          <Toggle label="Erst raten" desc="Bei manchen neuen Wörtern zuerst die Bedeutung aus den Teilen erschließen" value={st.guessFirst} onChange={(v) => set({ guessFirst: v })} />
+          <Toggle label="Laut nachsprechen" desc="Bei neuen Wörtern daran erinnern, sie einmal laut zu sagen" value={st.sayAloud} onChange={(v) => set({ sayAloud: v })} />
+          <div className="setting">
+            <span>
+              <span className="setting-label">Wie viel willst du behalten?</span>
+              <span className="tiny muted block">Höher heißt öfter wiederholen. Gilt ab der nächsten Wiederholung eines Wortes.</span>
+            </span>
+            <div className="seg">
+              {[0.85, 0.9, 0.95].map((r) => (
+                <button key={r} className={st.retention === r ? 'on' : ''} onClick={() => set({ retention: r })}>
+                  {`${Math.round(r * 100)}\u00a0%`}
+                </button>
+              ))}
+            </div>
+          </div>
+          <Toggle label="Schnell antworten" desc="Bei Auswahlaufgaben prüft schon das Antippen, richtige Antworten gehen von selbst weiter" value={st.quickAnswer !== false} onChange={(v) => set({ quickAnswer: v })} />
+          {st.writingExercises && (
+            <Toggle
+              label="Aus dem Kopf schreiben"
+              desc="Aus: immer mit Vorlage nachschreiben, der Fokus liegt aufs Wiedererkennen"
+              value={st.writeFromMemory}
+              onChange={(v) => set({ writeFromMemory: v })}
+            />
+          )}
+          <Toggle label="Töne beim Pinyin-Tippen verlangen" desc="Aus: Silben ohne Töne zählen als richtig" value={st.toneInput === 'marks'} onChange={(v) => set({ toneInput: v ? 'marks' : 'free' })} />
+          <Toggle label="Alle Einheiten freischalten" desc="Frei durch den Kurs springen" value={st.unlockAll} onChange={(v) => set({ unlockAll: v })} />
+          <Toggle label="Gedächtnis-Himmel" desc="Gelernte Zeichen als Sterne auf der Startseite" value={st.homeSky !== false} onChange={(v) => set({ homeSky: v })} />
+          <button className="list-row fold-link" onClick={() => navigate('/experiment')}>
+            <span className="list-row-text">
+              <strong>Was wirkt bei dir?</strong>
+              <span className="tiny muted block">Lernmethoden im 30-Tage-Vergleich</span>
+            </span>
+            <Icon name="chev" size={18} />
+          </button>
+        </div>
+      </details>
 
       <SyncCard />
 
