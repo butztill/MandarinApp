@@ -24,7 +24,7 @@ export type McMode = 'meaning' | 'hanzi' | 'listen' | 'pinyin';
 export type Exercise =
   | { kind: 'intro'; word: string; /** Vergleichstest: ohne Erinnerung ans laute Sagen */ quiet?: boolean }
   | { kind: 'guess'; word: string; options: string[] }
-  | { kind: 'mc'; mode: McMode; word: string; options: string[]; answer: string }
+  | { kind: 'mc'; mode: McMode; word: string; options: string[]; answer: string; /** Bedeutung im Satz: das Wort steht markiert in diesem Satz */ sentence?: Sentence }
   | { kind: 'match'; words: string[] }
   | { kind: 'build'; mode: 'zh' | 'de' | 'listen'; sentence: Sentence; bank: string[]; answer: string[] }
   | { kind: 'fill'; sentence: Sentence; gap: number; options: string[] }
@@ -335,6 +335,11 @@ export function sentenceExercise(s: Sentence, others: Sentence[], focus: string[
   return null;
 }
 
+/** Satz einer Übung, falls sie einen hat */
+export function exerciseSentence(ex: Exercise): Sentence | undefined {
+  return 'sentence' in ex ? ex.sentence : undefined;
+}
+
 export function exerciseWords(ex: Exercise): string[] {
   switch (ex.kind) {
     case 'intro':
@@ -523,6 +528,25 @@ function sentencesWith(word: string): Sentence[] {
   return ex.map((e) => ({ ...e, words: e.tokens.filter((t) => WORDS[t]) }));
 }
 
+/** Nummer des Satzes unter den Beispielsätzen des Wortes (-1 = keiner davon) */
+const sentenceIndex = (word: string, s: Sentence) => (EXAMPLES[word] || []).findIndex((e) => e.tokens === s.tokens);
+
+/** Reihum der nächste Satz nach dem zuletzt gezeigten: wechselnde Sätze prägen ein Wort besser ein als immer derselbe */
+function nextSentence(word: string, cands: Sentence[]): Sentence {
+  const last = getState().srs[word]?.snt ?? -1;
+  return cands.find((s) => sentenceIndex(word, s) > last) || cands[0];
+}
+
+/** Bedeutung abfragen, möglichst in einem Satz aus lauter bekannten Wörtern */
+function readingExercise(word: string, pool: string[]): Exercise {
+  const ex = mcExercise(word, 'meaning', pool);
+  const srs = getState().srs;
+  const ss = sentencesWith(word).filter(
+    (s) => s.tokens.length <= 14 && contentTokens(s).length >= 2 && s.tokens.includes(word) && s.tokens.every((t) => isPunct(t) || (WORDS[t] && srs[t])),
+  );
+  return ss.length && ex.kind === 'mc' ? { ...ex, sentence: nextSentence(word, ss) } : ex;
+}
+
 /** Wiederholung nach SRS-Stand */
 export function reviewSession(words: string[], title = 'Wiederholung'): SessionSpec {
   const srs = getState().srs;
@@ -542,7 +566,7 @@ export function reviewSession(words: string[], title = 'Wiederholung'): SessionS
               () => mcExercise(w, 'hanzi', pool),
               () => {
                 const ss = sentencesWith(w).filter((x) => x.tokens.length <= 14);
-                return ss.length ? fillExercise(pick(ss), [w], pool) : null;
+                return ss.length ? fillExercise(nextSentence(w, ss), [w], pool) : null;
               },
             ]
           : [
@@ -550,10 +574,15 @@ export function reviewSession(words: string[], title = 'Wiederholung'): SessionS
               () => writeExercise(w),
               () => {
                 const ss = sentencesWith(w).filter((x) => canBuild(x, 'zh'));
-                return ss.length ? buildExercise(pick(ss), 'zh', ss.concat(sentencesWith(pick(learned) || w))) : null;
+                return ss.length ? buildExercise(nextSentence(w, ss), 'zh', ss.concat(sentencesWith(pick(learned) || w))) : null;
               },
               () => mcExercise(w, 'pinyin', pool),
             ];
+    // Ältere Wörter: jedes zweite Mal nach der Bedeutung fragen, sonst würde das Lesen nie mehr geprüft
+    if (lvl === 2 && card.reps % 2 === 0) {
+      ex.push(readingExercise(w, pool));
+      return;
+    }
     for (let k = 0; k < options.length; k++) {
       const e = options[(i + k) % options.length]();
       if (e) {

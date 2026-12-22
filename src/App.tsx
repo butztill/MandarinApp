@@ -34,6 +34,7 @@ import {
 } from './lib/exercises';
 import { dueWords, learnedWords, morningWords, weakWords } from './lib/srs';
 import { checkWords } from './lib/experiment';
+import { nextItem } from './lib/progress';
 import { todayPlan, ROUND_SIZE } from './lib/today';
 import { TodayHost } from './screens/Today';
 import { ExperimentScreen } from './screens/Experiment';
@@ -177,6 +178,13 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [parts.join('/')]);
+
+  // Lücken zwischen Wörtern: auf HSK 1 deutlich, danach kleiner, weil echte Texte keine haben
+  useEffect(() => {
+    const level = nextItem(getState())?.unit.level ?? 4;
+    const gap = settings.wordGaps ? ['0.45em', '0.3em', '0.2em', '0.1em'][level - 1] ?? '0.1em' : '0';
+    document.documentElement.style.setProperty('--word-gap', gap);
+  }, [settings.wordGaps, parts.join('/')]);
 
   const [p0, p1, p2] = parts;
   if (p0 === 'learn' && p1 === 'today') return <TodayHost />;

@@ -1,6 +1,6 @@
 import { createEmptyCard, fsrs, Rating, State, type Card as FsrsCard, type FSRS, type Grade as RatingGrade } from 'ts-fsrs';
 import { getState, setState, type AppState, type RevEntry, type SrsCard } from './store';
-import { WORDS } from '../data';
+import { EXAMPLES, WORDS, type Sentence } from '../data';
 
 const DAY = 86400000;
 
@@ -135,6 +135,10 @@ export interface AnswerInfo {
   kind?: string;
   /** bei falscher Auswahl: das gewählte Wort */
   picked?: string;
+  /** Pinyin wurde vor der Antwort aufgedeckt */
+  hint?: boolean;
+  /** Satz, in dem das Wort abgefragt wurde */
+  sentence?: Sentence;
 }
 
 /**
@@ -143,6 +147,7 @@ export interface AnswerInfo {
  */
 export function gradeFromTime(s: AppState, correct: boolean, info: AnswerInfo): Grade {
   if (!correct) return 0;
+  if (info.hint) return 1;
   const { ms, kind } = info;
   if (!ms || ms <= 0 || ms > 30000 || !kind || !TIMED_KINDS.test(kind)) return 2;
   const arr = s.rtSamples?.[kind] || [];
@@ -166,11 +171,13 @@ export function recordAnswer(wordId: string, correct: boolean, info: AnswerInfo 
       // nicht fällig: nur Statistik, kein Intervallsprung
       next = { ...cur, seen: cur.seen + 1, correct: cur.correct + 1, last: now };
     } else next = schedule(cur, grade, now, s.srs);
+    const snt = info.sentence ? (EXAMPLES[wordId] || []).findIndex((e) => e.tokens === info.sentence!.tokens) : -1;
+    if (snt >= 0) next = { ...next, snt };
     const out: AppState = { ...s, srs: { ...s.srs, [wordId]: next } };
     const ms = info.ms && info.ms > 0 && info.ms < 120000 ? Math.round(info.ms) : -1;
     const entry: RevEntry = [now, wordId, grade, ms, info.kind || ''];
     out.revlog = [...(s.revlog || []).slice(-(MAX_LOG - 1)), entry];
-    if (correct && ms > 0 && ms <= 30000 && info.kind && TIMED_KINDS.test(info.kind)) {
+    if (correct && !info.hint && ms > 0 && ms <= 30000 && info.kind && TIMED_KINDS.test(info.kind)) {
       const arr = s.rtSamples?.[info.kind] || [];
       out.rtSamples = { ...s.rtSamples, [info.kind]: [...arr, ms].slice(-40) };
     }

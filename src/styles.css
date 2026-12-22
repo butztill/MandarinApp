@@ -2196,6 +2196,9 @@ ul.plain li {
 .accent {
   color: var(--accent);
 }
+.tok-group:not(:last-child) {
+  margin-right: var(--word-gap, 0);
+}
 .tok-group {
   display: inline-flex;
   align-items: flex-end;
