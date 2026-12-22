@@ -29,7 +29,6 @@ function nextLessonWords(unit: Unit, item: UnitItem): string[] {
 
 const KIND_ICON: Record<string, string> = { basics: 'music', bausteine: 'cards', lesson: 'book', grammar: 'puzzle', dialogue: 'chat', mission: 'mask', test: 'target', blitz: 'bolt', exam: 'cap' };
 
-const EXTRA_EMOJI: Record<string, string> = { mission: '🎭', blitz: '⚡', exam: '🎓' };
 const EXTRA_TEXT: Record<string, string> = {
   mission: 'Du spielst selbst mit und wählst deine Antworten',
   blitz: '60 Sekunden gegen einen Endgegner',
@@ -44,10 +43,10 @@ function Station({ unit, item, color, state }: { unit: Unit; item: UnitItem; col
   const done = isDone(state, item.id);
   return (
     <button className={`station ${done ? 'done' : ''} ${open ? '' : 'locked'}`} style={{ ['--lc' as string]: color }} disabled={!open} onClick={() => navigate(itemRoute(unit.id, item))}>
-      <span className="station-icon">{open ? EXTRA_EMOJI[item.kind] : <Icon name="lock" size={16} />}</span>
+      <span className="station-icon"><Icon name={open ? KIND_ICON[item.kind] : 'lock'} size={22} /></span>
       <span className="station-text">
         <strong>{item.label}</strong>
-        <span className="tiny muted block">{done ? (item.kind === 'exam' ? '✓ bestanden · Urkunde ansehen' : '✓ geschafft') : EXTRA_TEXT[item.kind]}</span>
+        <span className="tiny muted block">{done ? (item.kind === 'exam' ? 'Bestanden · Urkunde ansehen' : 'Geschafft') : EXTRA_TEXT[item.kind]}</span>
       </span>
       <Icon name="chev" size={16} />
     </button>
@@ -122,6 +121,7 @@ export function LearnScreen() {
         </div>
       </section>
 
+      <div className="course">
       {started && nxt && (
         <button className="next-row" onClick={() => navigate(itemRoute(nxt.unit.id, nxt.item))}>
           <UnitTile unit={nxt.unit} state="open" />
@@ -232,6 +232,7 @@ export function LearnScreen() {
       <p className="footer-note small muted">
         Nach HSK 3 erreichst du etwa A2, nach HSK 4 etwa B1 (GER). Weiter so! 加油！
       </p>
+      </div>
     </div>
   );
 }
