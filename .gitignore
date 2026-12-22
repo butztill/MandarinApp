@@ -18,3 +18,7 @@ desktop/src-tauri/gen
 desktop/app
 desktop/release
 desktop/voice-kompakt
+desktop/sherpa
+desktop/sherpa.tmp
+desktop/portable
+desktop/src-tauri/target-kompakt
