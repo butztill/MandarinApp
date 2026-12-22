@@ -63,6 +63,8 @@ export interface Settings {
   reminderHour: number;
   /** Name, der beim Freund-Duell angezeigt wird */
   duelName: string;
+  /** Name auf der Urkunde */
+  certName: string;
   /** Lernzeit pro Tag in Minuten: daraus ergeben sich Wiederholungs-Deckel und Zahl neuer Wörter */
   minutesPerDay: number;
 }
@@ -90,7 +92,7 @@ export interface AppState {
   readStories: Record<string, number>;
   favorites: Record<string, number>;
   mistakes: Record<string, MistakeEntry>;
-  exams: Record<string, { best: number; last: number; date: number; passed: boolean }>;
+  exams: Record<string, { best: number; last: number; date: number; passed: boolean; /** erstmals bestanden (für die Urkunde) */ passedAt?: number }>;
   today: { day: string; review: boolean; lesson: boolean; story: boolean };
   /** bereits gezeigte Erklärkarten */
   seenTips: Record<string, number>;
@@ -156,6 +158,7 @@ export const DEFAULT_SETTINGS: Settings = {
   homeSky: true,
   quickAnswer: true,
   duelName: '',
+  certName: '',
   reminder: false,
   reminderHour: 18,
   minutesPerDay: 15,
@@ -351,6 +354,11 @@ export function markLesson(id: string, stars: number) {
       },
     };
   });
+}
+
+/** Station gespielt, aber nicht geschafft: zählt als Versuch, nicht als erledigt */
+export function markTried(id: string) {
+  setState((s) => (s.lessons[id] ? s : { ...s, lessons: { ...s.lessons, [id]: { done: false, best: 0, count: 1, last: Date.now() } } }));
 }
 
 // ---------- Tagesplan ----------

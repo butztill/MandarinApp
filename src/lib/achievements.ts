@@ -1,4 +1,4 @@
-import { UNITS } from '../data';
+import { MISSIONS, UNITS } from '../data';
 import { getState, setState, type AppState } from './store';
 import { levelComplete, unitComplete } from './progress';
 
@@ -36,12 +36,15 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'hsk2', icon: '🥈', title: 'HSK 2 geschafft', desc: 'Schließe alle Einheiten von HSK 2 ab.', check: (s) => levelComplete(s, 2) },
   { id: 'hsk3', icon: '🥇', title: 'HSK 3 geschafft (A2)', desc: 'Schließe alle Einheiten von HSK 3 ab.', check: (s) => levelComplete(s, 3) },
   { id: 'hsk4', icon: '🏆', title: 'HSK 4 geschafft (B1)', desc: 'Schließe alle Einheiten von HSK 4 ab.', check: (s) => levelComplete(s, 4) },
-  { id: 'perfect', icon: '💯', title: 'Fehlerfrei', desc: 'Schließe eine Lektion ohne Fehler ab.', check: (s) => Object.values(s.lessons).some((l) => l.best >= 3 && l.count > 0) },
+  { id: 'perfect', icon: '💯', title: 'Fehlerfrei', desc: 'Schließe eine Lektion ohne Fehler ab.', check: (s) => Object.entries(s.lessons).some(([id, l]) => !id.endsWith('-blitz') && l.best >= 3 && l.count > 0) },
   { id: 'reader', icon: '📜', title: 'Leseratte', desc: 'Lies 10 Dialoge.', check: (s) => Object.keys(s.readDialogues).length >= 10 },
   { id: 'story1', icon: '📖', title: 'Erste Geschichte', desc: 'Lies eine Geschichte und beantworte die Fragen.', check: (s) => Object.keys(s.readStories || {}).length >= 1 },
-  { id: 'story12', icon: '📚', title: 'Geschichtenerzähler', desc: 'Lies alle 12 Geschichten.', check: (s) => Object.keys(s.readStories || {}).length >= 12 },
+  { id: 'story12', icon: '📚', title: 'Geschichtenerzähler', desc: 'Lies 12 Geschichten.', check: (s) => Object.keys(s.readStories || {}).length >= 12 },
   { id: 'exam1', icon: '📝', title: 'Prüfungsreif', desc: 'Bestehe eine HSK-Prüfungssimulation.', check: (s) => Object.values(s.exams || {}).some((e) => e.passed) },
   { id: 'exam4', icon: '🎖️', title: 'HSK 4 Simulation', desc: 'Bestehe die HSK-4-Prüfungssimulation.', check: (s) => !!s.exams?.['4']?.passed },
+  { id: 'mission1', icon: '🎭', title: 'Bühnenreif', desc: 'Schließe deine erste Rollen-Mission ab.', check: (s) => MISSIONS.some((m) => s.lessons[`${m.unit}-mission`]?.done) },
+  { id: 'missions', icon: '🎬', title: 'Hauptrolle', desc: 'Schließe alle Rollen-Missionen ab.', check: (s) => MISSIONS.every((m) => s.lessons[`${m.unit}-mission`]?.done) },
+  { id: 'blitz1', icon: '⚡', title: 'Blitzsieg', desc: 'Besiege einen Endgegner in der Blitzrunde.', check: (s) => Object.entries(s.lessons).some(([id, l]) => id.endsWith('-blitz') && l.done) },
   { id: 'fav10', icon: '⭐', title: 'Sammler', desc: 'Setze 10 Wörter auf deine Merkliste.', check: (s) => Object.keys(s.favorites || {}).length >= 10 },
   { id: 'answers1000', icon: '🎯', title: '1000 Antworten', desc: 'Beantworte 1000 Aufgaben.', check: (s) => s.stats.answers >= 1000 },
 ];

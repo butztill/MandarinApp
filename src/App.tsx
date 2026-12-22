@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRoute, navigate } from './lib/router';
+import { MissionScreen } from './screens/Mission';
+import { BlitzScreen } from './screens/Blitz';
+import { LevelExamScreen } from './screens/LevelExam';
 import { useSettings, checkStreak } from './lib/store';
 import { Icon, WordPopover } from './components/common';
 import { LearnScreen, UnitScreen } from './screens/Learn';
@@ -44,7 +47,7 @@ import { getState } from './lib/store';
 
 const TABS = [
   { path: '/', match: ['', 'unit', 'sky'], icon: 'home', label: 'Lernen' },
-  { path: '/practice', match: ['practice', 'flashcards', 'strokes', 'bausteine', 'experiment', 'duel'], icon: 'dumbbell', label: 'Üben' },
+  { path: '/practice', match: ['practice', 'flashcards', 'strokes', 'bausteine', 'experiment', 'duel', 'exam'], icon: 'dumbbell', label: 'Üben' },
   { path: '/read', match: ['read', 'grammar', 'story', 'lens'], icon: 'book', label: 'Lesen' },
   { path: '/dict', match: ['dict', 'word', 'char'], icon: 'search', label: 'Wörter' },
   { path: '/profile', match: ['profile', 'settings'], icon: 'user', label: 'Profil' },
@@ -100,7 +103,7 @@ function buildSessionInner(parts: string[], flow: boolean): { spec: SessionSpec 
     case 'bausteine':
       return { spec: bausteineSession(a), exit: b === 'ov' ? '/bausteine' : `/unit/${a}` };
     case 'exam':
-      return { spec: examSession(Number(a) || 1), exit: '/practice' };
+      return { spec: examSession(Number(a) || 1), exit: `/exam/${Number(a) || 1}` };
     case 'mistakes': {
       const entries = Object.values(getState().mistakes).sort((x, y) => y.n - x.n || y.last - x.last);
       return { spec: entries.length ? mistakesSession(entries) : null, exit: '/practice' };
@@ -180,6 +183,8 @@ export default function App() {
 
   const [p0, p1, p2] = parts;
   if (p0 === 'learn' && p1 === 'today') return <TodayHost />;
+  if (p0 === 'learn' && p1 === 'mission') return (<><MissionScreen key={p2} unitId={p2} flow={parts[3] === 'heute'} /><WordPopover /></>);
+  if (p0 === 'learn' && p1 === 'blitz') return <BlitzScreen key={p2} unitId={p2} flow={parts[3] === 'heute'} />;
   if (p0 === 'learn') return (<><SessionHost parts={parts} /><WordPopover /></>);
   if (p0 === 'flashcards') return <FlashcardsScreen source={p1 || 'due'} />;
 
@@ -217,6 +222,9 @@ export default function App() {
       break;
     case 'experiment':
       screen = <ExperimentScreen />;
+      break;
+    case 'exam':
+      screen = <LevelExamScreen level={Number(p1) || 1} flow={p2 === 'heute'} />;
       break;
     case 'duel':
       screen = <DuelScreen code={p1} />;

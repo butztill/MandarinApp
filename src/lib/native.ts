@@ -43,6 +43,30 @@ export async function saveTextFile(name: string, content: string): Promise<strin
   return 'Sicherung heruntergeladen.';
 }
 
+/** Bild speichern: im Browser als PNG-Download, in der Android-App über „Teilen“, am Desktop als SVG-Datei */
+export async function saveSvgImage(name: string, svg: string, width: number, height: number): Promise<string> {
+  // Die Desktop-Hülle kann nur Textdateien ablegen
+  if (desktopShell?.saveFile) return `Gespeichert unter ${await desktopShell.saveFile(`${name}.svg`, svg)}`;
+  const img = new Image();
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  await img.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = width * 2;
+  canvas.height = height * 2;
+  canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
+  const url = canvas.toDataURL('image/png');
+  if (isNativeApp) {
+    const res = await Filesystem.writeFile({ path: `${name}.png`, data: url.split(',')[1], directory: Directory.Cache });
+    await Share.share({ title: name, url: res.uri, dialogTitle: 'Urkunde speichern oder senden' });
+    return '';
+  }
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${name}.png`;
+  a.click();
+  return 'Bild heruntergeladen.';
+}
+
 /** Link im System-Browser öffnen (Android: externer Browser, Desktop: Standardbrowser) */
 export function openExternal(url: string) {
   if (isNativeApp) window.location.href = url;

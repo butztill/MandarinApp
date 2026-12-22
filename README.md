@@ -41,6 +41,9 @@ Sie läuft als installierbare Web-App (PWA) auf Android, iPhone, Tablet und PC.
 * **30-Tage-Vergleich** (Üben → Was wirkt bei dir?): führt neue Wörter zufällig mit oder ohne eine Methode ein und zeigt nach 30 Tagen, was besser sitzt (abschaltbar, Standard: aus)
 * **Laut nachsprechen**: Erinnerung bei neuen Wörtern (abschaltbar)
 * **Trainingsmodi**: Hören, Satzbau, Töne, Schreiben, Pinyin, Sprechen, Zählwörter, schwache Wörter
+* **Rollen-Missionen** im Lernpfad: Gespräche, in denen du selbst antwortest (Texte in `content/missions.txt`)
+* **Blitzrunden** nach jeder dritten Einheit: 60 Sekunden gegen einen Endgegner
+* **Abschlussprüfung mit Urkunde** am Ende jeder Stufe
 * **HSK-Prüfungssimulation** für jede Stufe: Hören, Lesen, Schreiben mit Zeitmessung, Auswertung pro Prüfungsteil und Liste der Fehler
 * **Merkliste** (★) für eigene Wörter und **Fehlerheft**, das falsch beantwortete Sätze automatisch sammelt
 * **Text-Lupe**: beliebigen chinesischen Text einfügen (Nachricht, Speisekarte, Schild) – die App zerlegt ihn offline in Wörter, zeigt was du schon kannst, wie viel Prozent du verstehst, und nimmt neue Wörter mit einem Tipp in die Wiederholungen auf

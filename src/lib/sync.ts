@@ -247,6 +247,7 @@ export function mergeData(base: SyncData | null, a: SyncData, b: SyncData): Sync
       ...(y.date > x.date ? y : x),
       best: Math.max(x.best, y.best),
       passed: x.passed || y.passed,
+      ...(x.passedAt || y.passedAt ? { passedAt: Math.min(x.passedAt || Infinity, y.passedAt || Infinity) } : {}),
     })),
     today,
     seenTips: mergeMap(undefined, a.seenTips, b.seenTips, minNum),
