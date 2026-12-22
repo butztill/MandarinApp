@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { LEVELS, UNITS, WORDS, BAUSTEIN_GROUPS, getUnit, getUnitIndex, levelOf, shortGloss, type Unit } from '../data';
+import { Fragment, useState } from 'react';
+import { LEVELS, UNITS, WORDS, BAUSTEIN_GROUPS, getUnit, getUnitIndex, levelOf, missionOf, shortGloss, type Unit } from '../data';
 import { useAppState, dayKey, type AppState } from '../lib/store';
-import { unitItems, unitUnlocked, itemUnlocked, isDone, unitProgress, nextItem, unitComplete, type UnitItem } from '../lib/progress';
+import { isExtra, unitItems, unitUnlocked, itemUnlocked, isDone, unitProgress, nextItem, unitComplete, type UnitItem } from '../lib/progress';
 import { navigate } from '../lib/router';
 import { Icon, Ring, Header, ProgressBar, AudioButton, Pinyin, Modal } from '../components/common';
 import { checkWords } from '../lib/experiment';
@@ -11,6 +11,7 @@ import { MemorySky } from '../components/MemorySky';
 
 export function itemRoute(unitId: string, it: UnitItem) {
   if (it.kind === 'lesson') return `/learn/lesson/${it.id}`;
+  if (it.kind === 'exam') return `/exam/${it.id.slice(5)}`;
   return `/learn/${it.kind}/${unitId}`;
 }
 
@@ -21,7 +22,32 @@ function nextLessonWords(unit: Unit, item: UnitItem): string[] {
   return (lessons[Math.max(0, at)] || lessons[0])?.words || [];
 }
 
-const KIND_ICON: Record<string, string> = { basics: 'music', bausteine: 'cards', lesson: 'book', grammar: 'puzzle', dialogue: 'chat', test: 'target' };
+const KIND_ICON: Record<string, string> = { basics: 'music', bausteine: 'cards', lesson: 'book', grammar: 'puzzle', dialogue: 'chat', mission: 'mask', test: 'target', blitz: 'bolt', exam: 'cap' };
+
+const EXTRA_EMOJI: Record<string, string> = { mission: '🎭', blitz: '⚡', exam: '🎓' };
+const EXTRA_TEXT: Record<string, string> = {
+  mission: 'Du spielst selbst mit und wählst deine Antworten',
+  blitz: '60 Sekunden gegen einen Endgegner',
+  exam: 'Bestehe mit 60 % und hol dir deine Urkunde',
+};
+/** Sekunden für die Zeitangabe auf der Startseite */
+const STEP_SECONDS: Record<string, number> = { mission: 120, blitz: 90, exam: 720 };
+
+/** Extra-Station im Lernpfad, zwischen den Einheiten */
+function Station({ unit, item, color, state }: { unit: Unit; item: UnitItem; color: string; state: AppState }) {
+  const open = itemUnlocked(state, unit, item);
+  const done = isDone(state, item.id);
+  return (
+    <button className={`station ${done ? 'done' : ''} ${open ? '' : 'locked'}`} style={{ ['--lc' as string]: color }} disabled={!open} onClick={() => navigate(itemRoute(unit.id, item))}>
+      <span className="station-icon">{open ? EXTRA_EMOJI[item.kind] : <Icon name="lock" size={16} />}</span>
+      <span className="station-text">
+        <strong>{item.label}</strong>
+        <span className="tiny muted block">{done ? (item.kind === 'exam' ? '✓ bestanden · Urkunde ansehen' : '✓ geschafft') : EXTRA_TEXT[item.kind]}</span>
+      </span>
+      <Icon name="chev" size={16} />
+    </button>
+  );
+}
 
 export function TopStats() {
   const streak = useAppState((s) => s.streak);
@@ -165,8 +191,8 @@ export function LearnScreen() {
                 const prog = unitProgress(state, u);
                 const complete = unitComplete(state, u);
                 return (
+                  <Fragment key={u.id}>
                   <button
-                    key={u.id}
                     className={`unit-node ${unlocked ? '' : 'locked'} ${complete ? 'complete' : ''} ${i % 2 ? 'right' : 'left'}`}
                     style={{ ['--lc' as string]: lvl.color }}
                     onClick={() => navigate(`/unit/${u.id}`)}
@@ -182,6 +208,10 @@ export function LearnScreen() {
                       </div>
                     </div>
                   </button>
+                  {unitItems(u).filter(isExtra).map((it) => (
+                    <Station key={it.id} unit={u} item={it} color={lvl.color} state={state} />
+                  ))}
+                  </Fragment>
                 );
               })}
             </div>
@@ -203,7 +233,7 @@ function TodayCard({ plan, morning, nxt }: { plan: TodayPlan; morning: number; n
   const fits = lessonNext && lessonFits(plan, lessonWordCount(nxt!));
   const newWords = fits ? lessonWordCount(nxt!) : 0;
   const nothing = !plan.reviews.length && (!nxt || (lessonNext && !fits));
-  const minutes = Math.max(1, Math.round((plan.reviews.length * plan.secReview + newWords * plan.secNew + (nxt && !lessonNext ? 180 : 0)) / 60));
+  const minutes = Math.max(1, Math.round((plan.reviews.length * plan.secReview + newWords * plan.secNew + (nxt && !lessonNext ? STEP_SECONDS[nxt.item.kind] || 180 : 0)) / 60));
   const parts: string[] = [];
   if (plan.reviews.length) parts.push(`${plan.reviews.length} ${plan.reviews.length === 1 ? 'Wiederholung' : 'Wiederholungen'}`);
   if (newWords > 0) parts.push(`${newWords} neue Wörter`);
@@ -293,6 +323,10 @@ export function UnitScreen({ id }: { id: string }) {
                       ? unit.grammar.map((g) => g.title).join(' · ')
                       : it.kind === 'dialogue'
                         ? unit.dialogues.map((d) => d.title).join(' · ')
+                        : it.kind === 'mission'
+                        ? missionOf(unit.id)?.intro
+                        : isExtra(it)
+                        ? EXTRA_TEXT[it.kind]
                         : 'Bestehe mit 80 %, um die nächste Einheit freizuschalten'}
                 </span>
               </span>

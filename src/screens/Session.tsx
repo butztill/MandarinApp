@@ -168,7 +168,7 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
       const id = spec.id;
       setState((s) => {
         const prev = s.exams[id];
-        return { ...s, exams: { ...s.exams, [id]: { best: Math.max(prev?.best || 0, acc), last: acc, date: Date.now(), passed: (prev?.passed || false) || passed } } };
+        return { ...s, exams: { ...s.exams, [id]: { best: Math.max(prev?.best || 0, acc), last: acc, date: Date.now(), passed: (prev?.passed || false) || passed, passedAt: prev?.passedAt ?? (prev?.passed ? prev.date : passed ? Date.now() : undefined) } } };
       });
     }
     if (['lesson', 'test', 'grammar', 'dialogue', 'placement', 'bausteine'].includes(spec.kind)) markToday('lesson');
@@ -501,7 +501,7 @@ function SessionDone({ spec, done, onExit, onRestart }: { spec: SessionSpec; don
           </button>
         )}
         <button className="btn btn-primary btn-block" onClick={onExit} autoFocus>
-          Weiter
+          {spec.kind === 'exam' && !failed ? '🎓 Zur Urkunde' : 'Weiter'}
         </button>
       </div>
       )}
