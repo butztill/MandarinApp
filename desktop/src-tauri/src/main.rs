@@ -165,12 +165,44 @@ fn open_url(app: AppHandle, url: String) -> Result<(), String> {
     app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
 }
 
-fn main() {
-    // WebKitGTK zeigt mit manchen Grafiktreibern (z. B. NVIDIA unter Wayland) sonst nur ein leeres Fenster
-    #[cfg(target_os = "linux")]
-    if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
-        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+/// Schalter von WebKitGTK für die Bildausgabe. Ist einer davon gesetzt, entscheidet der Nutzer.
+#[cfg(target_os = "linux")]
+const GRAPHICS_VARS: &[&str] = &[
+    "WEBKIT_DISABLE_DMABUF_RENDERER",
+    "WEBKIT_DMABUF_RENDERER_FORCE_SHM",
+    "WEBKIT_FORCE_DMABUF_RENDERER",
+    "WEBKIT_DISABLE_COMPOSITING_MODE",
+];
+
+/// Der direkte Weg der Bilder ins Fenster (DMA-BUF) bleibt mit NVIDIA unter Wayland oft leer, und im AppImage passen
+/// die mitgelieferten Bibliotheken nicht zu jedem Grafiktreiber. Dort gehen die fertigen Bilder über den
+/// Arbeitsspeicher; gezeichnet wird trotzdem auf der Grafikkarte.
+/// Nicht WEBKIT_DISABLE_DMABUF_RENDERER nehmen: Das schaltet die Grafikkarte ganz ab, und der Himmel ruckelt.
+#[cfg(target_os = "linux")]
+fn graphics_env(user_set: bool, nvidia: bool, appimage: bool) -> &'static [(&'static str, &'static str)] {
+    if user_set || !(nvidia || appimage) {
+        return &[];
     }
+    &[
+        ("WEBKIT_DMABUF_RENDERER_FORCE_SHM", "1"),
+        // Das WebKitGTK von Ubuntu (steckt im AppImage) schaltet bei NVIDIA sonst von sich aus auf den Prozessor um
+        ("WEBKIT_FORCE_DMABUF_RENDERER", "1"),
+    ]
+}
+
+#[cfg(target_os = "linux")]
+fn setup_graphics() {
+    let user_set = GRAPHICS_VARS.iter().any(|v| std::env::var_os(v).is_some());
+    let nvidia = Path::new("/proc/driver/nvidia/version").exists();
+    let appimage = std::env::var_os("APPIMAGE").is_some();
+    for (name, value) in graphics_env(user_set, nvidia, appimage) {
+        std::env::set_var(name, value);
+    }
+}
+
+fn main() {
+    #[cfg(target_os = "linux")]
+    setup_graphics();
 
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
@@ -223,6 +255,20 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn grafik_bleibt_auf_der_grafikkarte() {
+        use super::graphics_env;
+        for (nvidia, appimage) in [(true, false), (false, true), (true, true)] {
+            let env = graphics_env(false, nvidia, appimage);
+            assert!(env.contains(&("WEBKIT_DMABUF_RENDERER_FORCE_SHM", "1")));
+            assert!(env.contains(&("WEBKIT_FORCE_DMABUF_RENDERER", "1")));
+            assert!(env.iter().all(|(name, _)| *name != "WEBKIT_DISABLE_DMABUF_RENDERER"));
+        }
+        assert!(graphics_env(false, false, false).is_empty());
+        assert!(graphics_env(true, true, true).is_empty());
+    }
+
     /// `cargo test -- --ignored` mit geladener Stimme (desktop/fetch-voice.sh; andere Variante über HANZI_WEG_VOICE)
     #[test]
     #[ignore]
