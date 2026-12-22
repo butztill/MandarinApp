@@ -1,3 +1,4 @@
+import { Coin } from './Tokens';
 import type { ReactNode } from 'react';
 import { navigate } from '../lib/router';
 import { Icon } from './common';
@@ -5,7 +6,7 @@ import type { Achievement } from '../lib/achievements';
 
 /** Abschluss einer Extra-Station (Mission, Blitzrunde) */
 export function StationDone({
-  emoji,
+  glyph,
   title,
   text,
   stars,
@@ -16,7 +17,8 @@ export function StationDone({
   onRestart,
   children,
 }: {
-  emoji: string;
+  /** Zeichen auf der Münze */
+  glyph: string;
   title: string;
   text: string;
   /** 0 = nicht geschafft */
@@ -30,7 +32,7 @@ export function StationDone({
 }) {
   return (
     <div className="session-done">
-      <div className="done-emoji">{emoji}</div>
+      <Coin c={glyph} size="l" />
       <h1>{title}</h1>
       <p className="muted">{text}</p>
       {stars > 0 && (
@@ -55,7 +57,7 @@ export function StationDone({
         <div className="done-ach">
           {achievements.map((a) => (
             <div key={a.id} className="ach-toast">
-              <span className="ach-icon">{a.icon}</span>
+              <Coin c={a.icon} />
               <div>
                 <strong>Erfolg freigeschaltet: {a.title}</strong>
                 <div className="small muted">{a.desc}</div>

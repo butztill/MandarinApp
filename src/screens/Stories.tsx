@@ -1,3 +1,5 @@
+import { Tile } from '../components/Tokens';
+import { STORY_GLYPHS } from '../lib/unitGlyphs';
 import { useEffect, useRef, useState } from 'react';
 import { getStory, getUnit, sentenceText } from '../data';
 import { useSettings } from '../lib/store';
@@ -45,7 +47,7 @@ export function StoryScreen({ id }: { id: string }) {
         }
       />
       <div className="story-hero card">
-        <span className="story-icon">{st.icon}</span>
+        <Tile c={STORY_GLYPHS[st.id]} />
         <div>
           <h1>{st.title}</h1>
           <div className="small muted">

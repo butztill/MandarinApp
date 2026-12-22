@@ -4,9 +4,9 @@ import { back, navigate } from '../lib/router';
 import { updateSettings, useAppState, useSettings } from '../lib/store';
 
 const VERDICT: Record<Exclude<Verdict, 'wait'>, string> = {
-  better: '✅ Hilft dir: Mit der Methode sitzen deutlich mehr Wörter.',
-  worse: '❌ Bringt dir nichts: Ohne die Methode sitzen deutlich mehr Wörter.',
-  unclear: '🤷 Kein klarer Unterschied. Kleine Effekte lassen sich mit so wenigen Wörtern nicht erkennen.',
+  better: 'Hilft dir: Mit der Methode sitzen deutlich mehr Wörter.',
+  worse: 'Bringt dir nichts: Ohne die Methode sitzen deutlich mehr Wörter.',
+  unclear: 'Kein klarer Unterschied. Kleine Effekte lassen sich mit so wenigen Wörtern nicht erkennen.',
 };
 
 function Arm({ label, s }: { label: string; s: ArmStats }) {

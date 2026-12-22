@@ -14,11 +14,11 @@ export const PENALTY_MS = 3000;
 export const COMBO_FROM = 4;
 
 const BOSSES = [
-  { icon: '🐒', name: 'Affenkönig' },
-  { icon: '🐯', name: 'Papiertiger' },
-  { icon: '🐉', name: 'Tuschedrache' },
-  { icon: '🦊', name: 'Fuchsgeist' },
-  { icon: '🐍', name: 'Weiße Schlange' },
+  { icon: '猴', name: 'Affenkönig' },
+  { icon: '虎', name: 'Papiertiger' },
+  { icon: '龙', name: 'Tuschedrache' },
+  { icon: '狐', name: 'Fuchsgeist' },
+  { icon: '蛇', name: 'Weiße Schlange' },
 ];
 
 /** Jede Blitzrunde im Kurs hat ihren festen Gegner */

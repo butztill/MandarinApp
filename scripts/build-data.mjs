@@ -13,10 +13,10 @@ const STROKES_OUT = path.join(ROOT, 'public/strokes');
 const strict = process.argv.includes('--strict');
 
 const LEVEL_TITLES = {
-  1: { title: 'HSK 1', subtitle: 'Einstieg · ca. A1', color: '#2bb673' },
-  2: { title: 'HSK 2', subtitle: 'Grundlagen · A1+', color: '#1cb0f6' },
-  3: { title: 'HSK 3', subtitle: 'Alltag · A2', color: '#ff9600' },
-  4: { title: 'HSK 4', subtitle: 'Selbstständig · B1', color: '#ce82ff' },
+  1: { title: 'HSK 1', subtitle: 'Einstieg · ca. A1', color: '#1f9360' },
+  2: { title: 'HSK 2', subtitle: 'Grundlagen · A1+', color: '#2f6fb0' },
+  3: { title: 'HSK 3', subtitle: 'Alltag · A2', color: '#b27a1e' },
+  4: { title: 'HSK 4', subtitle: 'Selbstständig · B1', color: '#8b4a86' },
 };
 
 // ---------- Pinyin-Helfer ----------

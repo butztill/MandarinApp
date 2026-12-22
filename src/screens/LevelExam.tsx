@@ -1,3 +1,4 @@
+import { Coin } from '../components/Tokens';
 import { useMemo, useState } from 'react';
 import { UNITS, levelOf } from '../data';
 import { updateSettings, useAppState, useSettings } from '../lib/store';
@@ -27,7 +28,7 @@ export function LevelExamScreen({ level, flow }: { level: number; flow: boolean 
         <Certificate level={level} best={exam.best} at={exam.passedAt || exam.date} />
       ) : (
         <div className="card station-intro">
-          <div className="done-emoji">🎓</div>
+          <Coin c="考" size="l" />
           <h1>{lvl.title} abschließen</h1>
           <p>
             Hören, Lesen und Schreiben, etwa 15 Minuten. Mit 60 % hast du bestanden und bekommst deine Urkunde.

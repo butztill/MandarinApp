@@ -1,3 +1,4 @@
+import { Coin, Tile } from '../components/Tokens';
 import { useMemo, useState } from 'react';
 import { LEVELS, UNITS, WORDS, EXAMPLES, sentenceText } from '../data';
 import { useAppState, useSettings } from '../lib/store';
@@ -11,13 +12,13 @@ import { evaluateAchievements } from '../lib/achievements';
 import { playSound } from '../lib/sound';
 
 const MODES = [
-  { id: 'listen', icon: 'ear', title: 'Hörtraining', desc: 'Wörter und Sätze verstehen' },
-  { id: 'sentences', icon: 'puzzle', title: 'Satzbau', desc: 'Sätze übersetzen und bauen' },
-  { id: 'tones', icon: 'music', title: 'Töne', desc: 'Töne hören und erkennen' },
-  { id: 'write', icon: 'pen', title: 'Schreiben', desc: 'Schriftzeichen Strich für Strich' },
-  { id: 'pinyin', icon: 'keyboard', title: 'Pinyin tippen', desc: 'Aussprache aufschreiben' },
-  { id: 'speak', icon: 'mic', title: 'Sprechen', desc: 'Nachsprechen und vergleichen' },
-  { id: 'measure', icon: 'cards', title: 'Zählwörter', desc: '一本书, 一只猫 …' },
+  { id: 'listen', icon: '听', title: 'Hörtraining', desc: 'Wörter und Sätze verstehen' },
+  { id: 'sentences', icon: '句', title: 'Satzbau', desc: 'Sätze übersetzen und bauen' },
+  { id: 'tones', icon: '调', title: 'Töne', desc: 'Töne hören und erkennen' },
+  { id: 'write', icon: '写', title: 'Schreiben', desc: 'Schriftzeichen Strich für Strich' },
+  { id: 'pinyin', icon: '拼', title: 'Pinyin tippen', desc: 'Aussprache aufschreiben' },
+  { id: 'speak', icon: '说', title: 'Sprechen', desc: 'Nachsprechen und vergleichen' },
+  { id: 'measure', icon: '个', title: 'Zählwörter', desc: '一本书, 一只猫 …' },
 ];
 
 /** Bleibt offen, wenn man nach einer Übung zurückkommt */
@@ -64,21 +65,21 @@ export function PracticeScreen() {
       <h3 className="section-title">Gezielt üben</h3>
       <div className="focus-grid">
         <button className="card mini-card" disabled={weak.length < 4} onClick={() => navigate('/learn/weak')}>
-          <span className="mini-icon">🎯</span>
+          <Tile c="弱" size="s" />
           <span>
             <strong>Schwache Wörter</strong>
             <span className="small muted block">{weak.length >= 4 ? `${weak.length} Wörter` : 'Noch keine'}</span>
           </span>
         </button>
         <button className="card mini-card" disabled={!favCount} onClick={() => navigate('/learn/favorites')}>
-          <span className="mini-icon">★</span>
+          <Tile c="星" size="s" />
           <span>
             <strong>Merkliste</strong>
             <span className="small muted block">{favCount ? `${favCount} ${favCount === 1 ? 'Wort' : 'Wörter'}` : 'Mit ★ markieren'}</span>
           </span>
         </button>
         <button className="card mini-card" disabled={!mistakeCount} onClick={() => navigate('/learn/mistakes')}>
-          <span className="mini-icon">📕</span>
+          <Tile c="错" size="s" />
           <span>
             <strong>Fehlerheft</strong>
             <span className="small muted block">{mistakeCount ? `${mistakeCount} ${mistakeCount === 1 ? 'Satz' : 'Sätze'}` : 'Noch keine Fehler'}</span>
@@ -113,9 +114,7 @@ export function PracticeScreen() {
             disabled={sourceWords.length < 4}
             onClick={() => navigate(`/learn/practice/${m.id}/${source}`)}
           >
-            <span className="mode-icon">
-              <Icon name={m.icon} size={26} />
-            </span>
+            <Tile c={m.icon} size="s" />
             <span className="mode-title">{m.title}</span>
             <span className="small muted">{m.desc}</span>
           </button>
@@ -126,12 +125,12 @@ export function PracticeScreen() {
       <h3 className="section-title">Grundlagen verstehen</h3>
       <div className="list-group card">
         {[
-          { icon: '🎵', title: 'Pinyin & Töne', desc: 'Laute, Töne, Silbentabelle', route: '/pinyin' },
-          { icon: '🧩', title: 'Zeichen-Bausteine', desc: '40 Grundteile, aus denen Zeichen bestehen', route: '/bausteine' },
-          { icon: '✍️', title: 'Strichfolge-Regeln', desc: 'In welcher Reihenfolge man schreibt', route: '/strokes' },
+          { icon: '音', title: 'Pinyin & Töne', desc: 'Laute, Töne, Silbentabelle', route: '/pinyin' },
+          { icon: '部', title: 'Zeichen-Bausteine', desc: '40 Grundteile, aus denen Zeichen bestehen', route: '/bausteine' },
+          { icon: '笔', title: 'Strichfolge-Regeln', desc: 'In welcher Reihenfolge man schreibt', route: '/strokes' },
         ].map((x) => (
           <button key={x.route} className="list-row" onClick={() => navigate(x.route)}>
-            <span className="list-row-icon">{x.icon}</span>
+            <Tile c={x.icon} size="s" />
             <span className="list-row-text">
               <strong>{x.title}</strong>
               <span className="small muted block">{x.desc}</span>
@@ -144,7 +143,7 @@ export function PracticeScreen() {
       <h3 className="section-title">Zu zweit</h3>
       <div className="list-group card">
         <button className="list-row" onClick={() => navigate('/duel')}>
-          <span className="list-row-icon">⚡</span>
+          <Tile c="斗" size="s" />
           <span className="list-row-text">
             <strong>Freund-Duell</strong>
             <span className="small muted block">10 Wörter, wer ist schneller?</span>
@@ -186,7 +185,7 @@ export function FlashcardsScreen() {
   if (finished) {
     return (
       <div className="session-done">
-        <div className="done-emoji">🃏</div>
+        <Coin c="好" size="l" />
         <h1>Stapel durch!</h1>
         <p className="muted">
           {count.good} sofort gewusst{count.again > 0 && ` · ${count.again} erst nach Wiederholung`}

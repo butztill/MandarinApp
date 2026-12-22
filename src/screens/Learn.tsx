@@ -1,3 +1,4 @@
+import { Tile } from '../components/Tokens';
 import { Fragment, useState } from 'react';
 import { LEVELS, UNITS, WORDS, BAUSTEIN_GROUPS, getUnit, getUnitIndex, levelOf, missionOf, shortGloss, type Unit } from '../data';
 import { useAppState, dayKey, type AppState } from '../lib/store';
@@ -136,7 +137,7 @@ export function LearnScreen() {
 
       {checks > 0 && (
         <button className="banner card banner-alt" onClick={() => navigate('/learn/check')}>
-          <span className="banner-emoji">🔬</span>
+          <Tile c="验" size="s" />
           <span>
             <strong>30-Tage-Check:</strong> {checks === 1 ? '1 Wort' : `${checks} Wörter`} für deinen Vergleich abfragen.
           </span>
@@ -156,7 +157,7 @@ export function LearnScreen() {
 
       {started && !isDone(state, 'h1u1-bausteine') && !state.seenTips?.bausteine && (
         <button className="banner card banner-alt" onClick={() => navigate('/bausteine')}>
-          <span className="banner-emoji">🧩</span>
+          <Tile c="部" size="s" />
           <span>
             <strong>Neu: Zeichen-Bausteine.</strong> 40 Grundteile, mit denen du dir Zeichen leichter merkst.
           </span>
@@ -170,7 +171,6 @@ export function LearnScreen() {
         const units = lvl.units.map((id) => getUnit(id)!);
         const doneUnits = units.filter((u) => unitComplete(state, u)).length;
         const isOpen = openLevels[lvl.level] ?? lvl.level === currentLevel;
-        const status = doneUnits === units.length ? 'fertig' : lvl.level === currentLevel ? 'aktuell' : lvl.level < currentLevel ? 'offen' : 'später';
         return (
           <section key={lvl.level} className={`level ${isOpen ? 'open' : 'closed'}`}>
             <button
@@ -187,7 +187,7 @@ export function LearnScreen() {
               </div>
               <div className="level-side">
                 <span className="level-count">
-                  {status === 'fertig' ? '✓ ' : ''}
+                  
                   {doneUnits}/{units.length}
                 </span>
                 <span className="level-chev">
@@ -302,7 +302,7 @@ export function UnitScreen({ id }: { id: string }) {
     <div className="screen">
       <Header title={`${lvl.title} · Einheit ${lvl.units.indexOf(unit.id) + 1}`} onBack={() => navigate('/')} />
       <div className="unit-hero card" style={{ ['--lc' as string]: lvl.color }}>
-        <div className="unit-hero-icon">{unit.icon}</div>
+        <Tile c={UNIT_GLYPHS[unit.id]} size="l" />
         <div>
           <h1>{unit.title}</h1>
           <div className="muted">{unit.subtitle}</div>

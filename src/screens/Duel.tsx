@@ -1,3 +1,4 @@
+import { Coin } from '../components/Tokens';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LEVELS, WORDS, shortGloss } from '../data';
 import { useAppState, useSettings, updateSettings, addXp } from '../lib/store';
@@ -131,7 +132,7 @@ function DuelHome({ onStart, onAccept, onOpen }: { onStart: (w: string[]) => voi
               const w = d.me && d.them ? winner(d.me, d.them) : null;
               return (
                 <button key={duelId(d.words)} className="list-item card" onClick={() => onOpen(d.words)}>
-                  <span className="list-icon">{w === 'me' ? '🏆' : w === 'them' ? '🥈' : w === 'tie' ? '🤝' : '⏳'}</span>
+                  <Coin c={w === 'me' ? '胜' : w === 'them' ? '负' : w === 'tie' ? '平' : '等'} off={w !== 'me'} />
                   <span className="list-text">
                     <span className="list-title">
                       {d.them ? `gegen ${d.them.name}` : 'Noch keine Antwort'}
@@ -258,7 +259,7 @@ function DuelResultView({ words, onBack }: { words: string[]; onBack: () => void
     <div className="screen">
       <Header title="Duell-Ergebnis" onBack={onBack} />
       <div className="card duel-result">
-        <div className="done-emoji">{w === 'me' ? '🏆' : w === 'them' ? '💪' : w === 'tie' ? '🤝' : '📨'}</div>
+        <Coin c={w === 'me' ? '胜' : w === 'them' ? '再' : w === 'tie' ? '平' : '等'} size="l" />
         <h2>
           {w === 'me' ? 'Gewonnen!' : w === 'them' ? `${them!.name} war diesmal besser` : w === 'tie' ? 'Unentschieden!' : 'Jetzt deinen Freund herausfordern'}
         </h2>

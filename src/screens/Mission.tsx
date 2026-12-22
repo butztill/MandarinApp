@@ -1,3 +1,5 @@
+import { Coin } from '../components/Tokens';
+import { UNIT_GLYPHS } from '../lib/unitGlyphs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { missionOf, sentenceText, type Mission } from '../data';
 import { addXp, getState, markLesson, markTipSeen } from '../lib/store';
@@ -34,7 +36,7 @@ function MissionIntro({ mission, flow, onStart }: { mission: Mission; flow: bool
     <div className="screen">
       <Header title="Rollen-Mission" onBack={() => navigate(exit, true)} />
       <div className="card station-intro">
-        <div className="done-emoji">{mission.icon}</div>
+        <Coin c={UNIT_GLYPHS[mission.unit]} size="l" />
         <h1>{mission.title}</h1>
         <p>{mission.intro}</p>
       </div>
@@ -126,7 +128,7 @@ function MissionPlay({ mission, flow, onRestart }: { mission: Mission; flow: boo
   if (done)
     return (
       <StationDone
-        emoji={mission.icon}
+        glyph={UNIT_GLYPHS[mission.unit]}
         title="Mission geschafft!"
         text={mission.title}
         stars={done.stars}
@@ -144,7 +146,7 @@ function MissionPlay({ mission, flow, onRestart }: { mission: Mission; flow: boo
 
   return (
     <div className="screen mission">
-      <Header title={`${mission.icon} ${mission.title}`} onBack={() => navigate(flow ? '/' : `/unit/${mission.unit}`, true)} />
+      <Header title={mission.title} onBack={() => navigate(flow ? '/' : `/unit/${mission.unit}`, true)} />
       <ProgressBar value={step / (mission.turns.length - 1)} />
       <details className="mission-brief small">
         <summary>Deine Rolle und Ziele</summary>

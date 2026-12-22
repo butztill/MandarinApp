@@ -1,3 +1,4 @@
+import { Tile } from '../components/Tokens';
 import { useMemo, useRef, useState } from 'react';
 import { LEVELS, WORD_LIST, WORDS, EXAMPLES, getUnit, levelOf, sentenceText, type Word } from '../data';
 import { useAppState, useSettings, setState, toggleFavorite } from '../lib/store';
@@ -85,7 +86,7 @@ export function DictionaryScreen() {
             navigate('/lens');
           }}
         >
-          <span className="banner-emoji">🔍</span>
+          <Tile c="查" size="s" />
           <span>
             <strong>Ganzer Text?</strong> Mit der Text-Lupe siehst du jedes Wort darin und was du schon kannst.
           </span>
@@ -107,7 +108,7 @@ export function DictionaryScreen() {
       <div className="seg seg-wide">
         {(['all', 'learned', 'new', 'fav'] as const).map((f) => (
           <button key={f} className={filter === f ? 'on' : ''} onClick={() => setFilter(f)}>
-            {{ all: 'Alle', learned: 'Gelernt', new: 'Neu', fav: '★ Merkliste' }[f]}
+            {{ all: 'Alle', learned: 'Gelernt', new: 'Neu', fav: 'Merkliste' }[f]}
           </button>
         ))}
       </div>
@@ -169,7 +170,7 @@ export function WordScreen({ id }: { id: string }) {
         <div className="tags">
           {w.lvl > 0 ? <span className="tag">HSK {w.lvl}</span> : <span className="tag">Zusatzwort</span>}
           <button className="tag tag-link" onClick={() => navigate(`/unit/${unit.id}`)}>
-            {unit.icon} {unit.title}
+            {unit.title}
           </button>
           {w.t !== w.h && <span className="tag">trad. {w.t}</span>}
           {w.cl && <span className="tag">Zählwort: <span className="hz">{w.cl.join('、')}</span></span>}
@@ -217,7 +218,7 @@ export function WordScreen({ id }: { id: string }) {
               char={chars[ci]}
               size={size}
               mode={quiz ? 'quiz' : 'animate'}
-              onQuizComplete={(mist) => setQuizMsg(mist === 0 ? 'Perfekt! 🎉' : `Fertig – ${mist} Fehlstriche`)}
+              onQuizComplete={(mist) => setQuizMsg(mist === 0 ? 'Perfekt!' : `Fertig – ${mist} Fehlstriche`)}
             />
           </div>
           <div className="row center gap">

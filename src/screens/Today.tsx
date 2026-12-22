@@ -1,3 +1,4 @@
+import { Coin } from '../components/Tokens';
 import { useEffect, useMemo, useState } from 'react';
 import { navigate } from '../lib/router';
 import { getState } from '../lib/store';
@@ -35,7 +36,7 @@ export function TodayHost() {
   const nextWords = nxt?.item.kind === 'lesson' ? lessonWordCount(nxt) : 0;
   return (
     <div className="screen center-screen today-done">
-      <div className="done-emoji">🌙</div>
+      <Coin c="好" size="l" />
       <h2>Für heute geschafft</h2>
       <p className="muted">
         {done > 0 && `${done} Wiederholungen`}

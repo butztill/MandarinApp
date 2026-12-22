@@ -1,3 +1,5 @@
+import { Tile } from '../components/Tokens';
+import { UNIT_GLYPHS } from '../lib/unitGlyphs';
 import { useEffect, useRef, useState } from 'react';
 import { LEVELS, getUnit, sentenceText, type Grammar } from '../data';
 import { useAppState, setState, useSettings } from '../lib/store';
@@ -41,7 +43,7 @@ export function ReadHub() {
               if (tab === 'read')
                 return (
                   <button key={id} className={`list-item card ${open ? '' : 'dimmed'}`} onClick={() => navigate(`/read/${id}`)}>
-                    <span className="list-icon">{u.icon}</span>
+                    <Tile c={UNIT_GLYPHS[u.id]} size="s" />
                     <span className="list-text">
                       <span className="list-title">{u.dialogues.map((d) => d.title).join(', ') || u.title}</span>
                       <span className="small muted">
@@ -53,7 +55,7 @@ export function ReadHub() {
                 );
               return u.grammar.map((g, gi) => (
                 <button key={`${id}-${gi}`} className={`list-item card ${open ? '' : 'dimmed'}`} onClick={() => navigate(`/grammar/${id}/${gi}`)}>
-                  <span className="list-icon">🧩</span>
+                  <Tile c={UNIT_GLYPHS[u.id]} size="s" />
                   <span className="list-text">
                     <span className="list-title">
                       <Rich text={g.title} />
