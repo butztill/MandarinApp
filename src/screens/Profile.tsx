@@ -285,7 +285,8 @@ export function SettingsScreen() {
 
       <div className="card">
         <h3>Lernen</h3>
-        <Toggle label="Pinyin anzeigen" desc="Lautschrift über den Schriftzeichen" value={st.showPinyin} onChange={(v) => set({ showPinyin: v })} />
+        <Toggle label="Pinyin anzeigen" desc="In Texten und Beispielen. In Fragen erscheint es auf Antippen oder nach der Antwort" value={st.showPinyin} onChange={(v) => set({ showPinyin: v })} />
+        <Toggle label="Lücken zwischen Wörtern" desc="In chinesischen Sätzen, werden mit jeder HSK-Stufe kleiner" value={st.wordGaps} onChange={(v) => set({ wordGaps: v })} />
         <Toggle label="Hörübungen" desc="Aufgaben, bei denen du nur hörst" value={st.listeningExercises} onChange={(v) => set({ listeningExercises: v })} />
         {listenPaused > Date.now() && (
           <div className="row between small">

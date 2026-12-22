@@ -26,6 +26,8 @@ export interface SrsCard {
   x?: { guess?: 0 | 1; say?: 0 | 1 };
   /** Vergleichstest: Ergebnis des 30-Tage-Checks (1 = sitzt) */
   chk?: 0 | 1;
+  /** Nummer des Beispielsatzes, in dem das Wort zuletzt abgefragt wurde */
+  snt?: number;
 }
 
 export interface Settings {
@@ -33,6 +35,8 @@ export interface Settings {
   voiceURI: string;
   rate: number;
   showPinyin: boolean;
+  /** Lücken zwischen den Wörtern in chinesischen Sätzen (werden mit der Stufe kleiner) */
+  wordGaps: boolean;
   writingExercises: boolean;
   /** Schreibübungen: bekannte Zeichen aus dem Kopf schreiben (sonst immer mit Vorlage) */
   writeFromMemory: boolean;
@@ -138,6 +142,7 @@ export const DEFAULT_SETTINGS: Settings = {
   voiceURI: '',
   rate: 0.85,
   showPinyin: true,
+  wordGaps: true,
   writingExercises: true,
   writeFromMemory: false,
   charHints: true,
@@ -184,7 +189,7 @@ function fresh(): AppState {
     today: { day: '', review: false, lesson: false, story: false },
     seenTips: {},
     listenPausedUntil: 0,
-    migrations: { pinyinFix1: true },
+    migrations: { pinyinFix1: true, peekTimes1: true },
   };
 }
 
@@ -206,6 +211,11 @@ function load(): AppState {
     if (!st.migrations.pinyinFix1) {
       st.settings = { ...st.settings, showPinyin: true };
       st.migrations = { ...st.migrations, pinyinFix1: true };
+    }
+    // Fragen zeigen kein Pinyin mehr und dauern länger: alte Vergleichszeiten würden zu oft „schwer“ ergeben
+    if (!st.migrations.peekTimes1) {
+      st.rtSamples = {};
+      st.migrations = { ...st.migrations, peekTimes1: true };
     }
     return st;
   } catch {

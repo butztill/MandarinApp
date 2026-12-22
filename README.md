@@ -34,6 +34,9 @@ Sie läuft als installierbare Web-App (PWA) auf Android, iPhone, Tablet und PC.
 * **Heute-Knopf mit Zeitbudget:** Du stellst Minuten pro Tag ein. Ein Knopf startet erst die Wiederholungen (gedeckelt, Rückstand verteilt sich), dann so viele neue Wörter, wie auf Dauer hineinpassen. Wörter wie 你 und 你们 kommen nicht am selben Tag dran, die Fälligkeiten werden gleichmäßig über die Tage verteilt.
 * **Stille Bewertung:** Bei Auswahlaufgaben zählt die Antwortzeit mit. Deutlich schneller als sonst richtig heißt „leicht“, deutlich langsamer „schwer“, ohne Bewertungsknöpfe.
 * **Hilfe für hartnäckige Wörter:** Ab dem zweiten Vergessen kommen Merkhilfe und Beispielsatz, ab dem dritten das Wort, mit dem man es vertauscht, ab dem vierten eine eigene Eselsbrücke.
+* **Pinyin verdeckt in Fragen**: Man liest erst das Zeichen, ein Tipp auf „Pinyin zeigen“ deckt die Lautschrift auf. Wer aufdeckt, bekommt das Wort etwas früher wieder.
+* **Bedeutung im Satz**: Ältere Wörter werden jedes zweite Mal nach ihrer Bedeutung gefragt, möglichst in einem Satz aus bekannten Wörtern und reihum in einem anderen
+* **Lücken zwischen Wörtern** in chinesischen Sätzen, auf HSK 1 deutlich und mit jeder Stufe kleiner (abschaltbar)
 * **Abend/Morgen-Plan**: neue Wörter kommen am nächsten Morgen zum ersten Mal wieder; was du abends gelernt hast, steht dann als kurze Auffrischung auf der Startseite
 * **Erst raten**: bei passenden neuen Wörtern erschließt du die Bedeutung aus den Teilen, bevor die Auflösung kommt
 * **Töne zeichnen**: beim Pinyin-Tippen und in Ton-Übungen wischst du den Tonverlauf (waagerecht, hoch, runter-hoch, runter, kurzer Tipp = neutral); Zahlen wie ni3hao3 gehen weiterhin
