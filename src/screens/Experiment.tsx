@@ -1,6 +1,6 @@
 import { Header, Icon, ProgressBar } from '../components/common';
 import { CHECK_DAYS, METHODS, MIN_WORDS, checkWords, experimentStats, newSeed, verdict, type ArmStats, type Verdict } from '../lib/experiment';
-import { navigate } from '../lib/router';
+import { back, navigate } from '../lib/router';
 import { updateSettings, useAppState, useSettings } from '../lib/store';
 
 const VERDICT: Record<Exclude<Verdict, 'wait'>, string> = {
@@ -29,7 +29,7 @@ export function ExperimentScreen() {
   const enabled = { guess: settings.guessFirst, say: settings.sayAloud };
   return (
     <div className="screen">
-      <Header title="Was wirkt bei dir?" onBack={() => navigate('/practice')} />
+      <Header title="Was wirkt bei dir?" onBack={() => back('/settings')} />
       <div className="card">
         <p>
           Die App führt neue Wörter zufällig <strong>mit oder ohne</strong> eine Methode ein. Nach {CHECK_DAYS} Tagen fragt sie jedes Wort einmal ab. Ein Wort „sitzt“, wenn du es dann weißt und es in der Zwischenzeit nie vergessen hast.

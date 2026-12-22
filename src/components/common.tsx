@@ -142,6 +142,7 @@ export function hideWordPopover() {
 export function WordPopover() {
   const [, force] = useState(0);
   const favorites = useAppState((s) => s.favorites);
+  const settings = useSettings();
   useEffect(() => {
     const l = () => force((n) => n + 1);
     popListeners.add(l);
@@ -175,7 +176,7 @@ export function WordPopover() {
                 <Icon name="star" size={20} />
               </button>
             )}
-            <AudioButton text={info.h} size="sm" autoplay />
+            <AudioButton text={info.h} size="sm" autoplay={settings.autoplay} />
           </span>
         </div>
         <Pinyin p={info.p} />

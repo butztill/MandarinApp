@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { LEVELS, UNITS, WORDS, EXAMPLES, sentenceText } from '../data';
-import { useAppState } from '../lib/store';
+import { useAppState, useSettings } from '../lib/store';
 import { dueWords, learnedWords, weakWords, gradeCard, settleWord, type Grade } from '../lib/srs';
 import { navigate } from '../lib/router';
 import { Icon, Header, AudioButton, Pinyin, ProgressBar, ChineseText } from '../components/common';
 import { TopStats } from './Learn';
 import { shuffle } from '../lib/exercises';
-import { addXp, getState } from '../lib/store';
+import { addXp } from '../lib/store';
 import { evaluateAchievements } from '../lib/achievements';
 import { playSound } from '../lib/sound';
 
@@ -20,11 +20,13 @@ const MODES = [
   { id: 'measure', icon: 'cards', title: 'Zählwörter', desc: '一本书, 一只猫 …' },
 ];
 
+/** Bleibt offen, wenn man nach einer Übung zurückkommt */
+let modesOpen = false;
+
 export function PracticeScreen() {
   useAppState((s) => s.srs);
   const favorites = useAppState((s) => s.favorites);
   const mistakes = useAppState((s) => s.mistakes);
-  const exams = useAppState((s) => s.exams);
   const favCount = Object.keys(favorites).length;
   const mistakeCount = Object.keys(mistakes).length;
   const [source, setSource] = useState<string>('learned');
@@ -53,7 +55,7 @@ export function PracticeScreen() {
           <button className="btn btn-primary" disabled={!due.length} onClick={() => navigate('/learn/review')}>
             <Icon name="refresh" size={18} /> Wiederholen
           </button>
-          <button className="btn" disabled={!learned.length} onClick={() => navigate('/flashcards/due')}>
+          <button className="btn" disabled={!learned.length} onClick={() => navigate('/flashcards')}>
             <Icon name="cards" size={18} /> Karteikarten
           </button>
         </div>
@@ -84,7 +86,14 @@ export function PracticeScreen() {
         </button>
       </div>
 
-      <h3 className="section-title">Nach Fertigkeit üben</h3>
+      <details className="fold" open={modesOpen} onToggle={(e) => (modesOpen = e.currentTarget.open)}>
+      <summary>
+        <span>
+          <strong>Nach Fertigkeit üben</strong>
+          <span className="small muted block">Hören, Satzbau, Töne, Schreiben, Pinyin, Sprechen, Zählwörter</span>
+        </span>
+        <Icon name="chev" size={18} />
+      </summary>
       <div className="seg seg-wide">
         <button className={source === 'learned' ? 'on' : ''} onClick={() => setSource('learned')}>
           Gelernt ({learned.length})
@@ -111,14 +120,8 @@ export function PracticeScreen() {
             <span className="small muted">{m.desc}</span>
           </button>
         ))}
-        <button className="mode card" disabled={sourceWords.length < 4} onClick={() => navigate(`/flashcards/${source}`)}>
-          <span className="mode-icon">
-            <Icon name="cards" size={26} />
-          </span>
-          <span className="mode-title">Karteikarten</span>
-          <span className="small muted">Klassisch aufdecken & bewerten</span>
-        </button>
       </div>
+      </details>
 
       <h3 className="section-title">Grundlagen verstehen</h3>
       <div className="list-group card">
@@ -138,7 +141,7 @@ export function PracticeScreen() {
         ))}
       </div>
 
-      <h3 className="section-title">Herausforderungen</h3>
+      <h3 className="section-title">Zu zweit</h3>
       <div className="list-group card">
         <button className="list-row" onClick={() => navigate('/duel')}>
           <span className="list-row-icon">⚡</span>
@@ -148,49 +151,20 @@ export function PracticeScreen() {
           </span>
           <Icon name="chev" size={18} />
         </button>
-        <button className="list-row" onClick={() => navigate('/experiment')}>
-          <span className="list-row-icon">🔬</span>
-          <span className="list-row-text">
-            <strong>Was wirkt bei dir?</strong>
-            <span className="small muted block">Lernmethoden im 30-Tage-Vergleich</span>
-          </span>
-          <Icon name="chev" size={18} />
-        </button>
-      </div>
-      <div className="exam-block">
-        <div className="small muted">
-          <strong className="ink">HSK-Prüfung simulieren:</strong> Hören, Lesen und Schreiben mit Zeitmessung, bestanden ab 60 %.
-        </div>
-        <div className="exam-grid">
-          {LEVELS.map((l) => {
-            const e = exams[String(l.level)];
-            return (
-              <button key={l.level} className="card exam-card" style={{ ['--lc' as string]: l.color }} onClick={() => navigate(`/exam/${l.level}`)}>
-                <span className="exam-level">{l.title}</span>
-                <span className="small">{e ? `${Math.round(e.best * 100)} %${e.passed ? ' · Urkunde 🎓' : ''}` : 'Starten'}</span>
-              </button>
-            );
-          })}
-        </div>
       </div>
     </div>
   );
 }
 
 // ---------- Karteikarten (selbst bewerten) ----------
-export function FlashcardsScreen({ source }: { source: string }) {
+export function FlashcardsScreen() {
   const srs = useAppState((s) => s.srs);
+  const settings = useSettings();
   const cards = useMemo(() => {
-    let ids: string[];
-    if (source === 'due') {
-      ids = dueWords();
-      if (!ids.length) ids = shuffle(learnedWords()).slice(0, 20);
-    } else if (source === 'learned') ids = shuffle(learnedWords());
-    else if (source === 'fav') ids = shuffle(Object.keys(getState().favorites).filter((w) => WORDS[w]));
-    else ids = shuffle(UNITS.filter((u) => u.level === Number(source)).flatMap((u) => u.words));
-    return ids.slice(0, 20);
+    const due = dueWords();
+    return (due.length ? due : shuffle(learnedWords())).slice(0, 20);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source]);
+  }, []);
   // Nicht gewusste Karten kommen wieder, bis sie einmal sitzen
   const [again, setAgain] = useState<string[]>([]);
   const deck = [...cards, ...again];
@@ -261,7 +235,7 @@ export function FlashcardsScreen({ source }: { source: string }) {
             <div className="fc-front">
               <span className="hz fc-hz" lang="zh-CN">{w.h}</span>
               {flipped && <Pinyin p={w.p} className="fc-py" />}
-              <AudioButton text={w.h} size="lg" autoplay={flipped || dir === 'zh'} />
+              <AudioButton text={w.h} size="lg" autoplay={settings.autoplay && (flipped || dir === 'zh')} />
             </div>
           ) : (
             <div className="fc-front">

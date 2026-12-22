@@ -31,7 +31,6 @@ export interface SrsCard {
 }
 
 export interface Settings {
-  dailyGoal: number;
   voiceURI: string;
   rate: number;
   showPinyin: boolean;
@@ -87,8 +86,11 @@ export interface AppState {
   lessons: Record<string, LessonRecord>;
   srs: Record<string, SrsCard>;
   xp: number;
+  /** XP je Tag */
   daily: Record<string, number>;
-  streak: { current: number; best: number; lastDay: string; freezes: number };
+  /** gelernte Sekunden je Tag, für das Tagesziel in Minuten */
+  dailySec?: Record<string, number>;
+  streak: { current: number; best: number; lastDay: string };
   achievements: Record<string, number>;
   stats: { answers: number; correct: number; seconds: number; sessions: number };
   readDialogues: Record<string, number>;
@@ -97,7 +99,6 @@ export interface AppState {
   favorites: Record<string, number>;
   mistakes: Record<string, MistakeEntry>;
   exams: Record<string, { best: number; last: number; date: number; passed: boolean; /** erstmals bestanden (für die Urkunde) */ passedAt?: number }>;
-  today: { day: string; review: boolean; lesson: boolean; story: boolean };
   /** bereits gezeigte Erklärkarten */
   seenTips: Record<string, number>;
   /** Namen/Glossarwörter, die schon auf einer „Neu im Satz“-Karte erklärt wurden */
@@ -140,7 +141,6 @@ export interface MistakeEntry {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  dailyGoal: 30,
   voiceURI: '',
   rate: 0.85,
   showPinyin: true,
@@ -180,7 +180,7 @@ function fresh(): AppState {
     srs: {},
     xp: 0,
     daily: {},
-    streak: { current: 0, best: 0, lastDay: '', freezes: 0 },
+    streak: { current: 0, best: 0, lastDay: '' },
     achievements: {},
     stats: { answers: 0, correct: 0, seconds: 0, sessions: 0 },
     readDialogues: {},
@@ -189,7 +189,6 @@ function fresh(): AppState {
     favorites: {},
     mistakes: {},
     exams: {},
-    today: { day: '', review: false, lesson: false, story: false },
     seenTips: {},
     listenPausedUntil: 0,
     migrations: { pinyinFix1: true, peekTimes1: true },
@@ -332,6 +331,9 @@ export function addXp(amount: number, seconds: number, answers: number, correct:
   setState((s) => {
     const today = dayKey();
     const daily = { ...s.daily, [today]: (s.daily[today] || 0) + amount };
+    // Blieb die App zwischendurch offen liegen, zählt nicht die ganze Zeit
+    const learned = Math.min(seconds, 60 + answers * 60);
+    const dailySec = { ...s.dailySec, [today]: (s.dailySec?.[today] || 0) + learned };
     let streak = s.streak;
     if (s.streak.lastDay !== today) {
       const gap = s.streak.lastDay ? daysBetween(s.streak.lastDay, today) : 99;
@@ -342,6 +344,7 @@ export function addXp(amount: number, seconds: number, answers: number, correct:
       ...s,
       xp: s.xp + amount,
       daily,
+      dailySec,
       streak,
       stats: {
         answers: s.stats.answers + answers,
@@ -369,16 +372,6 @@ export function markLesson(id: string, stars: number) {
 /** Station gespielt, aber nicht geschafft: zählt als Versuch, nicht als erledigt */
 export function markTried(id: string) {
   setState((s) => (s.lessons[id] ? s : { ...s, lessons: { ...s.lessons, [id]: { done: false, best: 0, count: 1, last: Date.now() } } }));
-}
-
-// ---------- Tagesplan ----------
-export function markToday(kind: 'review' | 'lesson' | 'story') {
-  setState((s) => {
-    const day = dayKey();
-    const t = s.today?.day === day ? s.today : { day, review: false, lesson: false, story: false };
-    if (t[kind]) return s;
-    return { ...s, today: { ...t, [kind]: true } };
-  });
 }
 
 // ---------- Merkliste ----------

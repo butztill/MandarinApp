@@ -1,0 +1,814 @@
+/* ============================================================
+   Look: Jade, Knochen, Zinnober, Tusche
+   Alles Plastische ist entweder ein fertiges Bild (src/assets/look)
+   oder ein fester Schatten. Keine Dauer-Animationen, kein
+   backdrop-filter, kein filter: das kostet beim Scrollen Akku.
+   Licht kommt immer von oben links.
+   ============================================================ */
+@font-face {
+  font-family: 'Tile';
+  src: url('./assets/look/tile.woff2') format('woff2');
+  font-display: block;
+}
+
+:root {
+  --bg: #f1f6f3;
+  --surface: #ffffff;
+  --surface-2: #e6eeea;
+  --ink: #111714;
+  --muted: #5a6860;
+  --line: #dde7e1;
+  --line-strong: #c3d1c9;
+  --accent: #c22f1c;
+  --accent-soft: #f8e4df;
+  --ok: #0e7a4c;
+  --ok-soft: #dcf1e5;
+  --bad: #c22f1c;
+  --bad-soft: #f8e4df;
+  --radius: 20px;
+  --shadow: 0 1px 1px rgba(16, 50, 34, 0.05), 0 10px 24px -14px rgba(16, 50, 34, 0.22);
+
+  /* Material */
+  --tusche: linear-gradient(#2a312d, #0e1310 55%, #0a0e0c);
+  --tusche-ink: #f4f7f5;
+  --bone: linear-gradient(160deg, #fffefa, #f6f2e6 60%, #ece6d5);
+  --bone-ink: #15201a;
+  --bone-edge: #cfc7b1;
+  --jade-edge: #14734c;
+  --jade-deep: #0a4a30;
+  --cast: rgba(16, 50, 34, 0.3);
+  --jade-rod: linear-gradient(#7fd3a5, #1f9360 45%, #0c6a43);
+  --groove: #dbe6e0;
+  --groove-shade: rgba(16, 50, 34, 0.24);
+  --halo: rgba(38, 190, 122, 0.26);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0a100d;
+    --surface: #141c18;
+    --surface-2: #1d2722;
+    --ink: #eaf1ed;
+    --muted: #93a39a;
+    --line: #223029;
+    --line-strong: #36473e;
+    --accent: #f0654e;
+    --accent-soft: #3a1a14;
+    --ok: #4fcf93;
+    --ok-soft: #10291d;
+    --bad: #f0654e;
+    --bad-soft: #331712;
+    --shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 12px 24px -14px #000;
+    --tusche: linear-gradient(#fffdf6, #efe9d9 55%, #ddd5c0);
+    --tusche-ink: #111714;
+    --bone: linear-gradient(160deg, #26322c, #1b2520 60%, #161f1a);
+    --bone-ink: #eaf1ed;
+    --bone-edge: #0f1613;
+    --jade-edge: #14734c;
+    --jade-deep: #073421;
+    --cast: rgba(0, 0, 0, 0.7);
+    --groove: #0c1310;
+    --groove-shade: rgba(0, 0, 0, 0.7);
+    --halo: rgba(30, 160, 100, 0.2);
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #0a100d;
+  --surface: #141c18;
+  --surface-2: #1d2722;
+  --ink: #eaf1ed;
+  --muted: #93a39a;
+  --line: #223029;
+  --line-strong: #36473e;
+  --accent: #f0654e;
+  --accent-soft: #3a1a14;
+  --ok: #4fcf93;
+  --ok-soft: #10291d;
+  --bad: #f0654e;
+  --bad-soft: #331712;
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 12px 24px -14px #000;
+  --tusche: linear-gradient(#fffdf6, #efe9d9 55%, #ddd5c0);
+  --tusche-ink: #111714;
+  --bone: linear-gradient(160deg, #26322c, #1b2520 60%, #161f1a);
+  --bone-ink: #eaf1ed;
+  --bone-edge: #0f1613;
+  --jade-edge: #14734c;
+  --jade-deep: #073421;
+  --cast: rgba(0, 0, 0, 0.7);
+  --groove: #0c1310;
+  --groove-shade: rgba(0, 0, 0, 0.7);
+  --halo: rgba(30, 160, 100, 0.2);
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.015em;
+}
+
+/* ---------- Knöpfe: Tusche-Pille ---------- */
+.btn {
+  min-height: 48px;
+  padding: 11px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow);
+}
+.btn:active:not(:disabled) {
+  border: 0;
+  margin-bottom: 0;
+  transform: translateY(1px) scale(0.985);
+}
+.btn-sm {
+  min-height: 38px;
+  padding: 7px 14px;
+}
+.btn-round {
+  min-height: 0;
+  padding: 0;
+}
+.btn-primary,
+.btn-danger,
+.session-foot.ok .btn-primary {
+  background: var(--tusche);
+  color: var(--tusche-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 20px -10px var(--cast);
+}
+.btn.auto-next::after {
+  background: var(--jade-rod);
+}
+
+/* ---------- Leisten ---------- */
+.tabbar {
+  background: var(--surface);
+  border-top-color: var(--line);
+}
+.tab.on {
+  color: var(--ink);
+}
+.tab.on svg {
+  color: var(--accent);
+}
+.stat-pill {
+  background: none;
+  border: 0;
+  padding: 6px 4px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.stat-pill svg {
+  color: var(--muted);
+}
+.stat-pill.flame-on,
+.stat-pill.flame-on svg {
+  color: var(--accent);
+}
+.top-stats {
+  gap: 10px;
+}
+.progress {
+  height: 12px;
+  background: var(--groove);
+  box-shadow: inset 0 1px 3px var(--groove-shade), 0 1px 0 color-mix(in srgb, var(--surface) 80%, transparent);
+}
+.progress-fill {
+  background: var(--jade-rod);
+  box-shadow: 0 1px 2px var(--groove-shade);
+}
+
+/* ---------- Startseite ---------- */
+.brand-mark {
+  font-family: 'Tile', var(--hz-font);
+  width: 40px;
+  height: 40px;
+  font-size: 24px;
+  border-radius: 9px;
+  color: #fff6ee;
+  background: linear-gradient(160deg, #d8452f, #ab2412);
+  box-shadow: inset 0 0 0 2px #ab2412, inset 0 0 0 3px rgba(255, 246, 238, 0.7), 0 2px 5px -1px rgba(120, 20, 8, 0.5);
+}
+.screen.home {
+  padding-top: 0;
+}
+.stage {
+  position: relative;
+  /* über die volle Fensterbreite, auch wenn der Kurs darunter schmal bleibt */
+  margin: 0 calc(50% - 50vw);
+  min-height: min(calc(100dvh - var(--tabbar-h) - env(safe-area-inset-bottom)), 860px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  background: radial-gradient(60% 34% at 100% 62%, var(--halo), transparent), radial-gradient(46% 30% at 0% 74%, var(--halo), transparent);
+}
+.stage .home-head {
+  width: 100%;
+  max-width: 640px;
+  flex-wrap: nowrap;
+  padding: calc(env(safe-area-inset-top) + 12px) 16px 0;
+}
+.still {
+  position: relative;
+  width: 340px;
+  height: 330px;
+  margin: auto 0;
+  flex-shrink: 0;
+}
+.obj {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+.obj-brush {
+  height: 204px;
+  right: -26px;
+  top: -14px;
+  z-index: 1;
+}
+.obj-tile {
+  width: 104px;
+  left: 4px;
+  top: 178px;
+}
+.obj-seal {
+  width: 128px;
+  right: 6px;
+  top: 196px;
+}
+.no-orb .obj-tile {
+  width: 150px;
+  left: 20px;
+  top: 60px;
+}
+.no-orb .obj-seal {
+  width: 170px;
+  right: 20px;
+  top: 150px;
+}
+.orb-wrap {
+  position: absolute;
+  left: 50%;
+  top: 26px;
+  transform: translateX(-50%);
+  width: 236px;
+}
+.orb {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #0b2b22, #04110d);
+  box-shadow: 0 26px 34px -18px var(--cast), 0 6px 14px -4px var(--cast);
+}
+.orb .sky-canvas {
+  border-radius: 50%;
+}
+.orb-glass {
+  position: absolute;
+  inset: -0.5%;
+  width: 101%;
+  height: 101%;
+  pointer-events: none;
+}
+.orb-caption {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 32px);
+  transform: translateX(-50%);
+  min-height: 32px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.stage-text {
+  max-width: 420px;
+  padding: 0 24px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.stage-text h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.6rem, 7.4vw, 2rem);
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.stage-text p {
+  margin: 0;
+  color: var(--muted);
+  text-wrap: balance;
+}
+.jade {
+  position: relative;
+  width: 100%;
+  height: 236px;
+  margin-top: 6px;
+  flex-shrink: 0;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 0 24px 54px;
+}
+.jade img {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: max(100%, 560px);
+  max-width: none;
+  transform: translateX(-50%);
+}
+.stage-go {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  min-height: 58px;
+  font-size: 1.05rem;
+}
+/* Auf dem Jade bleibt der Knopf in beiden Farbschemata schwarz */
+.stage-go.btn-primary {
+  background: linear-gradient(#2a312d, #0e1310 55%, #0a0e0c);
+  color: #f4f7f5;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 3px rgba(0, 0, 0, 0.4), 0 14px 22px -8px rgba(0, 30, 18, 0.75);
+}
+@media (max-height: 740px) {
+  .still {
+    zoom: 0.8;
+  }
+  .jade {
+    height: 196px;
+  }
+}
+
+@media (max-height: 680px) {
+  .still {
+    zoom: 0.68;
+  }
+  .stage-text h1 {
+    font-size: 1.5rem;
+  }
+  .jade {
+    height: 158px;
+    padding-bottom: 46px;
+  }
+}
+
+/* Der Kurs liegt als Blatt über dem Jade, so endet die Fläche nicht mit einer harten Kante */
+.course {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: -42px calc(50% - 50vw) 0;
+  padding: 22px max(16px, calc(50vw - 304px)) 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--bg);
+  box-shadow: 0 -10px 22px -8px rgba(0, 30, 18, 0.45);
+}
+
+/* ---------- Mahjong-Steine im Kurs ---------- */
+.mj {
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  height: 58px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Tile', var(--hz-font);
+  font-size: 30px;
+  line-height: 1;
+  color: #b3261a;
+  background: linear-gradient(160deg, #fffefa, #f6f2e6 60%, #ebe4d2);
+  text-shadow: 0 1px 0 #fff;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 2px rgba(120, 105, 70, 0.25), 0 3px 0 #cfc7b1, 0 7px 0 var(--jade-edge), 0 8px 0 var(--jade-deep), 0 14px 12px -5px var(--cast);
+}
+.mj-done {
+  color: #17211c;
+}
+.mj-locked {
+  background: linear-gradient(160deg, #3fa878, #14734c 55%, #0c5a3a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 4px rgba(0, 40, 24, 0.4), 0 3px 0 var(--jade-deep), 0 7px 0 #d8d0bb, 0 8px 0 #b3aa92, 0 14px 12px -5px var(--cast);
+}
+.mj-check {
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: var(--jade-rod);
+  box-shadow: 0 1px 3px rgba(0, 40, 24, 0.5);
+}
+.next-row,
+.unit-node {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  text-align: left;
+}
+.next-row {
+  padding: 16px 16px 16px 18px;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.next-row .unit-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.next-row > svg {
+  color: var(--muted);
+}
+.unit-node,
+.unit-node.right,
+.unit-node.complete {
+  width: 100%;
+  align-self: stretch;
+  padding: 10px 4px;
+  background: none;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: none;
+}
+.unit-node.locked {
+  opacity: 1;
+}
+.unit-node.locked .unit-title {
+  color: var(--muted);
+}
+.unit-node .unit-text {
+  flex: 1;
+}
+.unit-node .progress {
+  flex: none;
+  height: 8px;
+  margin-top: 6px;
+  max-width: 180px;
+}
+.unit-title {
+  font-weight: 650;
+}
+.level-head,
+.level.closed .level-head {
+  padding: 14px 4px;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.level-head h2,
+.level.closed .level-head h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.level-head .muted {
+  color: var(--muted);
+}
+.level-count {
+  background: none;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ---------- Übungen: Antworten sind Steine ---------- */
+/* Leuchten über das ganze Fenster, nicht nur über die Spalte */
+.session {
+  isolation: isolate;
+}
+.session::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(max(420px, 38vw) max(260px, 42vh) at 100% 0, var(--halo), transparent);
+}
+.session-foot {
+  /* Farbe bis an beide Fensterränder */
+  box-shadow: 0 0 0 100vmax var(--foot, var(--bg));
+  clip-path: inset(0 -100vmax);
+}
+.session-foot.ok {
+  --foot: var(--ok-soft);
+}
+.session-foot.bad {
+  --foot: var(--bad-soft);
+}
+.ex-title {
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+.ex-kicker {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.options {
+  gap: 22px 14px;
+  padding-bottom: 14px;
+}
+.option,
+.option.selected,
+.option.correct,
+.option.wrong {
+  --edge: var(--bone-edge);
+  --back: var(--jade-edge);
+  --back-2: var(--jade-deep);
+  min-height: 58px;
+  border: 0;
+  border-radius: 15px;
+  color: var(--bone-ink);
+  background: var(--bone);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, var(--shine, 1)), inset 0 0 0 1px var(--rim, transparent), 0 3px 0 var(--edge), 0 8px 0 var(--back), 0 9px 0 var(--back-2), 0 18px 16px -8px var(--cast);
+  transition: transform 0.08s;
+}
+.options-grid .option {
+  min-height: 96px;
+}
+.option:active:not(:disabled) {
+  transform: translateY(4px);
+}
+.option .opt-num {
+  border: 0;
+  color: color-mix(in srgb, var(--bone-ink) 55%, transparent);
+}
+.option.selected {
+  --rim: var(--ink);
+  transform: translateY(4px);
+}
+.option.correct {
+  --rim: var(--ok);
+  background: var(--ok-soft);
+}
+.option.wrong {
+  --rim: var(--bad);
+  --edge: #d99a8d;
+  --back: #b3301d;
+  --back-2: #74190c;
+  background: var(--bad-soft);
+}
+.option.dim {
+  opacity: 0.45;
+}
+:root[data-theme='dark'] .option {
+  --shine: 0.12;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .option {
+    --shine: 0.12;
+  }
+}
+.audio-btn {
+  color: var(--ink);
+  background: linear-gradient(160deg, var(--surface), var(--surface-2));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 0 1px var(--line), 0 5px 9px -4px var(--cast);
+}
+.audio-xl {
+  border-radius: 50%;
+  color: #fff;
+  background: radial-gradient(circle at 34% 24%, #8fdcb2, #1f9360 46%, #0a5f3b);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), inset 0 -5px 10px rgba(0, 50, 28, 0.45), 0 16px 20px -10px var(--cast);
+}
+
+/* ---------- Extra-Stationen: Bronzemünzen statt Steine ---------- */
+.station {
+  align-self: stretch;
+  width: 100%;
+  gap: 18px;
+  padding: 6px 4px;
+  background: none;
+  border: 0;
+}
+.station.locked {
+  opacity: 1;
+  color: var(--muted);
+}
+.station-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #4a3208;
+  background: radial-gradient(circle at 34% 26%, #fbe7ad, #d3a548 48%, #94681e);
+  box-shadow: inset 0 0 0 3px rgba(255, 238, 190, 0.45), inset 0 0 0 4px rgba(90, 58, 10, 0.35), 0 3px 0 #74500f, 0 10px 12px -5px var(--cast);
+}
+.station.locked .station-icon {
+  color: var(--muted);
+  background: linear-gradient(160deg, var(--surface), var(--surface-2));
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 3px 0 var(--line-strong);
+}
+.station > svg {
+  color: var(--muted);
+}
+
+/* ============================================================
+   Desktop
+   ============================================================ */
+.main {
+  overflow-x: clip;
+}
+@media (min-width: 1000px) {
+  .app {
+    --tabbar-h: 0px;
+    --side: 212px;
+    padding-left: var(--side);
+  }
+  .main {
+    padding-bottom: 0;
+  }
+  .tabbar {
+    top: 0;
+    right: auto;
+    left: 0;
+    transform: none;
+    width: var(--side);
+    height: 100dvh;
+    padding: 22px 14px;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 4px;
+    border: 0;
+    border-right: 1px solid var(--line);
+    border-radius: 0;
+  }
+  .tabbar::before {
+    content: '汉';
+    font-family: 'Tile', var(--hz-font);
+    width: 48px;
+    height: 48px;
+    margin: 0 0 22px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 29px;
+    border-radius: 11px;
+    color: #fff6ee;
+    background: linear-gradient(160deg, #d8452f, #ab2412);
+    box-shadow: inset 0 0 0 2px #ab2412, inset 0 0 0 3px rgba(255, 246, 238, 0.7), 0 2px 5px -1px rgba(120, 20, 8, 0.5);
+  }
+  .tab {
+    flex: none;
+    width: 100%;
+    max-width: none;
+    min-height: 48px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 0 14px;
+    border-radius: 14px;
+    font-size: 1rem;
+  }
+  .tab:hover {
+    color: var(--ink);
+  }
+  .tab.on {
+    background: var(--surface-2);
+    box-shadow: inset 0 1px 3px var(--groove-shade);
+  }
+  .screen {
+    max-width: 860px;
+    padding: 28px 32px 40px;
+  }
+
+  /* Links steht die Bühne, rechts scrollt der Kurs */
+  .screen.home {
+    max-width: none;
+    padding: 0 0 0 16px;
+    display: grid;
+    grid-template-columns: minmax(340px, 1fr) minmax(400px, 1.15fr);
+    gap: 0;
+    align-items: start;
+  }
+  .stage {
+    position: sticky;
+    top: 16px;
+    margin: 16px 0;
+    height: calc(100dvh - 32px);
+    min-height: 0;
+    border-radius: 28px;
+    background-color: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .stage .home-head {
+    justify-content: center;
+    padding-top: 18px;
+  }
+  .stage .brand-mark {
+    display: none;
+  }
+  .still {
+    zoom: clamp(0.62, calc((100dvh - 440px) / 380px), 1.4);
+  }
+  .stage-text {
+    max-width: 480px;
+  }
+  .stage-text h1 {
+    font-size: clamp(1.6rem, 2.5vw, 2.5rem);
+  }
+  .jade {
+    height: clamp(150px, 27dvh, 300px);
+    padding-bottom: 34px;
+  }
+  .jade img {
+    width: max(100%, 760px);
+  }
+  .course {
+    margin: 0 auto;
+    width: 100%;
+    max-width: 980px;
+    padding: 24px 36px 40px;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .path,
+  .items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px 24px;
+    align-items: center;
+  }
+  .unit-node,
+  .station,
+  .next-row,
+  .level-head {
+    transition: background 0.12s;
+  }
+  .unit-node:hover,
+  .station:not(:disabled):hover {
+    background: var(--surface-2);
+  }
+
+  /* Übungen: größer und mittig */
+  .session {
+    max-width: 820px;
+  }
+  .session-top {
+    padding: 24px 16px 8px;
+  }
+  .session-body {
+    justify-content: center;
+    padding-bottom: 40px;
+  }
+  .session-body > .ex {
+    flex: none;
+    gap: 24px;
+  }
+  .ex-title {
+    font-size: 2rem;
+    text-align: center;
+  }
+  .prompt-hz {
+    font-size: 5rem;
+  }
+  .prompt-de {
+    font-size: 1.5rem;
+  }
+  .options {
+    gap: 26px 20px;
+  }
+  .options-grid .option {
+    min-height: 128px;
+  }
+  .options-text .option {
+    min-height: 66px;
+    padding: 12px 20px;
+    font-size: 1.1rem;
+  }
+  .opt-hz {
+    font-size: 2.4rem;
+  }
+  .opt-py {
+    font-size: 1rem;
+  }
+  .option:hover:not(:disabled):not(.selected) {
+    transform: translateY(2px);
+  }
+  .session-foot {
+    padding: 20px 16px 28px;
+  }
+  .session-foot > .btn-block {
+    align-self: center;
+    max-width: 380px;
+    min-height: 56px;
+  }
+}

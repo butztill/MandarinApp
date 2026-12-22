@@ -1,5 +1,5 @@
 import { LEVELS, UNITS, BAUSTEIN_GROUPS, getUnitIndex, missionOf, type Unit } from '../data';
-import { getState, setState, type AppState } from './store';
+import { setState, type AppState } from './store';
 import { markKnown } from './srs';
 
 export type ItemKind = 'basics' | 'bausteine' | 'lesson' | 'grammar' | 'dialogue' | 'mission' | 'test' | 'blitz' | 'exam';
@@ -21,11 +21,19 @@ export function unitItems(u: Unit): UnitItem[] {
   const items: UnitItem[] = [];
   // Ganz am Anfang: Grundwissen zu Pinyin und Tönen
   if (u.id === 'h1u1') items.push({ id: 'h1u1-basics', kind: 'basics', label: 'Grundlagen: Pinyin & Töne', index: 0 });
-  // Zeichen-Bausteine: je eine kurze Lektion am Anfang der ersten HSK-1-Einheiten
+  // Zeichen-Bausteine: je eine kurze Lektion in den ersten HSK-1-Einheiten
   const bg = UNITS.filter((x) => x.level === 1).indexOf(u);
-  if (bg >= 0 && bg < BAUSTEIN_GROUPS.length)
-    items.push({ id: `${u.id}-bausteine`, kind: 'bausteine', label: `Zeichen-Bausteine ${bg + 1}`, index: items.length });
-  u.lessons.forEach((l, i) => items.push({ id: l.id, kind: 'lesson', label: `Lektion ${i + 1}`, index: items.length }));
+  const addBausteine = () => {
+    if (bg >= 0 && bg < BAUSTEIN_GROUPS.length)
+      items.push({ id: `${u.id}-bausteine`, kind: 'bausteine', label: `Zeichen-Bausteine ${bg + 1}`, index: items.length });
+  };
+  // Ganz am Anfang kommen erst die ersten Wörter, dann die Bausteine
+  const afterFirst = u.id === 'h1u1';
+  if (!afterFirst) addBausteine();
+  u.lessons.forEach((l, i) => {
+    items.push({ id: l.id, kind: 'lesson', label: `Lektion ${i + 1}`, index: items.length });
+    if (afterFirst && i === 0) addBausteine();
+  });
   if (u.grammar.length) items.push({ id: `${u.id}-grammar`, kind: 'grammar', label: 'Grammatik', index: items.length });
   if (u.dialogues.length) items.push({ id: `${u.id}-dialogue`, kind: 'dialogue', label: 'Dialog', index: items.length });
   const mission = missionOf(u.id);
@@ -62,6 +70,7 @@ export function unitUnlocked(s: AppState, u: Unit) {
 
 export function itemUnlocked(s: AppState, u: Unit, item: UnitItem) {
   if (s.settings.unlockAll) return true;
+  if (item.kind === 'exam') return true; // Prüfung darf man wie den Test jederzeit versuchen
   if (!unitUnlocked(s, u)) return false;
   if (item.kind === 'test') return true; // Test darf man jederzeit versuchen („Abkürzung“)
   if (item.index === 0) return true;
@@ -132,8 +141,4 @@ export function wordsLearnedByLevel(s: AppState) {
 
 export function levelComplete(s: AppState, level: number) {
   return UNITS.filter((u) => u.level === level).every((u) => unitComplete(s, u));
-}
-
-export function getProgressState() {
-  return getState();
 }

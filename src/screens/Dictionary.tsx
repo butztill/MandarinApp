@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { LEVELS, WORD_LIST, WORDS, EXAMPLES, getUnit, levelOf, sentenceText, type Word } from '../data';
-import { useAppState, setState, toggleFavorite } from '../lib/store';
+import { useAppState, useSettings, setState, toggleFavorite } from '../lib/store';
 import { CharacterList } from './Characters';
 import { CharBreakdown } from '../components/CharBreakdown';
 import { CharParts } from '../components/CharParts';
@@ -131,6 +131,7 @@ export function WordScreen({ id }: { id: string }) {
   const w = WORDS[id];
   const card = useAppState((s) => s.srs[id]);
   const fav = useAppState((s) => !!s.favorites[id]);
+  const settings = useSettings();
   const [ci, setCi] = useState(0);
   const [quiz, setQuiz] = useState(false);
   const [quizMsg, setQuizMsg] = useState('');
@@ -158,7 +159,7 @@ export function WordScreen({ id }: { id: string }) {
         </div>
         <Pinyin p={w.p} className="word-hero-py" />
         <div className="row center gap">
-          <AudioButton text={w.h} size="lg" autoplay />
+          <AudioButton text={w.h} size="lg" autoplay={settings.autoplay} />
           <AudioButton text={w.h} slow />
         </div>
         <div className="word-hero-gloss">{w.g}</div>
@@ -172,7 +173,8 @@ export function WordScreen({ id }: { id: string }) {
           </button>
           {w.t !== w.h && <span className="tag">trad. {w.t}</span>}
           {w.cl && <span className="tag">Zählwort: <span className="hz">{w.cl.join('、')}</span></span>}
-          {[...w.h].filter((c) => CHARS[c]).map((c) => (
+          {/* Bei mehreren Zeichen führt schon die Liste „Die Zeichen einzeln“ dorthin */}
+          {[...w.h].length === 1 && [...w.h].filter((c) => CHARS[c]).map((c) => (
             <button key={c} className="tag tag-link" onClick={() => navigate(`/char/${encodeURIComponent(c)}`)}>
               Zeichen <span className="hz">{c}</span>
             </button>

@@ -5,12 +5,11 @@ import { navigate, back } from '../lib/router';
 import { Header, AudioButton, ChineseText, Icon, Rich } from '../components/common';
 import { speakSequence, stopSpeaking } from '../lib/tts';
 import { unitUnlocked } from '../lib/progress';
-import { StoryList } from './Stories';
 import { ReadableList } from './Readable';
 
 export function ReadHub() {
   const state = useAppState((s) => s);
-  const [tab, setTab] = useState<'readable' | 'stories' | 'read' | 'grammar'>('readable');
+  const [tab, setTab] = useState<'readable' | 'read' | 'grammar'>('readable');
   return (
     <div className="screen">
       <header className="home-head">
@@ -18,10 +17,7 @@ export function ReadHub() {
       </header>
       <div className="seg seg-wide">
         <button className={tab === 'readable' ? 'on' : ''} onClick={() => setTab('readable')}>
-          Lesbar
-        </button>
-        <button className={tab === 'stories' ? 'on' : ''} onClick={() => setTab('stories')}>
-          Geschichten
+          Texte
         </button>
         <button className={tab === 'read' ? 'on' : ''} onClick={() => setTab('read')}>
           Dialoge
@@ -31,7 +27,6 @@ export function ReadHub() {
         </button>
       </div>
       {tab === 'readable' && <ReadableList />}
-      {tab === 'stories' && <StoryList />}
       {(tab === 'read' || tab === 'grammar') && LEVELS.map((l) => (
         <section key={l.level}>
           <h3 className="section-title" style={{ color: l.color }}>

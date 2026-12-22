@@ -8,7 +8,7 @@ import { TextToSpeech } from '@capacitor-community/text-to-speech';
 /** Läuft die App als installierte Android-App? */
 export const isNative = Capacitor.isNativePlatform();
 
-/** Desktop-App (Electron) mit eingebauter Offline-Stimme */
+/** Desktop-App (Tauri) mit eingebauter Offline-Stimme */
 interface DesktopBridge {
   platform: string;
   tts(text: string, speed: number): Promise<{ samples: Float32Array; sampleRate: number } | null>;
@@ -245,7 +245,7 @@ type RecognitionCtor = new () => {
 };
 
 export function getRecognition(): RecognitionCtor | null {
-  // Electron hat keinen Zugang zum Google-Spracherkennungsdienst
+  // Die Web-Fenster der Desktop-App bieten keine Spracherkennung
   if (isDesktop) return null;
   const w = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor };
   return w.SpeechRecognition || w.webkitSpeechRecognition || null;

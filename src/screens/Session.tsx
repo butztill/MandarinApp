@@ -11,7 +11,7 @@ import { speak, speakSyllable, hasSyllable, onSpeaking, stopSpeaking, getRecogni
 import { playSound, vibrate } from '../lib/sound';
 import { recordCheck } from '../lib/experiment';
 import { recordAnswer, introduceWords, settleWord, confusedWith, pauseWord } from '../lib/srs';
-import { addXp, markLesson, setState, useSettings, getState, markToday, addMistake, resolveMistake, pauseListening, pauseSpeaking, markTipSeen, markGlossSeen, markCharsSeen, writtenLevel, setWrittenLevel } from '../lib/store';
+import { addXp, markLesson, setState, useSettings, getState, addMistake, resolveMistake, pauseListening, pauseSpeaking, markTipSeen, markGlossSeen, markCharsSeen, writtenLevel, setWrittenLevel } from '../lib/store';
 import { applyPlacement } from '../lib/progress';
 import { navigate } from '../lib/router';
 import { evaluateAchievements, type Achievement } from '../lib/achievements';
@@ -171,9 +171,6 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
         return { ...s, exams: { ...s.exams, [id]: { best: Math.max(prev?.best || 0, acc), last: acc, date: Date.now(), passed: (prev?.passed || false) || passed, passedAt: prev?.passedAt ?? (prev?.passed ? prev.date : passed ? Date.now() : undefined) } } };
       });
     }
-    if (['lesson', 'test', 'grammar', 'dialogue', 'placement', 'bausteine'].includes(spec.kind)) markToday('lesson');
-    else if (spec.kind === 'story') markToday('story');
-    else markToday('review');
     addXp(xp, seconds, st.answers, st.correct);
     const ach = evaluateAchievements();
     playSound('complete');
@@ -1401,12 +1398,12 @@ function McEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise,
         <div className="row center">
           {w.s.length === 1 && hasSyllable(w.s[0]) ? (
             <>
-              <SylButton syl={w.s[0]} text={w.h} size="lg" autoplay />
+              <SylButton syl={w.s[0]} text={w.h} size="lg" autoplay={settings.autoplay} />
               <SylButton syl={w.s[0]} text={w.h} slow />
             </>
           ) : (
             <>
-              <AudioButton text={w.h} size="lg" autoplay />
+              <AudioButton text={w.h} size="lg" autoplay={settings.autoplay} />
               <AudioButton text={w.h} slow />
             </>
           )}
@@ -2227,7 +2224,7 @@ function SpeakEx({ ex, finish, locked }: ExProps<Extract<Exercise, { kind: 'spea
     <div className="ex">
       <h2 className="ex-title">Sprich nach</h2>
       <div className="prompt-sentence">
-        <AudioButton text={text} autoplay />
+        <AudioButton text={text} autoplay={getState().settings.autoplay} />
         <AudioButton text={text} slow />
         <ChineseText tokens={s.tokens} pinyin={s.pinyin} size="lg" showPinyin />
       </div>
