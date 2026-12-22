@@ -1,3 +1,4 @@
+import glass from '../assets/look/glas.webp';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CHARS, WORDS, shortGloss } from '../data';
 import { useAppState } from '../lib/store';
@@ -127,11 +128,13 @@ const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(pr
 
 interface Props {
   full?: boolean;
+  /** Startseite: als Glaskugel; Antippen öffnet den großen Himmel */
+  orb?: boolean;
   /** Wörter der nächsten Lektion */
   nextWords?: string[];
 }
 
-export function MemorySky({ full = false, nextWords = [] }: Props) {
+export function MemorySky({ full = false, orb = false, nextWords = [] }: Props) {
   const srs = useAppState((s) => s.srs);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = useState(false);
@@ -263,7 +266,7 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
 
     // Kamera
     const shell = shellRadius(maxLevel);
-    const baseDist = shell * (full ? 3.4 : 2.35);
+    const baseDist = shell * (full ? 3.4 : orb ? 2.75 : 2.35);
     const cam = { yaw: 0.6, pitch: 0.28, dist: baseDist, vy: 0, vp: 0, tx: 0, ty: 0, tz: 0 };
     // Blick dorthin, wo gerade etwas passiert: neu gelernte Zeichen, sonst die Laternen der nächsten Lektion
     const focus = born.length ? born.map(([i]) => i) : sky.ghosts.length ? sky.ghosts : fresh.map(([i]) => i);
@@ -339,7 +342,8 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
       rot = rotation(cam.yaw + tilt.x, cam.pitch + tilt.y);
 
       gl.viewport(0, 0, W, H);
-      gl.clearColor(0.035, 0.04, 0.09, 1);
+      if (orb) gl.clearColor(0.02, 0.075, 0.06, 1);
+      else gl.clearColor(0.035, 0.04, 0.09, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE);
@@ -533,7 +537,8 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
       if (pointers.size === 0) dragging = false;
       if (was === 1 && e.type === 'pointerup' && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 8 && performance.now() - downAt.t < 400) {
         cam.vy = cam.vp = 0;
-        pick(e.clientX, e.clientY);
+        if (orb) navigate('/sky');
+        else pick(e.clientX, e.clientY);
       }
     };
     const onWheel = (e: WheelEvent) => {
@@ -581,10 +586,30 @@ export function MemorySky({ full = false, nextWords = [] }: Props) {
       gl.deleteProgram(lProg);
       selRef.current = -1;
     };
-  }, [sky, full]);
+  }, [sky, full, orb]);
 
-  if (failed) return null;
   const lit = sky.stars.size;
+  if (orb)
+    return (
+      <div className="orb-wrap">
+        <div className="orb">
+          {!failed && <canvas ref={canvasRef} className="sky-canvas" aria-hidden />}
+          <img className="orb-glass" src={glass} alt="" draggable={false} />
+        </div>
+        <button className="orb-caption" onClick={() => navigate('/sky')}>
+          {lit ? (
+            <>
+              {lit} {lit === 1 ? 'Zeichen leuchtet' : 'Zeichen leuchten'}
+              {sky.fading > 0 && ` · ${sky.fading} verblassen`}
+            </>
+          ) : (
+            'Hier leuchten bald deine Zeichen'
+          )}
+          <Icon name="chev" size={14} />
+        </button>
+      </div>
+    );
+  if (failed) return null;
   const closeSel = () => (canvasRef.current as unknown as { __select?: (i: number) => void })?.__select?.(-1);
   const selChar = sel ? skyLayout().chars[sel.i] : '';
   const info = selChar ? CHARS[selChar] : undefined;

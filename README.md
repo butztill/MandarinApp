@@ -173,6 +173,7 @@ Code und selbst erstellte Kursinhalte: [MIT](LICENSE). Ausgenommen sind die unte
 * HSK-Wortliste, Zählwörter und Radikale: [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT) – siehe `vendor/`
 * Englische Bedeutungen im Wörterbuch (aus dieser Liste): [CC-CEDICT](https://cc-cedict.org/wiki/) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/))
 * Strichfolgen und Zeichen im App-Symbol: [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data) / Make Me a Hanzi (Arphic Public License) – siehe `public/strokes/LICENSE-ARPHICPL.txt` (wird bei `npm run data` erzeugt)
+* Zeichen auf den Mahjong-Steinen (`src/assets/look/tile.woff2`): Teilmenge von Noto Serif SC ([SIL Open Font License 1.1](https://openfontlicense.org/)) – siehe `vendor/LICENSE-noto-serif-sc`
 * Pinyin-Hilfe beim Build: [pinyin-pro](https://github.com/zh-lx/pinyin-pro) (MIT)
 * Deutsche Übersetzungen, Sätze, Dialoge und Grammatik: für dieses Projekt erstellt
 * Stimme der Linux-App und Silben in `public/syl/`: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0), Modell „matcha-icefall-zh-baker“, trainiert auf dem Databaker-Korpus (nur nicht-kommerzielle Nutzung). Die Silben sind daraus erzeugt und per Praat/parselmouth (GPL) im Tonverlauf korrigiert, siehe `scripts/syllables/`.

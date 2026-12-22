@@ -8,6 +8,11 @@ import { checkWords } from '../lib/experiment';
 import { dueWords, eveningNow, morningWords } from '../lib/srs';
 import { todayPlan, lessonFits, lessonWordCount, type TodayPlan } from '../lib/today';
 import { MemorySky } from '../components/MemorySky';
+import { UNIT_GLYPHS } from '../lib/unitGlyphs';
+import jade from '../assets/look/jade.webp';
+import siegel from '../assets/look/siegel.webp';
+import pinsel from '../assets/look/pinsel.webp';
+import stein from '../assets/look/stein.webp';
 
 export function itemRoute(unitId: string, it: UnitItem) {
   if (it.kind === 'lesson') return `/learn/lesson/${it.id}`;
@@ -87,39 +92,45 @@ export function LearnScreen() {
   // Nur die Stufe, an der du gerade bist, ist aufgeklappt; die anderen auf Tipp
   const currentLevel = nxt?.unit.level ?? LEVELS[LEVELS.length - 1].level;
   const [openLevels, setOpenLevels] = useState<Record<number, boolean>>({});
+  const sky = state.settings.homeSky !== false;
+  const stage = started ? todayStage(plan!, morning, nxt) : firstStage(nxt);
   return (
-    <div className="screen">
-      <header className="home-head">
-        <div className="brand">
-          <span className="brand-mark hz">汉</span>
-          <span className="brand-name">Hànzì Weg</span>
+    <div className="screen home">
+      <section className="stage">
+        <header className="home-head">
+          <span className="brand-mark" role="img" aria-label="Hànzì Weg">汉</span>
+          <TopStats />
+        </header>
+
+        <div className={`still ${sky ? '' : 'no-orb'}`}>
+          {sky && <MemorySky orb nextWords={nxt ? nextLessonWords(nxt.unit, nxt.item) : []} />}
+          <img className="obj obj-brush" src={pinsel} alt="" draggable={false} />
+          <img className="obj obj-tile" src={stein} alt="" draggable={false} />
+          <img className="obj obj-seal" src={siegel} alt="" draggable={false} />
         </div>
-        <TopStats />
-      </header>
 
-      {state.settings.homeSky !== false && <MemorySky nextWords={nxt ? nextLessonWords(nxt.unit, nxt.item) : []} />}
+        <div className="stage-text">
+          <h1>{stage.title}</h1>
+          <p>{stage.note}</p>
+        </div>
 
-      {started ? (
-        <TodayCard plan={plan!} morning={morning} nxt={nxt} />
-      ) : (
-        nxt && (
-          <button className="hero card" onClick={() => navigate(itemRoute(nxt.unit.id, nxt.item))}>
-            <div className="hero-icon">{nxt.unit.icon}</div>
-            <div className="hero-text">
-              <div className="small muted">Los geht’s! · {levelOf(nxt.unit.level).title}</div>
-              <div className="hero-title">{nxt.unit.title}</div>
-              <div className="small">{nxt.item.label}</div>
-            </div>
-            <span className="btn btn-primary btn-round">
-              <Icon name="play" />
-            </span>
+        <div className="jade">
+          <img src={jade} alt="" draggable={false} />
+          <button className="btn btn-primary stage-go" onClick={() => navigate(stage.to)}>
+            {stage.action}
           </button>
-        )
-      )}
+        </div>
+      </section>
 
       {started && nxt && (
-        <button className="link-btn small course-shortcut" onClick={() => navigate(itemRoute(nxt.unit.id, nxt.item))}>
-          Direkt im Kurs weiter: {nxt.unit.icon} {nxt.unit.title} · {nxt.item.label}
+        <button className="next-row" onClick={() => navigate(itemRoute(nxt.unit.id, nxt.item))}>
+          <UnitTile unit={nxt.unit} state="open" />
+          <span className="unit-text">
+            <span className="small muted">Direkt im Kurs weiter</span>
+            <span className="unit-title">{nxt.unit.title}</span>
+            <span className="small muted">{nxt.item.label}</span>
+          </span>
+          <Icon name="chev" size={20} />
         </button>
       )}
 
@@ -197,15 +208,14 @@ export function LearnScreen() {
                     style={{ ['--lc' as string]: lvl.color }}
                     onClick={() => navigate(`/unit/${u.id}`)}
                   >
-                    <Ring value={prog.ratio} size={64} stroke={6} color={lvl.color}>
-                      <span className="unit-icon">{unlocked ? u.icon : <Icon name="lock" size={20} />}</span>
-                    </Ring>
+                    <UnitTile unit={u} state={complete ? 'done' : unlocked ? 'open' : 'locked'} />
                     <div className="unit-text">
                       <div className="unit-title">{u.title}</div>
                       <div className="small muted">{u.subtitle}</div>
                       <div className="tiny muted">
-                        {complete ? '✓ abgeschlossen' : `${prog.done}/${prog.total} Schritte`} · {u.words.length} Wörter
+                        {complete ? 'Abgeschlossen' : unlocked ? `${prog.done}/${prog.total} Schritte` : 'Noch verdeckt'} · {u.words.length} Wörter
                       </div>
+                      {!complete && prog.done > 0 && <ProgressBar value={prog.ratio} />}
                     </div>
                   </button>
                   {unitItems(u).filter(isExtra).map((it) => (
@@ -226,39 +236,53 @@ export function LearnScreen() {
   );
 }
 
+/** Mahjong-Stein mit einem Zeichen der Einheit; gesperrte Einheiten liegen verdeckt */
+function UnitTile({ unit, state }: { unit: Unit; state: 'open' | 'done' | 'locked' }) {
+  return (
+    <span className={`mj mj-${state}`} aria-hidden>
+      {state !== 'locked' && UNIT_GLYPHS[unit.id]}
+      {state === 'done' && (
+        <span className="mj-check">
+          <Icon name="check" size={12} />
+        </span>
+      )}
+    </span>
+  );
+}
+
+interface Stage {
+  title: string;
+  note: string;
+  action: string;
+  to: string;
+}
+
+function firstStage(nxt: ReturnType<typeof nextItem>): Stage {
+  if (!nxt) return { title: 'Alles gelernt', note: 'Du hast den ganzen Kurs geschafft.', action: 'Üben', to: '/practice' };
+  return { title: 'Dein erstes Zeichen wartet', note: `${nxt.unit.title} · ${nxt.item.label}`, action: 'Anfangen', to: itemRoute(nxt.unit.id, nxt.item) };
+}
+
 /** Ein Knopf für den ganzen Tag: Auffrischen, Wiederholen und die nächste Lektion, so weit das Zeitbudget reicht */
-function TodayCard({ plan, morning, nxt }: { plan: TodayPlan; morning: number; nxt: ReturnType<typeof nextItem> }) {
+function todayStage(plan: TodayPlan, morning: number, nxt: ReturnType<typeof nextItem>): Stage {
   const lessonNext = nxt?.item.kind === 'lesson';
   // Der Heute-Ablauf startet die Lektion, sobald noch Platz für neue Wörter ist, und sie bringt alle ihre Wörter mit
   const fits = lessonNext && lessonFits(plan, lessonWordCount(nxt!));
   const newWords = fits ? lessonWordCount(nxt!) : 0;
-  const nothing = !plan.reviews.length && (!nxt || (lessonNext && !fits));
+  const to = '/learn/today';
+  if (!plan.reviews.length && (!nxt || (lessonNext && !fits)))
+    return { title: 'Für heute geschafft', note: 'Morgen geht es weiter, oder du hängst noch etwas dran.', action: 'Trotzdem weiterlernen', to };
   const minutes = Math.max(1, Math.round((plan.reviews.length * plan.secReview + newWords * plan.secNew + (nxt && !lessonNext ? STEP_SECONDS[nxt.item.kind] || 180 : 0)) / 60));
   const parts: string[] = [];
   if (plan.reviews.length) parts.push(`${plan.reviews.length} ${plan.reviews.length === 1 ? 'Wiederholung' : 'Wiederholungen'}`);
   if (newWords > 0) parts.push(`${newWords} neue Wörter`);
   else if (nxt && !lessonNext) parts.push(nxt.item.label);
-  return (
-    <button className={`hero card today-card ${nothing ? 'today-finished' : ''}`} onClick={() => navigate('/learn/today')}>
-      <div className="hero-icon">{nothing ? '✓' : eveningNow() ? '🌙' : '☀️'}</div>
-      <div className="hero-text">
-        <div className="small muted">Heute{!nothing && minutes > 0 ? ` · ca. ${minutes} Min` : ''}</div>
-        <div className="hero-title">{nothing ? 'Für heute geschafft' : parts.join(' + ') || 'Weiter lernen'}</div>
-        <div className="small">
-          {nothing
-            ? 'Tippen, um trotzdem weiterzulernen'
-            : morning > 0
-              ? `Zuerst ${morning === 1 ? '1 Wort' : `${morning} Wörter`} von gestern Abend auffrischen`
-              : plan.deferred > 0
-                ? `${plan.deferred} weitere fällige Wörter verteilen sich auf die nächsten Tage`
-                : 'Eine Sitzung: erst wiederholen, dann Neues'}
-        </div>
-      </div>
-      <span className="btn btn-primary btn-round">
-        <Icon name="play" />
-      </span>
-    </button>
-  );
+  const note =
+    morning > 0
+      ? `Zuerst ${morning === 1 ? '1 Wort' : `${morning} Wörter`} von gestern Abend`
+      : plan.deferred > 0
+        ? `${plan.deferred} weitere sind auf die nächsten Tage verteilt`
+        : 'Erst wiederholen, dann Neues';
+  return { title: parts.join(' und ') || 'Weiter lernen', note: `Etwa ${minutes} Min. ${note}`, action: eveningNow() ? 'Abendrunde starten' : 'Loslegen', to };
 }
 
 export function UnitScreen({ id }: { id: string }) {
