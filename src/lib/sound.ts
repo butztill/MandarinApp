@@ -1,8 +1,10 @@
 import { getState } from './store';
+import { openedAudioContext } from './tts';
 
 let ctx: AudioContext | null = null;
 
 function ac() {
+  ctx ||= openedAudioContext();
   if (!ctx) {
     const C = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!C) return null;
