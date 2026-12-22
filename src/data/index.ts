@@ -75,6 +75,25 @@ export interface Story {
   sentences: Sentence[];
   questions: StoryQuestion[];
 }
+export interface MissionTurn {
+  /** Satz des Gegenübers */
+  say: Sentence;
+  /** Regieanweisung davor */
+  scene?: string;
+  /** drei Antworten, genau eine passt; leer = Schluss */
+  options: { s: Sentence; ok: boolean; hint?: string }[];
+}
+/** Rollen-Mission: ein Gespräch, in dem man selbst antwortet */
+export interface Mission {
+  id: string;
+  unit: string;
+  title: string;
+  icon: string;
+  who: string;
+  intro: string;
+  goals: string[];
+  turns: MissionTurn[];
+}
 export interface CharInfo {
   /** HSK-Stufe des ersten Vorkommens */
   l: number;
@@ -122,7 +141,7 @@ export interface Example {
   de: string;
 }
 
-const course = courseJson as unknown as { levels: Level[]; units: Unit[]; stories: Story[] };
+const course = courseJson as unknown as { levels: Level[]; units: Unit[]; stories: Story[]; missions: Mission[] };
 const wdata = wordsJson as unknown as {
   words: Record<string, Word>;
   glossary: Record<string, GlossEntry>;
@@ -133,6 +152,7 @@ const wdata = wordsJson as unknown as {
 export const LEVELS: Level[] = course.levels;
 export const UNITS: Unit[] = course.units;
 export const STORIES: Story[] = course.stories;
+export const MISSIONS: Mission[] = course.missions;
 export const CHARS: Record<string, CharInfo> = charsJson as Record<string, CharInfo>;
 const bdata = bausteineJson as unknown as { groups: Baustein[][]; teile: Record<string, Teil> };
 /** Zeichen-Bausteine in Lektionsgruppen */
@@ -162,6 +182,8 @@ const unitIndex = new Map(UNITS.map((u, i) => [u.id, i]));
 const lessonIndex = new Map<string, { unit: Unit; index: number }>();
 UNITS.forEach((u) => u.lessons.forEach((l, i) => lessonIndex.set(l.id, { unit: u, index: i })));
 
+const missionByUnit = new Map(MISSIONS.map((m) => [m.unit, m]));
+export const missionOf = (unitId: string) => missionByUnit.get(unitId);
 export const getUnit = (id: string) => unitById.get(id);
 export const getUnitIndex = (id: string) => unitIndex.get(id) ?? -1;
 export const getLessonInfo = (id: string) => lessonIndex.get(id);

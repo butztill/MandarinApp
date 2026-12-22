@@ -165,9 +165,9 @@ export function PracticeScreen() {
           {LEVELS.map((l) => {
             const e = exams[String(l.level)];
             return (
-              <button key={l.level} className="card exam-card" style={{ ['--lc' as string]: l.color }} onClick={() => navigate(`/learn/exam/${l.level}`)}>
+              <button key={l.level} className="card exam-card" style={{ ['--lc' as string]: l.color }} onClick={() => navigate(`/exam/${l.level}`)}>
                 <span className="exam-level">{l.title}</span>
-                <span className="small">{e ? `${Math.round(e.best * 100)} %${e.passed ? ' ✅' : ''}` : 'Starten'}</span>
+                <span className="small">{e ? `${Math.round(e.best * 100)} %${e.passed ? ' · Urkunde 🎓' : ''}` : 'Starten'}</span>
               </button>
             );
           })}

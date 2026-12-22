@@ -1,0 +1,469 @@
+// Rollen-Missionen: Du spielst selbst mit und wählst deine Antworten.
+// @mission id | Einheit | Titel | Icon | Gegenüber
+// I Ausgangslage (deutsch)
+// Z Ziel (deutsch, eine Zeile je Ziel)
+// * Regieanweisung vor dem nächsten Satz (deutsch)
+// N Satz des Gegenübers = Übersetzung
+// + passende Antwort = Übersetzung
+// - unpassende Antwort = Übersetzung | Hinweis, warum sie nicht passt
+// Ein letzter N-Satz ohne Antworten beendet die Mission.
+// Nur Wörter bis zur angegebenen Einheit benutzen (build-data prüft das).
+
+@mission m1 | h1u2 | Die Neue im Kurs | 🙋 | 李娜
+I Du bist Anna, Studentin aus Deutschland. Vor dem Kursraum spricht dich jemand an. Neben dir steht dein Freund Wang Ming.
+Z Stell dich vor
+Z Sag, woher du kommst
+Z Stell Wang Ming vor
+N 你 好 ！ 你 叫 什么 名字 ？ = Hallo! Wie heißt du?
++ 我 叫 安娜 。 你 呢 ？ = Ich heiße Anna. Und du?
+- 我 是 学生 。 = Ich bin Studentin. | Das stimmt zwar, aber gefragt wurde nach deinem Namen.
+- 他 叫 王明 。 = Er heißt Wang Ming. | 他 heißt „er“. Stell zuerst dich selbst vor.
+N 我 叫 李娜 。 认识 你 很 高兴 ！ = Ich heiße Li Na. Freut mich, dich kennenzulernen!
++ 认识 你 我 也 很 高兴 。 = Freut mich auch, dich kennenzulernen.
+- 没关系 。 = Macht nichts. | Das sagt man, wenn sich jemand entschuldigt.
+- 再见 ！ = Auf Wiedersehen! | Das Gespräch hat doch gerade erst angefangen.
+N 你 是 哪 国 人 ？ = Aus welchem Land kommst du?
++ 我 是 德国 人 。 = Ich komme aus Deutschland.
+- 我 是 中国 人 。 = Ich komme aus China. | Du bist Anna aus Deutschland.
+- 她 是 德国 人 。 = Sie kommt aus Deutschland. | 她 heißt „sie“. Gefragt wurdest du.
+N 你 是 老师 吗 ？ = Bist du Lehrerin?
++ 不 ， 我 不 是 老师 ， 我 是 学生 。 = Nein, ich bin keine Lehrerin, ich bin Studentin.
+- 是 ， 我 是 老师 。 = Ja, ich bin Lehrerin. | In dieser Mission bist du Studentin.
+- 对不起 ， 老师 。 = Entschuldigung, Frau Lehrerin. | Li Na ist keine Lehrerin. Sie will wissen, ob du eine bist.
+* Li Na schaut zu Wang Ming.
+N 我 也 是 学生 ！ 他 是 谁 ？ = Ich bin auch Studentin! Wer ist er?
++ 他 是 我 的 朋友 ， 他 叫 王明 。 = Er ist mein Freund, er heißt Wang Ming.
+- 他 是 我 的 老师 。 = Er ist mein Lehrer. | Wang Ming ist dein Freund, nicht dein Lehrer.
+- 我 是 你 的 朋友 。 = Ich bin deine Freundin. | Nett gemeint, aber sie fragt nach ihm.
+N 你们 好 ！ 认识 你们 很 高兴 ！ = Hallo ihr zwei! Freut mich, euch kennenzulernen!
+
+@mission m2 | h1u5 | Zu zweit im Restaurant | 🍚 | Kellner
+I Du gehst mit einem Freund essen. Ihr habt Hunger auf Reis und Lust auf Tee.
+Z Bestell Reis und chinesisches Essen
+Z Bestell zwei Tassen Tee
+Z Lehne das Obst höflich ab
+N 你们 好 ！ 你们 几 个 人 ？ = Guten Tag! Wie viele Personen sind Sie?
++ 两 个 人 。 = Zwei Personen.
+- 二 个 人 。 = Zwei Personen. | Fast! Vor einem Zählwort wie 个 heißt „zwei“ 两, nicht 二.
+- 八 个 人 。 = Acht Personen. | Ihr seid nur zu zweit.
+N 请 ！ 你们 想 吃 什么 ？ = Bitte sehr! Was möchten Sie essen?
++ 我们 想 吃 米饭 和 中国 菜 。 = Wir möchten Reis und chinesisches Essen.
+- 我们 想 喝 水 。 = Wir möchten Wasser trinken. | 吃 heißt „essen“. Die Getränke kommen später.
+- 我们 是 同学 。 = Wir sind Mitschüler. | Schön, aber der Kellner wartet auf die Bestellung.
+N 好 。 你们 喝 什么 ？ = Gut. Was trinken Sie?
++ 我们 喝 茶 ， 谢谢 。 = Wir trinken Tee, danke.
+- 我们 吃 苹果 。 = Wir essen Äpfel. | 喝 heißt „trinken“.
+- 我 不 喝 茶 。 = Ich trinke keinen Tee. | Tee ist genau das, was ihr wolltet.
+N 几 杯 茶 ？ = Wie viele Tassen Tee?
++ 两 杯 茶 。 = Zwei Tassen Tee.
+- 十 杯 茶 。 = Zehn Tassen Tee. | Ihr habt Durst, aber so viel?
+- 两 岁 。 = Zwei Jahre alt. | 岁 zählt Lebensjahre, keine Tassen.
+N 你们 想 吃 水果 吗 ？ 苹果 很 好 ！ = Möchten Sie Obst essen? Die Äpfel sind sehr gut!
++ 不 ， 谢谢 。 = Nein, danke.
+- 好 ， 我 很 喜欢 苹果 。 = Gern, ich mag Äpfel sehr. | Laut Auftrag willst du das Obst ablehnen.
+- 对不起 ， 我 是 苹果 。 = Entschuldigung, ich bin ein Apfel. | Du hast dich gerade als Apfel vorgestellt.
+N 没关系 。 米饭 、 菜 和 两 杯 茶 ， 请 ！ = Kein Problem. Reis, Gerichte und zwei Tassen Tee, bitte sehr!
+
+@mission m3 | h1u7 | Feilschen im Laden | 🛍️ | Verkäuferin
+I Du suchst mit deiner fünfjährigen Tochter etwas zum Anziehen für sie. Du hast nur 50 Kuai dabei.
+Z Finde etwas in der richtigen Größe
+Z Zahl höchstens 50 Kuai
+N 你 好 ！ 你 想 买 什么 ？ = Hallo! Was möchten Sie kaufen?
++ 我 想 买 衣服 。 = Ich möchte Kleidung kaufen.
+- 我 想 买 书 。 = Ich möchte Bücher kaufen. | Du suchst etwas zum Anziehen.
+- 我 想 吃 米饭 。 = Ich möchte Reis essen. | Du stehst im Kleiderladen, nicht im Restaurant.
+N 好 ！ 你 女儿 几 岁 ？ = Gut! Wie alt ist Ihre Tochter?
++ 她 五 岁 。 = Sie ist fünf.
+- 我 五 岁 。 = Ich bin fünf. | 我 heißt „ich“. So jung bist du nicht mehr.
+- 她 五 块 钱 。 = Sie kostet fünf Kuai. | Deine Tochter ist unverkäuflich. Für das Alter nimmst du 岁.
+* Die Verkäuferin zeigt dir ein Kleid. Es würde dir selbst passen.
+N 你们 喜欢 这 个 吗 ？ = Gefällt Ihnen das hier?
++ 很 漂亮 ， 太 大 了 。 有 小 的 吗 ？ = Sehr hübsch, aber zu groß. Haben Sie ein kleines?
+- 太 小 了 。 有 大 的 吗 ？ = Zu klein. Haben Sie ein großes? | Es ist viel zu groß für eine Fünfjährige.
+- 我 不 认识 她 。 = Ich kenne sie nicht. | Es geht um das Kleid, nicht um eine Person.
+N 有 ！ 这 个 很 小 ， 八 十 块 钱 。 = Ja! Das hier ist ganz klein, 80 Kuai.
++ 太 多 了 ！ 五 十 块 ， 好 吗 ？ = Das ist zu viel! 50 Kuai, einverstanden?
+- 好 ， 八 十 块 。 = Gut, 80 Kuai. | Du hast nur 50 Kuai dabei.
+- 太 少 了 ！ 九 十 块 ， 好 吗 ？ = Das ist zu wenig! 90 Kuai, einverstanden? | Du handelst gerade in die falsche Richtung.
+N 五 十 块 很 少 … 好 ， 五 十 块 ！ = 50 Kuai ist sehr wenig … na gut, 50 Kuai!
++ 太 好 了 ， 谢谢 您 ！ = Wunderbar, vielen Dank!
+- 不客气 ！ = Gern geschehen! | Das wäre die Antwort auf ein Danke. Bedanken darfst du dich.
+- 对不起 ， 我 没 有 女儿 。 = Entschuldigung, ich habe keine Tochter. | Sie steht neben dir und hört mit.
+N 不客气 ！ 你 女儿 很 漂亮 。 再见 ！ = Gern geschehen! Ihre Tochter ist sehr hübsch. Auf Wiedersehen!
+
+@mission m4 | h1u10 | Taxi zum Bahnhof | 🚕 | Taxifahrer
+I Es regnet und ist kalt. Du lernst in Peking Chinesisch und musst zum Bahnhof. Dein Zug fährt um drei Uhr nachmittags.
+Z Komm zum Bahnhof
+Z Halte ein bisschen Small Talk
+Z Sag, wann dein Zug fährt
+N 你 好 ！ 你 去 哪儿 ？ = Hallo! Wohin möchten Sie?
++ 我 去 火车站 。 = Ich möchte zum Bahnhof.
+- 我 在 火车站 。 = Ich bin am Bahnhof. | 在 heißt „sich befinden“. Du willst erst noch hin, also 去.
+- 我 是 德国 人 。 = Ich komme aus Deutschland. | Das fragt er vielleicht noch. Jetzt will er das Ziel wissen.
+N 好 ！ 今天 天气 怎么样 ？ 你 喜欢 吗 ？ = Gut! Wie ist das Wetter heute? Gefällt es Ihnen?
++ 不 喜欢 ， 很 冷 ， 也 下雨 了 。 = Nein, es ist kalt und es regnet auch noch.
+- 喜欢 ， 今天 太 热 了 。 = Ja, heute ist es richtig heiß. | Es ist kalt und es regnet.
+- 我 喜欢 喝 水 。 = Ich trinke gern Wasser. | Wasser gibt es draußen genug, aber er fragt nach dem Wetter.
+N 你 会 说 汉语 ！ 你 在 北京 工作 吗 ？ = Sie können ja Chinesisch! Arbeiten Sie in Peking?
++ 不 ， 我 在 北京 学习 汉语 。 = Nein, ich lerne in Peking Chinesisch.
+- 是 ， 我 是 医生 。 = Ja, ich bin Arzt. | Du bist zum Chinesischlernen hier.
+- 不 ， 我 不 会 说 汉语 。 = Nein, ich kann kein Chinesisch. | Das hast du gerade auf Chinesisch gesagt.
+N 很 好 ！ 你 几 点 坐 火车 ？ = Sehr gut! Um wie viel Uhr fährt Ihr Zug?
++ 下午 三 点 。 = Um drei Uhr nachmittags.
+- 星期 三 。 = Am Mittwoch. | 几点 fragt nach der Uhrzeit, nicht nach dem Wochentag.
+- 三 个 人 。 = Drei Personen. | 几点 fragt nach der Uhrzeit.
+N 现在 两 点 ， 没关系 。 火车站 在 前面 。 你 在 哪儿 下 车 ？ = Jetzt ist es zwei, kein Problem. Der Bahnhof ist da vorn. Wo möchten Sie aussteigen?
++ 在 前面 下 车 ， 谢谢 。 = Da vorn bitte, danke.
+- 在 飞机 上 。 = Im Flugzeug. | Das wäre ein ungewöhnliches Taxi.
+- 我 不 下 车 。 = Ich steige nicht aus. | Dann verpasst du deinen Zug.
+N 好 ， 四 十 块 钱 。 谢谢 ， 再见 ！ = Gut, 40 Kuai. Danke, auf Wiedersehen!
+
+@mission m5 | h2u2 | Kino, aber wann? | 🎬 | 王明
+I Dein Freund Wang Ming ruft an. Du arbeitest gerade und hast ab sechs Uhr Zeit. Morgen stehst du schon um sechs auf, am Samstag hast du frei.
+Z Finde einen Termin, der dir wirklich passt
+N 喂 ， 你 正在 做 什么 ？ = Hallo, was machst du gerade?
++ 我 正在 工作 。 = Ich arbeite gerade.
+- 我 正在 睡觉 。 = Ich schlafe gerade. | Dafür telefonierst du erstaunlich gut. Du arbeitest gerade.
+- 我 每 天 早上 起床 。 = Ich stehe jeden Morgen auf. | 正在 fragt, was du in diesem Moment tust.
+N 今天 晚上 你 有 时间 吗 ？ = Hast du heute Abend Zeit?
++ 有 ， 六 点 我 就 有 时间 了 。 = Ja, ab sechs habe ich Zeit.
+- 没 有 ， 我 没 有 钱 。 = Nein, ich habe kein Geld. | 时间 ist Zeit, nicht Geld.
+- 有 ， 我 已经 睡觉 了 。 = Ja, ich schlafe schon. | Wer schon schläft, hat wohl keine Zeit.
+N 我们 去 看 电影 吧 ！ 七 点 怎么样 ？ = Gehen wir ins Kino! Wie wäre es um sieben?
++ 好 ， 晚上 七 点 见 ！ = Gut, bis um sieben Uhr abends!
+- 好 ， 早上 七 点 见 ！ = Gut, bis um sieben Uhr morgens! | Es geht um heute Abend: 晚上.
+- 七 点 我 在 上班 。 = Um sieben arbeite ich. | Um sechs bist du doch fertig.
+* Wang Ming schaut ins Programm.
+N 这 个 电影 有 四 个 小时 ， 十 一 点 看 完 。 = Der Film dauert vier Stunden und ist um elf zu Ende.
++ 不 行 ， 明天 早上 我 六 点 就 起床 。 = Das geht nicht, ich stehe morgen schon um sechs auf.
+- 四 点 ？ 好 ， 下午 见 ！ = Um vier? Gut, bis heute Nachmittag! | 四个小时 sind vier Stunden. Vier Uhr wäre 四点.
+- 很 好 ， 明天 我 不 起床 。 = Prima, ich stehe morgen nicht auf. | Schön wär’s. Du musst um sechs raus.
+N 那 星期 六 去 ， 好 吗 ？ 你 星期 六 休息 吗 ？ = Dann am Samstag, ja? Hast du samstags frei?
++ 好 ， 星期 六 我 休息 。 = Gut, am Samstag habe ich frei.
+- 星期 六 我 上班 。 = Samstag arbeite ich. | Am Samstag hast du frei.
+- 我 已经 看 完 了 。 = Ich habe ihn schon zu Ende gesehen. | Ihr wart doch noch gar nicht im Kino.
+N 太 好 了 ， 星期 六 见 ！ = Super, bis Samstag!
+
+@mission m6 | h2u4 | Wer bist du? | 📱 | Frau Li
+I Frau Li soll dich am Bahnhof abholen, aber sie hat dich noch nie gesehen. Du trägst Rot, stehst vor dem Laden und liest ein Buch.
+Z Hilf Frau Li, dich zu finden
+Z Fahr nicht zu teuer weiter
+N 喂 ， 我 在 火车站 里 。 你 在 哪儿 ？ = Hallo, ich bin im Bahnhof. Wo bist du?
++ 我 在 商店 前面 。 = Ich bin vor dem Laden.
+- 我 在 商店 里 。 = Ich bin im Laden. | 里 heißt „drinnen“. Du stehst davor.
+- 我 在 家 休息 。 = Ich ruhe mich zu Hause aus. | Dann würde Frau Li lange suchen.
+N 人 太 多 了 ！ 你 穿 什么 颜色 的 衣服 ？ = So viele Leute! Welche Farbe hat deine Kleidung?
++ 我 穿 红 色 的 衣服 。 = Ich trage rote Kleidung.
+- 我 穿 白 色 的 衣服 。 = Ich trage weiße Kleidung. | Du trägst Rot: 红.
+- 我 的 衣服 很 贵 。 = Meine Kleidung ist sehr teuer. | Gefragt ist die Farbe, nicht der Preis.
+N 我 看见 一 个 穿 红 衣服 的 人 ， 正在 打电话 、 喝 茶 。 是 你 吗 ？ = Ich sehe jemanden in Rot, der gerade telefoniert und Tee trinkt. Bist du das?
++ 不 是 我 ， 我 没 喝 茶 ， 我 有 一 本 书 。 = Das bin ich nicht. Ich trinke keinen Tee, ich habe ein Buch.
+- 是 我 ！ = Ja, das bin ich! | Du liest ein Buch und trinkst keinen Tee.
+- 我 不 喜欢 喝 茶 。 = Ich trinke nicht gern Tee. | Das hilft ihr beim Suchen nicht. Sag, ob du es bist.
+N 我 看见 你 了 ！ 你 好 ！ 我们 坐 出租车 ， 两 百 块 ， 好 吗 ？ = Ich sehe dich! Hallo! Wir nehmen ein Taxi, 200 Kuai, ja?
++ 太 贵 了 ， 有 便宜 的 车 吗 ？ = Das ist zu teuer. Gibt es etwas Günstigeres?
+- 好 ， 真 便宜 ！ = Gern, wie günstig! | Du willst nicht so viel ausgeben.
+- 两 千 块 ？ 没关系 。 = 2000 Kuai? Macht nichts. | 百 ist hundert, 千 ist tausend.
+* Draußen stehen zwei Autos: neben einem eine Frau in Weiß, neben dem anderen eine Frau in Schwarz.
+N 我 姐姐 开 车 来 了 ， 她 穿 黑 衣服 。 你 看见 她 了 吗 ？ = Meine Schwester ist mit dem Auto da, sie trägt Schwarz. Siehst du sie?
++ 看见 了 ， 是 那 个 穿 黑 衣服 的 女人 。 = Ja, es ist die Frau in Schwarz.
+- 看见 了 ， 是 那 个 穿 白 衣服 的 女人 。 = Ja, es ist die Frau in Weiß. | 黑 ist schwarz, 白 ist weiß.
+- 我 没 有 姐姐 。 = Ich habe keine ältere Schwester. | Es geht um die Schwester von Frau Li.
+N 是 她 ！ 坐 她 的 车 不 要 钱 。 请 上 车 ！ = Das ist sie! Bei ihr kostet die Fahrt nichts. Steig ein!
+
+@mission m7 | h2u6 | Beim Arzt | 🩺 | Arzt
+I Seit gestern Morgen bist du krank und müde. Medikamente hast du noch keine genommen. Sonst gehst du zweimal pro Woche laufen.
+Z Beschreib, was los ist
+Z Versteh, was du tun sollst
+N 你 好 ， 你 怎么 了 ？ = Guten Tag, was fehlt Ihnen?
++ 医生 ， 我 生病 了 ， 很 累 。 = Herr Doktor, ich bin krank und sehr müde.
+- 我 很 好 ， 谢谢 。 = Mir geht es gut, danke. | Warum bist du dann beim Arzt?
+- 我 坐 公共汽车 来 。 = Ich bin mit dem Bus gekommen. | 怎么了 heißt „Was ist los?“, nicht „Wie bist du gekommen?“
+N 你 是 什么 时候 生病 的 ？ = Seit wann sind Sie krank?
++ 昨天 早上 。 = Seit gestern Morgen.
+- 明天 早上 。 = Morgen früh. | 明天 ist morgen. In die Zukunft sehen kann auch der Arzt nicht.
+- 在 学校 。 = In der Schule. | 什么时候 fragt nach der Zeit, nicht nach dem Ort.
+N 你 吃 药 了 吗 ？ = Haben Sie Medikamente genommen?
++ 没 有 ， 我 还 没 吃 药 。 = Nein, ich habe noch keine genommen.
+- 吃 了 ， 我 吃 了 两 个 鸡蛋 。 = Ja, ich habe zwei Eier gegessen. | 药 ist Medizin. Eier zählen leider nicht.
+- 吃 了 ， 吃 完 了 。 = Ja, alles aufgebraucht. | Laut Auftrag hast du noch keine genommen.
+N 你 运动 吗 ？ = Treiben Sie Sport?
++ 我 一 个 星期 跑步 两 次 。 = Ich gehe zweimal pro Woche laufen.
+- 我 每 天 游泳 。 = Ich schwimme jeden Tag. | Du gehst zweimal pro Woche laufen.
+- 我 坐 出租车 运动 。 = Ich mache Sport im Taxi. | Der Taxifahrer vielleicht, du eher nicht.
+N 这 是 药 ， 一 天 吃 三 次 。 今天 不 要 运动 ， 多 休息 。 = Hier ist Ihre Medizin, dreimal am Tag. Heute kein Sport, ruhen Sie sich viel aus.
++ 好 ， 我 今天 在 家 休息 。 = Gut, ich ruhe mich heute zu Hause aus.
+- 好 ， 我 现在 去 打篮球 。 = Gut, ich gehe jetzt Basketball spielen. | 不要运动 heißt „kein Sport“.
+- 好 ， 我 三 天 吃 一 次 药 。 = Gut, ich nehme alle drei Tage einmal Medizin. | Genau umgekehrt: dreimal an einem Tag.
+N 很 好 。 你 的 身体 很 快 就 好 了 。 = Sehr gut. Sie sind bald wieder gesund.
+
+@mission m8 | h2u8 | Ein Zimmer, bitte | 🏨 | Rezeption
+I Ihr seid zu zweit auf Reisen und sucht ein Zimmer für drei Tage. Pro Tag wollt ihr höchstens 300 Kuai ausgeben.
+Z Nimm ein Zimmer für zwei Personen und drei Tage
+Z Bleib unter 300 Kuai pro Tag
+Z Frag nach dem Weg zum Bahnhof
+N 您 好 ， 欢迎 ！ 您 要 几 个 房间 ？ = Guten Tag, willkommen! Wie viele Zimmer möchten Sie?
++ 一 个 房间 ， 我们 两 个 人 。 = Ein Zimmer, wir sind zu zweit.
+- 我 一 个 人 ， 要 两 个 房间 。 = Ich bin allein und möchte zwei Zimmer. | Ihr seid zu zweit und wollt ein Zimmer.
+- 我 在 找 我 的 手机 。 = Ich suche mein Handy. | 找 passt, aber du suchst ein Zimmer.
+N 你们 住 几 天 ？ = Wie viele Tage bleiben Sie?
++ 我们 住 三 天 。 = Wir bleiben drei Tage.
+- 我们 三 点 来 。 = Wir kommen um drei. | 几天 fragt nach Tagen, nicht nach der Uhrzeit.
+- 我们 住 在 德国 。 = Wir wohnen in Deutschland. | Gefragt ist, wie lange, nicht wo.
+N 这 个 房间 很 大 ， 一 天 五 百 块 。 = Dieses Zimmer ist sehr groß, 500 Kuai pro Tag.
++ 太 贵 了 ， 有 便宜 的 房间 吗 ？ = Das ist zu teuer. Haben Sie ein günstigeres Zimmer?
+- 太 小 了 ， 有 大 的 吗 ？ = Das ist zu klein. Haben Sie ein größeres? | Groß genug ist es. Das Problem ist der Preis.
+- 好 ， 我们 要 这 个 。 = Gut, wir nehmen es. | Mehr als 300 Kuai wolltet ihr nicht ausgeben.
+N 有 ， 小 房间 一 天 两 百 八 十 块 。 = Ja, das kleine Zimmer kostet 280 Kuai pro Tag.
++ 好 ， 我们 要 小 房间 。 = Gut, wir nehmen das kleine Zimmer.
+- 太 贵 了 ， 再见 ！ = Zu teuer, auf Wiedersehen! | 280 liegt unter eurer Grenze von 300.
+- 好 ， 我们 要 大 房间 。 = Gut, wir nehmen das große Zimmer. | Das große kostet 500 Kuai.
+N 你们 是 来 旅游 的 吗 ？ 明天 是 晴 天 ！ = Machen Sie hier Urlaub? Morgen wird es sonnig!
++ 太 好 了 ！ 请问 ， 去 火车站 怎么 走 ？ = Wunderbar! Wie kommen wir bitte zum Bahnhof?
+- 下 雪 了 ， 太 冷 了 。 = Es schneit, es ist so kalt. | 晴 heißt sonnig, nicht Schnee.
+- 我们 去年 走 。 = Wir reisen letztes Jahr ab. | 去年 ist letztes Jahr. Das wird schwierig.
+N 出 门 向 左 走 ， 五 分钟 就 到 。 = Aus der Tür nach links, in fünf Minuten sind Sie da.
++ 好 ， 向 左 走 五 分钟 。 谢谢 ！ = Gut, fünf Minuten nach links. Danke!
+- 好 ， 向 右 走 五 分钟 。 谢谢 ！ = Gut, fünf Minuten nach rechts. Danke! | 左 ist links, 右 ist rechts.
+- 好 ， 五 点 向 左 走 。 谢谢 ！ = Gut, um fünf nach links. Danke! | 五分钟 sind fünf Minuten, nicht fünf Uhr.
+N 不客气 ， 好好 休息 ！ = Gern geschehen, erholen Sie sich gut!
+
+@mission m9 | h3u2 | Wohnung gesucht | 🏢 | Vermieter
+I Du siehst dir eine Wohnung an. Wichtig sind dir ein Aufzug, Ruhe und eine Klimaanlage. Du kannst höchstens 3000 Kuai im Monat zahlen und willst zwei Jahre bleiben.
+Z Frag nach Aufzug und Klimaanlage
+Z Finde heraus, ob es wirklich ruhig ist
+Z Zahl höchstens 3000 Kuai
+N 你 好 ， 请 进 ！ 房间 在 八 层 。 = Hallo, kommen Sie herein! Die Wohnung ist im achten Stock.
++ 八 层 ？ 有 电梯 吗 ？ = Im achten? Gibt es einen Aufzug?
+- 八 层 ？ 有 筷子 吗 ？ = Im achten? Gibt es Stäbchen? | Mit Stäbchen kommst du nicht in den achten Stock.
+- 八 个 人 住 在 这儿 吗 ？ = Wohnen hier acht Leute? | 层 ist das Stockwerk.
+N 有 ， 在 左边 。 你 看 ， 厨房 很 干净 ， 冰箱 也 是 新 的 。 = Ja, links. Sehen Sie, die Küche ist sauber und der Kühlschrank ist neu.
++ 很 好 ！ 这儿 安静 吗 ？ = Sehr schön! Ist es hier ruhig?
+- 很 好 ！ 我 可以 在 冰箱 里 洗澡 吗 ？ = Sehr schön! Kann ich im Kühlschrank baden? | Dafür gibt es 洗手间, das Bad.
+- 厨房 在 哪儿 ？ = Wo ist die Küche? | Du stehst gerade drin.
+N 很 安静 。 旁边 有 一 个 花园 ， 每 天 晚上 有 很 多 人 在 那儿 唱歌 、 跳舞 。 = Sehr ruhig. Nebenan ist ein Garten, dort singen und tanzen jeden Abend viele Leute.
++ 每 天 晚上 唱歌 ？ 那 不 安静 ！ = Jeden Abend Gesang? Das ist nicht ruhig!
+- 太 好 了 ， 真 安静 ！ = Wunderbar, wirklich ruhig! | Hör genau hin: Dort wird jeden Abend gesungen.
+- 花园 里 没 有 树 吗 ？ = Gibt es im Garten keine Bäume? | Die Bäume singen nicht. Dir geht es um die Ruhe.
+N 没关系 ， 他们 九 点 就 回 家 了 。 = Keine Sorge, um neun gehen sie nach Hause.
++ 好 吧 。 房间 里 有 空调 吗 ？ = Na gut. Gibt es eine Klimaanlage?
+- 好 吧 。 我 九 点 去 跳舞 。 = Na gut. Ich gehe um neun tanzen. | Um neun ist es vorbei. Und eine Frage fehlt noch.
+- 好 吧 。 空调 会 唱歌 吗 ？ = Na gut. Kann die Klimaanlage singen? | Hoffentlich nicht. Frag, ob es eine gibt.
+N 有 ， 空调 和 灯 都 是 新 的 。 一 个 月 三 千 五 百 块 。 = Ja, Klimaanlage und Lampen sind neu. 3500 Kuai im Monat.
++ 我 住 两 年 ， 三 千 块 可以 吗 ？ = Ich bleibe zwei Jahre. Gehen 3000 Kuai?
+- 没 问题 ， 三 千 五 百 块 。 = Kein Problem, 3500 Kuai. | Das sind 500 mehr, als du zahlen kannst.
+- 我 住 两 天 ， 可以 吗 ？ = Ich bleibe zwei Tage, geht das? | 天 sind Tage. Du willst zwei Jahre bleiben: 年.
+N 两 年 ？ 好 ， 三 千 块 ！ 你 什么 时候 搬 ？ = Zwei Jahre? Gut, 3000 Kuai! Wann ziehen Sie ein?
++ 下 个 星期 六 。 = Nächsten Samstag.
+- 上 个 星期 六 。 = Letzten Samstag. | 上个 ist letzter, 下个 ist nächster.
+- 我 搬 桌子 。 = Ich trage den Tisch. | Gefragt ist, wann du einziehst.
+N 好 ， 欢迎 你 ！ = Gut, willkommen!
+
+@mission m10 | h3u4 | Koffer im Taxi | 🧳 | Taxizentrale
+I Um drei Uhr nachmittags bist du vor dem Peking-Hotel aus dem Taxi gestiegen. Dein alter blauer Koffer ist noch im Wagen, mit deinem Pass.
+Z Beschreib den Koffer
+Z Bekomm ihn zurück
+N 您 好 ， 这儿 是 出租车 公司 。 = Guten Tag, hier ist die Taxizentrale.
++ 您 好 ！ 我 的 行李箱 还 在 出租车 上 ！ = Guten Tag! Mein Koffer ist noch im Taxi!
+- 您 好 ！ 我 要 一 辆 出租车 去 机场 。 = Guten Tag! Ich brauche ein Taxi zum Flughafen. | Erst der Koffer, dann das nächste Taxi.
+- 您 好 ！ 我 想 买 一 个 行李箱 。 = Guten Tag! Ich möchte einen Koffer kaufen. | Du willst deinen eigenen zurück.
+N 别 着急 。 行李箱 是 什么 颜色 的 ？ = Keine Sorge. Welche Farbe hat der Koffer?
++ 蓝 色 的 ， 有点 旧 。 = Blau, ein bisschen alt.
+- 黄 色 的 ， 是 新 的 。 = Gelb, er ist neu. | Dein Koffer ist blau und alt.
+- 绿 色 的 ， 有点 短 。 = Grün, ein bisschen kurz. | Dein Koffer ist blau: 蓝.
+N 行李箱 里 有 什么 ？ = Was ist im Koffer?
++ 有 我 的 衣服 ， 还 有 护照 ！ = Meine Kleidung und mein Pass!
+- 有 一 个 司机 。 = Ein Fahrer. | Dann solltest du die Polizei rufen. Der Fahrer sitzt vorn.
+- 没 有 ， 我 没 带 伞 。 = Nein, ich habe keinen Schirm dabei. | Gefragt ist, was im Koffer ist.
+N 您 是 几 点 下 车 的 ？ 在 什么 地方 ？ = Um wie viel Uhr sind Sie ausgestiegen? Und wo?
++ 下午 三 点 ， 在 北京 宾馆 门口 。 = Um drei Uhr nachmittags, vor dem Peking-Hotel.
+- 下午 三 点 ， 在 地铁 里 。 = Um drei Uhr nachmittags, in der U-Bahn. | Du warst mit dem Taxi unterwegs.
+- 我 坐 了 三 个 小时 。 = Ich bin drei Stunden gefahren. | Gefragt sind Uhrzeit und Ort.
+N 找 到 了 ！ 司机 现在 离 宾馆 很 远 ， 一 个 小时 以后 到 。 = Gefunden! Der Fahrer ist gerade weit weg vom Hotel und kommt in einer Stunde an.
++ 太 好 了 ， 我 不 离开 宾馆 。 = Wunderbar, ich bleibe im Hotel.
+- 好 ， 我 现在 离开 宾馆 。 = Gut, ich verlasse jetzt das Hotel. | Dann steht er mit deinem Koffer allein da.
+- 他 一 点 到 吗 ？ 太 晚 了 ！ = Er kommt um eins? Das ist zu spät! | 一个小时 ist eine Stunde. Ein Uhr wäre 一点.
+N 好 。 下 次 别 忘 了 带 行李箱 ！ = Gut. Vergessen Sie Ihren Koffer nächstes Mal nicht!
+
+@mission m11 | h3u8 | Pläne fürs Wochenende | 🐼 | 李娜
+I Li Na schreibt dir. Dein Bein tut noch weh, du willst wenig Geld ausgeben, und am Samstag passt du auf deine kleine Schwester auf.
+Z Such etwas, das mit deinem Bein geht
+Z Bleib günstig
+Z Einigt euch auf einen Tag
+N 周末 我们 去 爬山 吧 ！ = Lass uns am Wochenende wandern gehen!
++ 我 的 腿 还 很 疼 ， 不 能 爬山 。 = Mein Bein tut noch sehr weh, ich kann nicht wandern.
+- 好 ， 几 点 去 ？ = Gut, wann gehen wir los? | Mit dem Bein kommst du nicht weit.
+- 我 的 帽子 很 疼 。 = Mein Hut tut weh. | Hüte haben selten Schmerzen. Das Bein ist 腿.
+N 对不起 ， 我 忘 了 ！ 那 去 看 音乐 表演 吧 ， 票 六 百 块 。 = Entschuldige, das hatte ich vergessen! Dann gehen wir ins Konzert, die Karte kostet 600 Kuai.
++ 六 百 块 太 贵 了 。 有 便宜 的 吗 ？ = 600 Kuai sind mir zu teuer. Gibt es etwas Günstigeres?
+- 六 百 块 ？ 真 便宜 ！ = 600 Kuai? Wie günstig! | Du willst wenig Geld ausgeben.
+- 我 不 喜欢 你 的 声音 。 = Ich mag deine Stimme nicht. | Autsch. Li Na singt gar nicht selbst.
+N 去 看 熊猫 怎么样 ？ 动物园 的 票 二 十 块 。 = Wie wäre es mit den Pandas? Der Zoo kostet 20 Kuai.
++ 太 好 了 ， 我 最 喜欢 熊猫 ！ = Super, Pandas mag ich am liebsten!
+- 我 不 买 熊猫 。 = Ich kaufe keinen Panda. | 20 Kuai kostet nur der Eintritt.
+- 二 十 块 太 贵 了 ！ = 20 Kuai sind zu teuer! | Günstiger wird es nicht mehr.
+N 星期 六 去 还是 星期 天 去 ？ = Am Samstag oder am Sonntag?
++ 星期 天 吧 ， 星期 六 我 要 照顾 妹妹 。 = Am Sonntag, samstags passe ich auf meine kleine Schwester auf.
+- 星期 六 吧 ， 我 有 时间 。 = Am Samstag, da habe ich Zeit. | Am Samstag passt du auf deine Schwester auf.
+- 是 。 = Ja. | Eine Frage mit 还是 (oder) kann man nicht mit Ja beantworten.
+N 好 ！ 我 带 照相机 ， 你 带 什么 ？ = Gut! Ich bringe die Kamera mit. Was bringst du mit?
++ 我 带 水果 和 水 。 = Ich bringe Obst und Wasser mit.
+- 我 带 熊猫 。 = Ich bringe den Panda mit. | Der wohnt schon dort.
+- 我 坐 地铁 。 = Ich nehme die U-Bahn. | Gefragt ist, was du mitbringst: 带.
+N 好 ， 星期 天 上午 十 点 在 动物园 门口 见 ！ = Gut, Sonntag um zehn vor dem Zoo!
+
+@mission m12 | h3u11 | Zu Gast bei der Familie | 🎁 | Wang Mings Mutter
+I Du bist zum ersten Mal bei Wang Mings Eltern zum Essen eingeladen. Du hast ein Geschenk dabei und bist mit dem Auto gekommen.
+Z Überreich dein Geschenk
+Z Bleib höflich und bescheiden
+Z Trink keinen Alkohol
+Z Verabschiede dich rechtzeitig
+N 欢迎 欢迎 ， 请 进 ！ = Willkommen, komm herein!
++ 阿姨 好 ！ 这 是 送 给 您 的 礼物 。 = Guten Tag! Das ist ein Geschenk für Sie.
+- 阿姨 好 ！ 我 的 礼物 在 哪儿 ？ = Guten Tag! Wo ist mein Geschenk? | Der Gast bringt etwas mit, nicht umgekehrt.
+- 阿姨 再见 ！ = Auf Wiedersehen! | Du bist gerade erst angekommen.
+N 你 来 就 好 ， 为什么 还 带 礼物 ？ = Schön, dass du da bist. Warum bringst du denn noch ein Geschenk mit?
++ 是 德国 的 茶 ， 希望 您 喜欢 。 = Es ist Tee aus Deutschland, ich hoffe, er schmeckt Ihnen.
+- 好 ， 那 我 带 回 家 。 = Gut, dann nehme ich es wieder mit. | Das ist nur eine Höflichkeit. Natürlich freut sie sich.
+- 因为 它 很 便宜 。 = Weil es sehr billig war. | Über den Preis eines Geschenks spricht man besser nicht.
+N 你 的 普通话 说 得 真 好 ！ = Dein Chinesisch ist wirklich gut!
++ 谢谢 ， 其实 我 还 要 多 练习 。 = Danke, aber ich muss eigentlich noch viel üben.
+- 当然 ， 我 说 得 最 好 。 = Natürlich, ich spreche es am besten. | Auf Lob antwortet man in China lieber bescheiden.
+- 阿姨 ， 您 说 得 也 不 错 。 = Ihres ist auch nicht schlecht. | Sie ist Chinesin, das Lob kommt seltsam an.
+N 来 ， 我们 喝 啤酒 ！ = Komm, wir trinken Bier!
++ 我 是 开 车 来 的 ， 喝 茶 就 可以 了 。 = Ich bin mit dem Auto da, Tee reicht mir.
+- 好 ， 先 喝 五 瓶 ！ = Gut, erst mal fünf Flaschen! | Du musst noch Auto fahren.
+- 您 的 啤酒 不 好 。 = Ihr Bier schmeckt nicht. | Das ist unhöflich. Nenn lieber den wahren Grund.
+N 你 吃 饱 了 吗 ？ 再 吃 一 碗 米饭 吧 ！ = Bist du satt? Iss doch noch eine Schale Reis!
++ 我 吃 饱 了 ， 您 做 的 菜 特别 好吃 ！ = Ich bin satt, Ihr Essen ist besonders lecker!
+- 没 吃 饱 ， 菜 太 少 了 。 = Nein, es gab zu wenig. | Damit beleidigst du die Gastgeberin.
+- 我 还是 去 饭馆 吃 吧 。 = Ich esse lieber im Restaurant. | Autsch. Lob das Essen lieber.
+* Es ist schon spät. Wang Mings Vater gähnt.
+N 已经 十 点 了 ， 时间 真 快 ！ = Es ist schon zehn, wie schnell die Zeit vergeht!
++ 是 啊 ， 我 应该 回 家 了 。 谢谢 您 ！ = Ja, ich sollte nach Hause. Vielen Dank!
+- 没关系 ， 我 住 在 这儿 。 = Macht nichts, ich wohne jetzt hier. | Ein guter Gast merkt, wann es Zeit ist zu gehen.
+- 十 点 ？ 我们 去 唱歌 吧 ！ = Zehn Uhr? Gehen wir singen! | Die Gastgeber sind müde. Das war ein Wink.
+N 路 上 小心 ， 一定 要 再 来 ！ = Komm gut nach Hause und komm unbedingt wieder!
+
+@mission m13 | h4u3 | Das Vorstellungsgespräch | 💼 | Personalchefin
+I Du bewirbst dich bei einer Reisefirma. Drei Jahre lang warst du Reiseleiter und hast ein Team von zehn Leuten geleitet.
+Z Zeig deine Erfahrung
+Z Sprich ehrlich über eine Schwäche
+Z Stell am Ende eine gute Frage
+N 你 好 ， 请 坐 。 先 介绍 一下 自己 吧 。 = Guten Tag, bitte setzen Sie sich. Stellen Sie sich erst einmal vor.
++ 您 好 ， 我 做 了 三 年 导游 ， 很 喜欢 这 个 职业 。 = Guten Tag, ich war drei Jahre Reiseleiter und mag diesen Beruf sehr.
+- 您 先 介绍 自己 吧 。 = Stellen Sie sich doch zuerst vor. | Im Vorstellungsgespräch bist du zuerst dran.
+- 您 好 ， 我 最 喜欢 睡觉 。 = Guten Tag, am liebsten schlafe ich. | Ehrlich, aber für die Stelle eher unwichtig.
+N 你 为什么 想 来 我们 公司 ？ = Warum möchten Sie zu uns?
++ 我 想 提高 自己 的 能力 ， 也 喜欢 和 客人 见面 。 = Ich möchte mich weiterentwickeln und habe gern mit Gästen zu tun.
+- 因为 你们 的 奖金 很 高 。 = Weil Ihre Prämien so hoch sind. | Geld als einziger Grund kommt nicht gut an.
+- 因为 别 的 公司 都 不 要 我 。 = Weil mich keine andere Firma will. | Das weckt kein Vertrauen.
+N 你 有 管理 经验 吗 ？ = Haben Sie Führungserfahrung?
++ 有 ， 我 以前 负责 管理 十 个 人 。 = Ja, ich war früher für zehn Leute verantwortlich.
+- 有 ， 我 的 经理 很 有 经验 。 = Ja, mein Chef hatte viel Erfahrung. | Gefragt ist deine Erfahrung, nicht die deines Chefs.
+- 没 有 ， 我 还 没 工作 过{guo} 。 = Nein, ich habe noch nie gearbeitet. | Du hast drei Jahre lang ein Team geleitet.
+N 你 觉得 自己 有 什么 缺点 ？ = Welche Schwächen haben Sie?
++ 我 以前 有点 粗心 ， 所以 现在 每 次 都 检查 两 次 。 = Früher war ich etwas unachtsam, deshalb prüfe ich jetzt alles zweimal.
+- 我 没 有 缺点 ， 只 有 优点 。 = Ich habe keine Schwächen, nur Stärken. | Das glaubt dir niemand. Nenn eine und was du dagegen tust.
+- 我 每 天 迟到 ， 但是 没关系 。 = Ich komme jeden Tag zu spät, aber das macht nichts. | Doch, dem Chef schon.
+N 这 个 工作 经常 要 加班 和 出差 ， 可以 吗 ？ = In diesem Job gibt es oft Überstunden und Dienstreisen. Geht das?
++ 可以 ， 我 很 喜欢 去 别 的 城市 工作 。 = Ja, ich arbeite sehr gern in anderen Städten.
+- 不 行 ， 我 五 点 一定 要 回 家 。 = Nein, um fünf muss ich zu Hause sein. | Damit ist das Gespräch wohl vorbei.
+- 可以 ， 出差 的 时候 我 可以 休息 。 = Ja, auf Dienstreisen kann ich mich ausruhen. | 出差 heißt, für die Arbeit zu reisen, nicht Urlaub.
+N 很 好 。 你 还 有 什么 问题 ？ = Sehr gut. Haben Sie noch Fragen?
++ 请问 ， 我 的 主要 任务 是 什么 ？ = Was wären denn meine Hauptaufgaben?
+- 您 一 个 月 赚 多少 钱 ？ = Wie viel verdienen Sie im Monat? | Nach dem Gehalt der Chefin fragt man nicht.
+- 我 什么 时候 可以 休息 ？ = Wann habe ich frei? | Kein guter letzter Eindruck. Frag nach der Arbeit selbst.
+N 问 得 好 ！ 你 很 优秀 ， 下 个 星期 就 来 上班 吧 ！ = Gute Frage! Sie sind hervorragend, fangen Sie nächste Woche an!
+
+@mission m14 | h4u5 | Flug verpasst! | ✈️ | Schalter
+I Wegen eines Staus hast du deinen Flug verpasst. Du musst heute noch nach Shanghai, darfst höchstens 500 Kuai draufzahlen und sitzt gern am Fenster.
+Z Komm heute noch nach Shanghai
+Z Zahl höchstens 500 Kuai drauf
+Z Sichere dir einen Fensterplatz
+N 您 好 ， 您 需要 帮助 吗 ？ = Guten Tag, brauchen Sie Hilfe?
++ 路 上 堵车 ， 我 来 晚 了 ， 飞机 已经 起飞 了 。 = Es gab Stau, ich kam zu spät und das Flugzeug ist schon weg.
+- 飞机 堵车 了 。 = Das Flugzeug stand im Stau. | Du standest im Stau, nicht das Flugzeug.
+- 我 提前 两 个 小时 到 了 。 = Ich war zwei Stunden zu früh da. | Dann hättest du ihn nicht verpasst.
+N 别 着急 。 您 要 去 哪儿 ？ = Keine Sorge. Wohin müssen Sie?
++ 去 上海 ， 我 今天 必须 到 。 = Nach Shanghai, ich muss heute noch ankommen.
+- 去 哪儿 都 可以 。 = Egal wohin. | Du musst nach Shanghai.
+- 我 从 上海 来 。 = Ich komme aus Shanghai. | 从 heißt „von“. Du willst erst hin.
+N 明天 早上 八 点 有 航班 。 = Morgen früh um acht gibt es einen Flug.
++ 明天 就 来不及 了 。 今天 还 有 航班 吗 ？ = Morgen ist es zu spät. Gibt es heute noch einen Flug?
+- 好 ， 八 点 来得及 。 = Gut, acht Uhr schaffe ich. | Du musst heute noch ankommen.
+- 我 不 想 坐 船 。 = Ich möchte nicht mit dem Schiff fahren. | 航班 ist ein Flug.
+N 晚上 七 点 还 有 一 个 座位 ， 但是 要 多 付 四 百 块 。 = Um sieben Uhr abends gibt es noch einen Platz, er kostet aber 400 Kuai mehr.
++ 可以 ， 我 就 坐 这 个 航班 。 = In Ordnung, ich nehme diesen Flug.
+- 太 贵 了 ， 我 走 路 去 上海 。 = Zu teuer, ich gehe zu Fuß nach Shanghai. | 400 liegt in deinem Rahmen, und zu Fuß dauert es Wochen.
+- 我 要 七 个 座位 。 = Ich möchte sieben Plätze. | 七点 ist die Abflugzeit. Du reist allein.
+N 好 的 。 您 喜欢 坐 在 哪儿 ？ = Gut. Wo sitzen Sie am liebsten?
++ 我 喜欢 靠 窗 的 座位 。 = Am liebsten am Fenster.
+- 我 喜欢 司机 的 座位 。 = Am liebsten auf dem Fahrersitz. | Den Platz gibt der Pilot nicht her.
+- 我 喜欢 坐 在 家 里 。 = Am liebsten zu Hause. | Dann kommst du nie in Shanghai an.
+N 请 注意 ， 您 六 点 以前 必须 到 入口 。 = Bitte beachten Sie: Sie müssen vor sechs am Eingang sein.
++ 好 ， 这 次 我 一定 提前 到 ！ = Gut, diesmal bin ich bestimmt früher da!
+- 好 ， 我 六 点 半 准时 到 。 = Gut, ich bin pünktlich um halb sieben da. | 六点以前 heißt „vor sechs“.
+- 好 ， 我 先 回 家 睡觉 。 = Gut, ich fahre erst mal nach Hause schlafen. | So verpasst du auch den nächsten Flug.
+N 好 的 ， 祝 您 旅游 愉快 ！ = Gut, ich wünsche Ihnen eine schöne Reise!
+
+@mission m15 | h4u7 | Das Essen ist falsch | 🥟 | Kellnerin
+I Du hast eine Suppe und Yuxiang-Fleischstreifen bestellt, ausdrücklich ohne Schärfe. Lammfleisch magst du nicht. Du willst mit Karte zahlen und nichts verschwenden.
+Z Reklamiere freundlich
+Z Vermeide Lammfleisch
+Z Zahl mit Karte
+* Die Suppe schmeckt wie Meerwasser.
+N 这 是 您 的 汤 ， 味道 怎么样 ？ = Hier ist Ihre Suppe. Wie schmeckt sie?
++ 服务员 ， 汤 太 咸 了 ， 能 换 一 份 吗 ？ = Entschuldigung, die Suppe ist zu salzig. Kann ich eine neue haben?
+- 汤 太 甜 了 ， 能 换 一 份 吗 ？ = Die Suppe ist zu süß. Kann ich eine neue haben? | 甜 ist süß, 咸 ist salzig.
+- 味道 很 好 ， 再 来 一 份 ！ = Schmeckt prima, noch eine! | Meerwasser im Doppelpack? Lieber reklamieren.
+* Jetzt kommen die Fleischstreifen. Deine Zunge brennt.
+N 真 抱歉 ， 我 马上 换 ！ 鱼香肉丝 怎么样 ？ = Tut mir sehr leid, ich tausche sie sofort! Wie sind die Fleischstreifen?
++ 太 辣 了 ， 我 说 过{guo} 不 要 辣 的 。 = Zu scharf. Ich hatte gesagt, nicht scharf.
+- 这 里 没 有 鱼 ， 我 要 换 。 = Da ist kein Fisch drin, ich möchte umtauschen. | Das gehört so: 鱼香 heißt nur „nach Fisch duftend“. Dein Problem ist die Schärfe.
+- 很 香 ， 我 最 喜欢 辣 的 。 = Sehr lecker, ich liebe es scharf. | Du hattest es ohne Schärfe bestellt.
+N 对不起 ， 是 我们 弄 错 了 。 这 个 菜 免费 ， 再 送 您 一 份 饺子 ， 好 吗 ？ = Entschuldigung, unser Fehler. Das Gericht ist gratis, und Sie bekommen noch Jiaozi dazu, ja?
++ 谢谢 ！ 饺子 里 有 羊肉 吗 ？ = Danke! Ist in den Jiaozi Lammfleisch?
+- 不 行 ， 我 一定 要 付 钱 。 = Nein, ich will unbedingt bezahlen. | Das Angebot ist nett gemeint. Nimm es ruhig an.
+- 谢谢 ！ 羊肉 的 最 好 。 = Danke! Am liebsten mit Lamm. | Lammfleisch magst du nicht.
+N 没 有 羊肉 ， 是 鸡蛋 和 西红柿 的 。 = Kein Lamm, sie sind mit Ei und Tomate.
++ 太 好 了 ， 那 我 尝尝 。 = Wunderbar, dann probiere ich sie.
+- 那 不 行 ， 我 不 吃 羊肉 。 = Das geht nicht, ich esse kein Lamm. | Sie hat gerade gesagt, dass kein Lamm drin ist.
+- 西红柿 是 免费 的 沙发 吗 ？ = Ist die Tomate ein Gratis-Sofa? | Ein Sofa steht nicht auf der Karte.
+N 一共 九 十 六 块 。 您 怎么 付 ？ = Das macht 96 Kuai. Wie möchten Sie bezahlen?
++ 我 用 信用卡 ， 可以 吗 ？ = Mit Karte, geht das?
+- 我 没 带 钱 ， 你 请客 吧 。 = Ich habe kein Geld dabei, lade du mich ein. | Du hast deine Karte dabei: 信用卡.
+- 用 筷子 。 = Mit Stäbchen. | So isst du. Bezahlen willst du mit Karte.
+N 可以 。 还 剩 几 个 饺子 ， 您 要 带 走 吗 ？ = Ja. Es sind noch ein paar Jiaozi übrig. Möchten Sie sie mitnehmen?
++ 要 ， 别 浪费 。 = Ja, nichts verschwenden.
+- 不 要 ， 扔 了 吧 。 = Nein, werfen Sie sie weg. | Du wolltest nichts verschwenden.
+- 我 已经 带 来 了 。 = Ich habe sie schon mitgebracht. | 带走 ist mitnehmen, 带来 ist mitbringen.
+N 好 的 ， 欢迎 您 再 来 ！ = Gern, kommen Sie wieder!
+
+@mission m16 | h4u13 | Die Überraschungsparty | 🎂 | 王明
+I Li Na hat am Samstag Geburtstag. Du planst mit Wang Ming eine Überraschungsparty. Sie darf nichts davon merken, und du brauchst einen Plan für schlechtes Wetter.
+Z Halte die Party geheim
+Z Hab einen Plan B bei Regen
+Z Sorg dafür, dass alle rechtzeitig da sind
+N 星期 六 是 李娜 的 生日 ， 我们 怎么 安排 ？ = Am Samstag hat Li Na Geburtstag. Was machen wir?
++ 我们 举办 一 个 晚会 ， 但是 先 别 告诉 她 ！ = Wir geben eine Party, aber sag ihr noch nichts!
+- 我 马上 打电话 告诉 她 我们 的 计划 。 = Ich rufe sie sofort an und erzähle ihr unseren Plan. | Dann ist es keine Überraschung mehr.
+- 她 的 生日 已经 结束 了 。 = Ihr Geburtstag ist schon vorbei. | Er ist erst am Samstag.
+N 好 主意 ！ 在 哪儿 举办 ？ = Gute Idee! Wo feiern wir?
++ 在 公园 ， 如果 下雨 ， 就 在 我 家 。 = Im Park, und wenn es regnet, bei mir zu Hause.
+- 在 公园 ， 蛋糕 不 怕 下雨 。 = Im Park, dem Kuchen macht Regen nichts aus. | Dem Kuchen schon. Du brauchst einen Plan B.
+- 在 李娜 家 ， 请 她 准备 一切 。 = Bei Li Na, sie soll alles vorbereiten. | Dann merkt sie es garantiert.
+N 没 问题 。 我 负责 什么 ？ = Kein Problem. Wofür bin ich zuständig?
++ 你 负责 蛋糕 ， 顺便 买 一些 饮料 。 = Du kümmerst dich um den Kuchen und kaufst nebenbei ein paar Getränke.
+- 你 负责 通知 李娜 。 = Du sagst Li Na Bescheid. | Genau sie darf es nicht erfahren.
+- 你 负责 天气 。 = Du bist für das Wetter zuständig. | Das wäre praktisch, aber so viel Einfluss hat Wang Ming nicht.
+N 李娜 七 点 到 公园 。 我们 几 点 集合 ？ = Li Na kommt um sieben in den Park. Wann treffen wir uns?
++ 大家 六 点 半 集合 ， 千万 别 迟到 ！ = Alle treffen sich um halb sieben, kommt bloß nicht zu spät!
+- 大家 八 点 集合 ， 让 她 先 等 一会儿 。 = Alle treffen sich um acht, sie soll erst mal warten. | Zur Überraschung müsst ihr vor ihr da sein.
+- 大家 昨天 集合 。 = Alle haben sich gestern getroffen. | Gesucht ist eine Uhrzeit vor sieben.
+* Eine Stunde später schreibt Wang Ming noch einmal, ganz aufgeregt.
+N 李娜 刚刚 问 我 星期 六 有 什么 计划 ！ 我 怎么 回答 ？ = Li Na hat mich gerade gefragt, was ich am Samstag vorhabe! Was antworte ich?
++ 你 就 说 你 要 加班 。 = Sag einfach, du machst Überstunden.
+- 你 就 说 我们 给 她 买 了 蛋糕 。 = Sag einfach, wir haben ihr einen Kuchen gekauft. | Damit verrätst du alles.
+- 你 就 说 晚会 七 点 正式 开始 。 = Sag einfach, die Party beginnt offiziell um sieben. | Welche Party? Sie darf nichts davon wissen!
+N 哈哈 ， 好 ！ 李娜 一定 会 很 吃惊 的 ！ = Haha, gut! Li Na wird Augen machen!

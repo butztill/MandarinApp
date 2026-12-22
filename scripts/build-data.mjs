@@ -249,6 +249,51 @@ const stories = [];
   });
 }
 
+// ---------- Rollen-Missionen ----------
+const missions = [];
+{
+  const lines = fs.readFileSync(path.join(ROOT, 'content', 'missions.txt'), 'utf8').split('\n');
+  let mi = null;
+  let scene = '';
+  lines.forEach((raw, ln) => {
+    const line = raw.trim();
+    const where = `missions.txt:${ln + 1}`;
+    if (!line || line.startsWith('//')) return;
+    if (line.startsWith('@mission ')) {
+      const [id, unit, title, icon, who] = line.slice(9).split('|').map((x) => x.trim());
+      if (!units.some((u) => u.id === unit)) errors.push(`${where}: unbekannte Einheit ${unit}`);
+      if (missions.some((m) => m.id === id || m.unit === unit)) errors.push(`${where}: Mission oder Einheit doppelt`);
+      mi = { id, unit, title, icon, who, intro: '', goals: [], turns: [] };
+      missions.push(mi);
+      return;
+    }
+    if (!mi) { errors.push(`${where}: außerhalb einer Mission`); return; }
+    const tag = line.slice(0, 2);
+    const rest = line.slice(2).trim();
+    const turn = mi.turns[mi.turns.length - 1];
+    if (tag === 'I ') mi.intro = rest;
+    else if (tag === 'Z ') mi.goals.push(rest);
+    else if (tag === '* ') scene = rest;
+    else if (tag === 'N ') {
+      const say = parseSentence(rest, where);
+      if (say) mi.turns.push({ say, ...(scene ? { scene } : {}), options: [] });
+      scene = '';
+    } else if ((tag === '+ ' || tag === '- ') && turn) {
+      const [text, hint] = rest.split(' | ');
+      const s = parseSentence(text, where);
+      if (tag === '- ' && !hint) errors.push(`${where}: Hinweis fehlt`);
+      if (s) turn.options.push({ s, ok: tag === '+ ', ...(hint ? { hint: hint.trim() } : {}) });
+    } else errors.push(`${where}: unbekannte Zeile`);
+  });
+  for (const m of missions) {
+    m.turns.forEach((t, i) => {
+      const last = i === m.turns.length - 1;
+      if (last ? t.options.length : t.options.length !== 3 || t.options.filter((o) => o.ok).length !== 1)
+        errors.push(`Mission ${m.id}, Schritt ${i + 1}: erwartet ${last ? 'keine Antworten' : 'drei Antworten, davon eine richtige'}`);
+    });
+  }
+}
+
 // ---------- Sätze anreichern (Pinyin, Vokabelprüfung) ----------
 const allWordIds = new Set(words.keys());
 const unitIndex = new Map(units.map((u, i) => [u.id, i]));
@@ -275,6 +320,8 @@ function tokenPinyin(tokens, over = {}) {
     const cur = flat[f], nxt = flat[f + 1];
     const syl = res[cur.ti][cur.si];
     if (!nxt) continue;
+    // Über eine Sprechpause hinweg gibt es keinen Tonwechsel („不，谢谢“ bleibt bù)
+    if (tokens.slice(cur.ti + 1, nxt.ti).some((t) => PUNCT.test(t))) continue;
     const nextTone = syllTone(res[nxt.ti][nxt.si]);
     if (cur.ch === '不' && syllBase(syl) === 'bu') {
       res[cur.ti][cur.si] = nextTone === 4 ? 'bú' : 'bù';
@@ -325,6 +372,11 @@ for (const st of stories) {
   }
   st.after = units[maxI].id;
   st.sentences.forEach((x) => enrich(x, st.after));
+}
+
+for (const m of missions) for (const t of m.turns) {
+  enrich(t.say, m.unit);
+  t.options.forEach((o) => enrich(o.s, m.unit));
 }
 
 // Abdeckung prüfen
@@ -427,7 +479,7 @@ for (const w of words.values()) {
   if (cl.length) clCount++;
 }
 const glossOut = Object.fromEntries([...glossary.values()].map((g) => [g.h, { h: g.h, p: g.p, g: g.g }]));
-fs.writeFileSync(path.join(OUT, 'course.json'), JSON.stringify({ levels, units, stories }));
+fs.writeFileSync(path.join(OUT, 'course.json'), JSON.stringify({ levels, units, stories, missions }));
 fs.writeFileSync(path.join(OUT, 'words.json'), JSON.stringify({ words: wordsOut, glossary: glossOut, examples }));
 fs.writeFileSync(path.join(ROOT, 'scripts/.pinyin-review.txt'), [...words.values()].map((w) => `${w.lvl}\t${w.h}\t${w.p}\t${pinyin(w.h, { toneSandhi: false })}\t${w.g}`).join('\n'));
 fs.writeFileSync(path.join(OUT, 'syllables.json'), JSON.stringify(sylOut));
@@ -561,4 +613,4 @@ if (noGloss.length) console.warn(`Zeichen ohne deutsche Bedeutung (${noGloss.len
 fs.copyFileSync(path.join(srcDir, 'ARPHICPL.TXT'), path.join(STROKES_OUT, 'LICENSE-ARPHICPL.txt'));
 
 const sentCount = units.reduce((a, u) => a + u.sentences.length + u.dialogues.reduce((b, d) => b + d.lines.length, 0), 0);
-console.log(`\n✔ ${stories.length} Geschichten, ${clCount} Wörter mit Zählwort, ${units.length} Einheiten, ${words.size} Wörter, ${sentCount} Sätze, ${units.reduce((a, u) => a + u.lessons.length, 0)} Lektionen, ${copied} Strichfolgen${missingStroke.length ? ` (fehlend: ${missingStroke.join('')})` : ''}`);
+console.log(`\n✔ ${stories.length} Geschichten, ${missions.length} Missionen, ${clCount} Wörter mit Zählwort, ${units.length} Einheiten, ${words.size} Wörter, ${sentCount} Sätze, ${units.reduce((a, u) => a + u.lessons.length, 0)} Lektionen, ${copied} Strichfolgen${missingStroke.length ? ` (fehlend: ${missingStroke.join('')})` : ''}`);
