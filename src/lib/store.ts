@@ -109,6 +109,8 @@ export interface AppState {
   written?: Record<string, number>;
   /** Zeichen, deren Bausteine schon bei einem neuen Wort gezeigt wurden */
   seenChars?: Record<string, 1>;
+  /** Satzbau-Regeln: wie oft in Folge richtig angewendet (ab 3 erinnert die App nur noch auf Wunsch) */
+  orderOk?: Record<string, number>;
   /** Hörübungen pausiert bis (ms) */
   listenPausedUntil: number;
   /** Erinnerung ans laute Sprechen pausiert bis (ms) */
@@ -447,6 +449,11 @@ export function markCharsSeen(chars: string[]) {
     add.forEach((c) => (seenChars[c] = 1));
     return { ...s, seenChars };
   });
+}
+
+/** Satzbau-Regel richtig angewendet oder verletzt (dann erinnert die App wieder von selbst) */
+export function noteOrderRule(rule: string, ok: boolean) {
+  setState((s) => ({ ...s, orderOk: { ...s.orderOk, [rule]: ok ? (s.orderOk?.[rule] || 0) + 1 : 0 } }));
 }
 
 export function writtenLevel(ch: string) {

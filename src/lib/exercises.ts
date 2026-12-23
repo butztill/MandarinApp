@@ -18,6 +18,7 @@ import { SETTLED_IVL } from './srs';
 import { armOf, type Arms } from './experiment';
 import { GUESS_WORDS } from './guessWords';
 import { toneVariants } from './pinyin';
+import { orderHits } from './wordOrder';
 import { STROKE_MAP, STORIES, BAUSTEIN_GROUPS, CHARS, type Story, type Baustein } from '../data';
 
 export type McMode = 'meaning' | 'hanzi' | 'listen' | 'pinyin';
@@ -32,6 +33,8 @@ export type Exercise =
   | { kind: 'translate'; sentence: Sentence; options: string[]; answer: string; hideText?: boolean }
   | { kind: 'tone'; word: string }
   | { kind: 'type'; word: string }
+  /** Wort aus dem Kopf schreiben: nach der Bedeutung oder als Lücke in einem Satz */
+  | { kind: 'recall'; word: string; sentence?: Sentence }
   | { kind: 'write'; word: string; char: string }
   | { kind: 'speak'; sentence: Sentence }
   | { kind: 'question'; q: string; options: string[]; answer: string; story: string; expanded?: boolean }
@@ -43,7 +46,7 @@ export type Exercise =
   /** Gestufte Hilfe für ein Wort, das man immer wieder vergisst (Stufe = Zahl der Fehler, höchstens 4) */
   | { kind: 'help'; word: string; level: number };
 
-export type TipId = 'bausteine' | 'welcome' | 'intro' | 'pinyin' | 'tone' | 'listen' | 'match' | 'build' | 'fill' | 'write' | 'speak' | 'type' | 'measure';
+export type TipId = 'bausteine' | 'welcome' | 'intro' | 'pinyin' | 'tone' | 'listen' | 'match' | 'build' | 'fill' | 'write' | 'speak' | 'type' | 'recall' | 'measure';
 
 /** Welche Erklärung braucht eine Übung? */
 export function tipFor(ex: Exercise): TipId | null {
@@ -66,6 +69,8 @@ export function tipFor(ex: Exercise): TipId | null {
       return 'speak';
     case 'type':
       return 'type';
+    case 'recall':
+      return 'recall';
     case 'measure':
       return 'measure';
     default:
@@ -347,6 +352,7 @@ export function exerciseWords(ex: Exercise): string[] {
     case 'mc':
     case 'tone':
     case 'type':
+    case 'recall':
     case 'write':
       return [ex.word];
     case 'match':
@@ -451,7 +457,8 @@ export function lessonSession(lessonId: string): SessionSpec | null {
     title: `${unit.title} · Lektion ${index + 1}`,
     kind: 'lesson',
     id: lessonId,
-    exercises: [...ex, ...shuffle(later)],
+    // zum Schluss zwei der neuen Wörter aus dem Kopf schreiben
+    exercises: [...ex, ...shuffle(later), ...sample(W, 2).map((word) => ({ kind: 'recall' as const, word }))],
     introduce: W,
     arms,
   };
@@ -538,6 +545,19 @@ function nextSentence(word: string, cands: Sentence[]): Sentence {
   return cands.find((s) => sentenceIndex(word, s) > last) || cands[0];
 }
 
+/** Wort aus dem Kopf schreiben, möglichst als Lücke in einem Satz aus lauter bekannten Wörtern */
+export function recallExercise(word: string): Exercise {
+  const srs = getState().srs;
+  const ss = sentencesWith(word).filter(
+    (s) =>
+      s.tokens.length <= 14 &&
+      contentTokens(s).length >= 3 &&
+      s.tokens.filter((t) => t === word).length === 1 &&
+      s.tokens.every((t) => isPunct(t) || (WORDS[t] && srs[t])),
+  );
+  return ss.length ? { kind: 'recall', word, sentence: nextSentence(word, ss) } : { kind: 'recall', word };
+}
+
 /** Bedeutung abfragen, möglichst in einem Satz aus lauter bekannten Wörtern */
 function readingExercise(word: string, pool: string[]): Exercise {
   const ex = mcExercise(word, 'meaning', pool);
@@ -564,6 +584,7 @@ export function reviewSession(words: string[], title = 'Wiederholung'): SessionS
           ? [
               () => (listeningEnabled() ? mcExercise(w, 'listen', pool) : null),
               () => ({ kind: 'tone', word: w }),
+              () => recallExercise(w),
               () => mcExercise(w, 'hanzi', pool),
               () => {
                 const ss = sentencesWith(w).filter((x) => x.tokens.length <= 14);
@@ -571,6 +592,7 @@ export function reviewSession(words: string[], title = 'Wiederholung'): SessionS
               },
             ]
           : [
+              () => recallExercise(w),
               () => ({ kind: 'type', word: w }),
               () => writeExercise(w),
               () => {
@@ -602,7 +624,7 @@ export function checkSession(words: string[]): SessionSpec {
   return { title: '30-Tage-Check', kind: 'check', exercises: shuffle(words).map((w) => mcExercise(w, 'meaning', pool)) };
 }
 
-export type PracticeMode = 'listen' | 'write' | 'tones' | 'sentences' | 'speak' | 'pinyin' | 'measure';
+export type PracticeMode = 'listen' | 'write' | 'tones' | 'sentences' | 'speak' | 'pinyin' | 'measure' | 'recall' | 'order';
 
 export function practiceSession(mode: PracticeMode, words: string[]): SessionSpec {
   const pool = words.length >= 8 ? words : WORD_LIST.slice(0, 150).map((w) => w.id);
@@ -613,7 +635,7 @@ export function practiceSession(mode: PracticeMode, words: string[]): SessionSpe
     for (const s of unitSentences(u)) if (s.words.length && s.words.every((w) => wordSet.has(w))) sentPool.push(s);
   }
   const ex: Exercise[] = [];
-  const title = { listen: 'Hörtraining', write: 'Schreibtraining', tones: 'Töne üben', sentences: 'Satzbau', speak: 'Sprechen', pinyin: 'Pinyin tippen', measure: 'Zählwörter' }[mode];
+  const title = { listen: 'Hörtraining', write: 'Schreibtraining', tones: 'Töne üben', sentences: 'Satzbau', speak: 'Sprechen', pinyin: 'Pinyin tippen', measure: 'Zählwörter', recall: 'Aus dem Kopf schreiben', order: 'Satzbau-Regeln üben' }[mode];
   if (mode === 'listen') {
     ws.slice(0, 7).forEach((w) => ex.push(mcExercise(w, 'listen', pool)));
     sample(sentPool, 5).forEach((s) => ex.push(canBuild(s, 'listen') ? buildExercise(s, 'listen', sentPool) : translateExercise(s, sentPool) || buildExercise(s, 'zh', sentPool)));
@@ -633,6 +655,24 @@ export function practiceSession(mode: PracticeMode, words: string[]): SessionSpe
     });
   } else if (mode === 'pinyin') {
     ws.forEach((w) => ex.push({ kind: 'type', word: w }));
+  } else if (mode === 'recall') {
+    ws.forEach((w) => ex.push(recallExercise(w)));
+  } else if (mode === 'order') {
+    // Nur Sätze mit einer Satzbau-Regel, reihum eine andere
+    const easy = UNITS.slice(0, 5).flatMap((u) => u.sentences);
+    const usable = (list: Sentence[]) => shuffle(list.filter((s) => contentTokens(s).length >= 3 && canBuild(s, 'zh'))).map((s) => ({ s, rule: orderHits(s)[0]?.rule })).filter((x) => x.rule);
+    let left = usable(sentPool);
+    if (left.length < 6) left = usable(easy);
+    const others = left.map((x) => x.s);
+    while (ex.length < 10 && left.length) {
+      const round = new Set<string>();
+      left = left.filter(({ s, rule }) => {
+        if (round.has(rule) || ex.length >= 10) return true;
+        round.add(rule);
+        ex.push(buildExercise(s, 'zh', others));
+        return false;
+      });
+    }
   } else if (mode === 'speak') {
     sample(sentPool.length ? sentPool : UNITS[0].sentences, 8).forEach((s) => ex.push({ kind: 'speak', sentence: s }));
   } else {

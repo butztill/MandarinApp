@@ -11,6 +11,7 @@ import { PracticeScreen, FlashcardsScreen } from './screens/Practice';
 import { DictionaryScreen, WordScreen } from './screens/Dictionary';
 import { ReadHub, ReaderScreen, GrammarScreen } from './screens/Reading';
 import { PinyinScreen } from './screens/PinyinCourse';
+import { WordOrderScreen } from './screens/WordOrder';
 import { StrokeRulesScreen } from './screens/StrokeRules';
 import { BausteineScreen } from './screens/Bausteine';
 import { StoryScreen } from './screens/Stories';
@@ -49,7 +50,7 @@ import { getState } from './lib/store';
 
 const TABS = [
   { path: '/', match: ['', 'unit', 'sky', 'exam'], icon: 'home', label: 'Lernen' },
-  { path: '/practice', match: ['practice', 'flashcards', 'strokes', 'bausteine', 'duel'], icon: 'dumbbell', label: 'Üben' },
+  { path: '/practice', match: ['practice', 'flashcards', 'strokes', 'satzbau', 'bausteine', 'duel'], icon: 'dumbbell', label: 'Üben' },
   { path: '/read', match: ['read', 'grammar', 'story', 'lens'], icon: 'book', label: 'Lesen' },
   { path: '/dict', match: ['dict', 'word', 'char'], icon: 'search', label: 'Wörter' },
   { path: '/profile', match: ['profile', 'settings', 'experiment'], icon: 'user', label: 'Profil' },
@@ -114,7 +115,7 @@ function buildSessionInner(parts: string[], flow: boolean): { spec: SessionSpec 
       return { spec: reviewSession(weakWords(12), 'Schwache Wörter'), exit: '/practice' };
     case 'practice': {
       const words = b === 'learned' ? learnedWords() : UNITS.filter((u) => u.level === Number(b)).flatMap((u) => u.words);
-      return { spec: practiceSession(a as PracticeMode, words), exit: '/practice' };
+      return { spec: practiceSession(a as PracticeMode, words), exit: a === 'order' ? '/satzbau' : '/practice' };
     }
     case 'tonedrill': {
       const n = Number(a) || 1;
@@ -218,6 +219,9 @@ export default function App() {
       break;
     case 'pinyin':
       screen = <PinyinScreen />;
+      break;
+    case 'satzbau':
+      screen = <WordOrderScreen />;
       break;
     case 'strokes':
       screen = <StrokeRulesScreen />;

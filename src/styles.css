@@ -3391,3 +3391,56 @@ button.level-head {
   width: 100%;
   padding: 12px 0 4px;
 }
+
+/* Aus dem Kopf schreiben */
+.recall-de {
+  flex-basis: 100%;
+  text-align: center;
+}
+.recall-cands {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  margin-top: 12px;
+}
+.recall-help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  min-height: 44px;
+}
+
+/* Satzbau-Regeln */
+.order-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 0 auto 12px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  text-align: center;
+}
+.order-blocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+.order-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.order-block .hz {
+  font-size: 1.35rem;
+}
