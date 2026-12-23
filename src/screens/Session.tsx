@@ -5,6 +5,8 @@ import { type Exercise, type SectionedExercise, type SessionSpec, type TipId, ex
 import { AudioButton, ChineseText, Icon, Pinyin, ProgressBar, Modal } from '../components/common';
 import { StrokeWriter, StrokeOrderStrip, loadChar, type StrokeWriterHandle } from '../components/StrokeWriter';
 import { ruleHint, ruleForStroke, STROKE_RULES } from '../lib/strokeRules';
+import { ORDER_LEARNED, orderHits, orderMistake, orderRule, swappedTime } from '../lib/wordOrder';
+import { checkRecall, pinyinCandidates, recallHint } from '../lib/recall';
 import { TonePad } from '../components/TonePad';
 import { CharBreakdown } from '../components/CharBreakdown';
 import { CharParts, hasParts } from '../components/CharParts';
@@ -12,7 +14,7 @@ import { speak, speakSyllable, hasSyllable, onSpeaking, stopSpeaking, getRecogni
 import { playSound, vibrate } from '../lib/sound';
 import { recordCheck } from '../lib/experiment';
 import { needsPinyin, recordAnswer, introduceWords, settleWord, confusedWith, pauseWord } from '../lib/srs';
-import { addXp, markLesson, setState, useSettings, getState, addMistake, resolveMistake, pauseListening, pauseSpeaking, markTipSeen, markGlossSeen, markCharsSeen, writtenLevel, setWrittenLevel } from '../lib/store';
+import { addXp, markLesson, setState, useSettings, getState, addMistake, resolveMistake, pauseListening, pauseSpeaking, markTipSeen, markGlossSeen, markCharsSeen, noteOrderRule, writtenLevel, setWrittenLevel } from '../lib/store';
 import { applyPlacement } from '../lib/progress';
 import { navigate } from '../lib/router';
 import { evaluateAchievements, type Achievement } from '../lib/achievements';
@@ -39,10 +41,10 @@ export interface Result {
 
 /**
  * Aufgaben, bei denen ein Fehler nicht heißt, dass das Wort vergessen ist:
- * Satzbau und Übersetzung (ein Fehler betrifft nicht jedes Wort im Satz) und Schreiben
- * (wer ein Zeichen nicht aus dem Kopf schreiben kann, erkennt es trotzdem beim Lesen).
+ * Satzbau und Übersetzung (ein Fehler betrifft nicht jedes Wort im Satz) und Schreiben, von Hand
+ * oder getippt (wer ein Wort nicht aus dem Kopf schreiben kann, erkennt es trotzdem beim Lesen).
  */
-const NO_LAPSE_KINDS = new Set(['build', 'translate', 'speak', 'write']);
+const NO_LAPSE_KINDS = new Set(['build', 'translate', 'speak', 'write', 'recall']);
 
 interface ExProps<E extends Exercise = Exercise> {
   ex: E;
@@ -50,6 +52,8 @@ interface ExProps<E extends Exercise = Exercise> {
   setReady: (b: boolean) => void;
   registerCheck: (fn: (() => Result) | null) => void;
   finish: (r: Result) => void;
+  /** Prüfung oder Test: keine Erinnerungen zeigen */
+  test: boolean;
 }
 
 interface DoneInfo {
@@ -333,7 +337,7 @@ export function Session({ spec, onExit, onRestart }: { spec: SessionSpec; onExit
       )}
       {item.retry && <div className="retry-tag">Noch einmal</div>}
       <div className="session-body" key={item.key}>
-        <ExerciseView ex={ex} locked={!!result} setReady={setReady} registerCheck={registerCheck} finish={handleResult} />
+        <ExerciseView ex={ex} locked={!!result} setReady={setReady} registerCheck={registerCheck} finish={handleResult} test={['exam', 'placement', 'test'].includes(spec.kind)} />
       </div>
       <div className={`session-foot ${result ? (result.correct ? 'ok' : 'bad') : ''}`}>
         {result && (
@@ -531,6 +535,8 @@ function ExerciseView(props: ExProps) {
       return <ToneEx {...(props as ExProps<typeof ex>)} />;
     case 'type':
       return <TypeEx {...(props as ExProps<typeof ex>)} />;
+    case 'recall':
+      return <RecallEx {...(props as ExProps<typeof ex>)} />;
     case 'write':
       return <WriteEx {...(props as ExProps<typeof ex>)} />;
     case 'speak':
@@ -722,6 +728,18 @@ const TIPS: Record<TipId, { icon: string; title: string; body: () => ReactNode }
       <p>
         Tippe die Buchstaben, zum Beispiel <strong>nihao</strong>. Darunter zeichnest du für jedes Zeichen den Ton, so wie die Stimme verläuft: <strong>waagerecht</strong> = ā, <strong>nach oben</strong> = á, <strong>runter und wieder hoch</strong> = ǎ, <strong>nach unten</strong> = à, <strong>kurzer Tipp</strong> = neutral. Für ü tippst du <strong>v</strong> (nv = nü).
       </p>
+    ),
+  },
+  recall: {
+    icon: '默',
+    title: 'Aus dem Kopf schreiben',
+    body: () => (
+      <>
+        <p>
+          Du siehst die Bedeutung und schreibst das chinesische Wort selbst. Tippe es in Lautschrift ohne Töne, zum Beispiel <strong>nihao</strong>. Darunter erscheinen dann die passenden Zeichen, wie bei einer chinesischen Tastatur. Klingen mehrere Wörter gleich, tippst du das richtige an.
+        </p>
+        <p className="small muted">Für ü tippst du v (nv = nü). Hast du eine chinesische Tastatur, kannst du auch direkt Zeichen eingeben.</p>
+      </>
     ),
   },
   measure: {
@@ -1567,7 +1585,7 @@ function tokenPinyin(s: Sentence, t: string) {
   return lookup(t)?.p || '';
 }
 
-function BuildEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exercise, { kind: 'build' }>>) {
+function BuildEx({ ex, locked, setReady, registerCheck, test }: ExProps<Extract<Exercise, { kind: 'build' }>>) {
   const settings = useSettings();
   const bank = useMemo(() => ex.bank.map((t, i) => ({ t, i })), [ex.bank]);
   const [chosen, setChosen] = useState<number[]>([]);
@@ -1575,6 +1593,10 @@ function BuildEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exerci
   const isZh = ex.mode !== 'de';
   const peek = usePeek(locked, s.tokens);
   const py = peek.on || (locked && settings.showPinyin);
+  // Erinnerung an die Satzbau-Regel: von selbst, bis sie ein paar Mal geklappt hat, danach auf Antippen
+  const hits = useMemo(() => (isZh && !test ? orderHits(s) : []), [isZh, test, s]);
+  const rule = hits.length && ex.mode === 'zh' ? orderRule(hits[0].rule) : null;
+  const [showRule, setShowRule] = useState(() => !!rule && (getState().orderOk?.[rule.id] || 0) < ORDER_LEARNED);
   const norm = (x: string) => x.toLowerCase().replace(/[.,!?;:„“"'…]/g, '');
 
   useEffect(() => {
@@ -1584,11 +1606,17 @@ function BuildEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exerci
         ? null
         : () => {
             const given = chosen.map((i) => bank[i].t);
-            const correct = isZh ? given.join('') === ex.answer.join('') : norm(given.join(' ')) === norm(ex.answer.join(' '));
-            return { correct, solution: <SentenceSolution s={s} />, speakText: ex.mode === 'de' ? undefined : sentenceText(s) };
+            const exact = isZh ? given.join('') === ex.answer.join('') : norm(given.join(' ')) === norm(ex.answer.join(' '));
+            // „今天我…“ statt „我今天…“ ist genauso richtig
+            const swapped = isZh && !exact && ex.mode !== 'listen' && given.join('') === swappedTime(s)?.join('');
+            const correct = exact || swapped;
+            const slip = isZh && !correct ? orderMistake(s, given) : null;
+            if (hits.length && (correct || slip)) noteOrderRule(slip?.rule || hits[0].rule, correct);
+            const note = swapped ? 'Beides geht: Die Zeit darf vor oder nach dem „Wer“ stehen.' : slip ? `${orderRule(slip.rule).title}. Hier: ${slip.here}.` : undefined;
+            return { correct, note, solution: <SentenceSolution s={s} />, speakText: ex.mode === 'de' ? undefined : sentenceText(s) };
           },
     );
-  }, [chosen, bank, ex, s, isZh, setReady, registerCheck]);
+  }, [chosen, bank, ex, s, isZh, hits, setReady, registerCheck]);
 
   const tap = (i: number) => {
     if (locked) return;
@@ -1622,6 +1650,18 @@ function BuildEx({ ex, locked, setReady, registerCheck }: ExProps<Extract<Exerci
           <ChineseText tokens={s.tokens} pinyin={s.pinyin} size="md" showPinyin={py} />
         </div>
       )}
+      {rule &&
+        !locked &&
+        (showRule ? (
+          <div className="order-hint">
+            <span className="tiny muted">{rule.title}</span>
+            <strong>{rule.pattern}</strong>
+          </div>
+        ) : (
+          <button type="button" className="link-btn small peek-btn" onClick={() => setShowRule(true)}>
+            Satzbau-Tipp
+          </button>
+        ))}
       {peek.button}
       {ex.mode === 'listen' && (
         <div className="prompt-listen">
@@ -2006,6 +2046,119 @@ function TypePreview({ val }: { val: string }) {
       <span className="small muted">Mit Tonzeichen: </span>
       <Pinyin p={marked} className="type-preview-py" />
     </p>
+  );
+}
+
+// ---------- Aus dem Kopf schreiben ----------
+function RecallEx({ ex, locked, setReady, registerCheck, finish }: ExProps<Extract<Exercise, { kind: 'recall' }>>) {
+  const settings = useSettings();
+  const w = WORDS[ex.word];
+  const s = ex.sentence;
+  const peek = usePeek(locked, s ? s.tokens.filter((t) => t !== w.id) : []);
+  const [val, setVal] = useState('');
+  const [hint, setHint] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  // Zur Auswahl stehen gelernte Wörter, wie bei einer Tastatur, die nur den eigenen Wortschatz kennt
+  const words = useMemo(() => [w.id, ...Object.keys(getState().srs)], [w.id]);
+  const cands = pinyinCandidates(val, words);
+  // Klingen mehrere Wörter gleich, muss man sich für eines entscheiden
+  const open = cands.length > 1;
+  const canCheck = val.trim().length > 0 && !open;
+  const solution = s ? <SentenceSolution s={s} /> : <WordSolution id={w.id} />;
+  const speakText = s ? sentenceText(s) : w.h;
+
+  const check = (): Result => {
+    const r = checkRecall(val, w.id, words);
+    if (r.kind === 'right') return { correct: true, hint, solution: <WordSolution id={w.id} />, speakText };
+    if (r.kind === 'synonym')
+      return {
+        correct: true,
+        ungraded: true,
+        title: 'Passt auch!',
+        solution: <WordSolution id={w.id} />,
+        note: `Dieses Wort war gesucht. ${WORDS[r.word].h} bedeutet fast das Gleiche.`,
+        speakText,
+      };
+    return { correct: false, solution, note: r.word ? `${WORDS[r.word].h} heißt „${shortGloss(WORDS[r.word].g)}“.` : undefined, speakText };
+  };
+  useEffect(() => {
+    input.current?.focus();
+  }, []);
+  useEffect(() => {
+    setReady(canCheck);
+    registerCheck(canCheck ? check : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [val, hint, canCheck, setReady, registerCheck]);
+
+  return (
+    <div className="ex">
+      <h2 className="ex-title">{s ? 'Welches Wort fehlt?' : 'Schreibe das Wort auf Chinesisch'}</h2>
+      {s && (
+        <div className="prompt-sentence">
+          <ChineseText tokens={s.tokens} pinyin={s.pinyin} hideIndex={locked ? undefined : s.tokens.indexOf(w.id)} size="lg" showPinyin={peek.on || (locked && settings.showPinyin)} highlight={locked ? [w.id] : undefined} interactive={locked} />
+          <div className="small muted recall-de">„{s.de}“</div>
+        </div>
+      )}
+      <div className="prompt-de">„{w.g}“</div>
+      {s && peek.button}
+      <input
+        ref={input}
+        className="text-input"
+        value={val}
+        disabled={locked}
+        onChange={(e) => setVal(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' || e.nativeEvent.isComposing || locked || !canCheck) return;
+          e.preventDefault();
+          e.stopPropagation();
+          finish(check());
+        }}
+        placeholder="Lautschrift oder Zeichen"
+        aria-label="Das chinesische Wort"
+        autoCapitalize="off"
+        autoCorrect="off"
+        autoComplete="off"
+        spellCheck={false}
+      />
+      <div className="recall-cands" aria-live="polite">
+        {!locked &&
+          cands.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className="chip chip-btn"
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={() => {
+                setVal(WORDS[id].h);
+                playSound('tap');
+                input.current?.focus();
+              }}
+            >
+              <span className="hz" lang="zh-CN">{WORDS[id].h}</span>
+            </button>
+          ))}
+      </div>
+      {!locked && (
+        <div className="recall-help">
+          {open ? (
+            <span className="small muted">Diese Wörter klingen ähnlich. Tippe das richtige an.</span>
+          ) : hint ? (
+            <>
+              <span className="small">
+                Beginnt mit <strong>{recallHint(w.id)}</strong>
+              </span>
+              <button type="button" className="link-btn small" onClick={() => finish({ correct: false, solution, speakText })}>
+                Lösung zeigen
+              </button>
+            </>
+          ) : (
+            <button type="button" className="link-btn small" onClick={() => setHint(true)}>
+              Tipp
+            </button>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 

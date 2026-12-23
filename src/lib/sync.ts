@@ -251,6 +251,7 @@ export function mergeData(base: SyncData | null, a: SyncData, b: SyncData): Sync
       ...(x.passedAt || y.passedAt ? { passedAt: Math.min(x.passedAt || Infinity, y.passedAt || Infinity) } : {}),
     })),
     seenTips: mergeMap(undefined, a.seenTips, b.seenTips, minNum),
+    orderOk: mergeMap(undefined, a.orderOk, b.orderOk, maxNum),
     seenGloss: mergeMap(undefined, a.seenGloss, b.seenGloss, (x) => x),
     seenChars: mergeMap(undefined, a.seenChars, b.seenChars, (x) => x),
     written: mergeMap(undefined, a.written, b.written, maxNum),

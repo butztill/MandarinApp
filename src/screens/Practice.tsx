@@ -15,6 +15,7 @@ const MODES = [
   { id: 'listen', icon: '听', title: 'Hörtraining', desc: 'Wörter und Sätze verstehen' },
   { id: 'sentences', icon: '句', title: 'Satzbau', desc: 'Sätze übersetzen und bauen' },
   { id: 'tones', icon: '调', title: 'Töne', desc: 'Töne hören und erkennen' },
+  { id: 'recall', icon: '默', title: 'Aus dem Kopf', desc: 'Gelernte Wörter selbst eintippen' },
   { id: 'write', icon: '写', title: 'Schreiben', desc: 'Schriftzeichen Strich für Strich' },
   { id: 'pinyin', icon: '拼', title: 'Pinyin tippen', desc: 'Aussprache aufschreiben' },
   { id: 'speak', icon: '说', title: 'Sprechen', desc: 'Nachsprechen und vergleichen' },
@@ -91,7 +92,7 @@ export function PracticeScreen() {
       <summary>
         <span>
           <strong>Nach Fertigkeit üben</strong>
-          <span className="small muted block">Hören, Satzbau, Töne, Schreiben, Pinyin, Sprechen, Zählwörter</span>
+          <span className="small muted block">Hören, Satzbau, Töne, Tippen, Schreiben, Pinyin, Sprechen, Zählwörter</span>
         </span>
         <Icon name="chev" size={18} />
       </summary>
@@ -127,6 +128,7 @@ export function PracticeScreen() {
         {[
           { icon: '音', title: 'Pinyin & Töne', desc: 'Laute, Töne, Silbentabelle', route: '/pinyin' },
           { icon: '部', title: 'Zeichen-Bausteine', desc: '40 Grundteile, aus denen Zeichen bestehen', route: '/bausteine' },
+          { icon: '序', title: 'Satzbau-Regeln', desc: 'Welches Wort an welche Stelle kommt', route: '/satzbau' },
           { icon: '笔', title: 'Strichfolge-Regeln', desc: 'In welcher Reihenfolge man schreibt', route: '/strokes' },
         ].map((x) => (
           <button key={x.route} className="list-row" onClick={() => navigate(x.route)}>
